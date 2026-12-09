@@ -1,0 +1,1330 @@
+---
+// src/components/NotebookProcess.astro
+// Cuaderno de bitácora interactivo para documentar el proceso creativo y técnico de Galaxia AWS.
+
+interface NotebookPage {
+  id: string
+  step: string
+  dates: string
+  week: string
+  tabLabel: string
+  title: string
+  quote: string
+  summary: string
+  highlights: string[]
+  image: string
+  alt: string
+}
+
+const pages: NotebookPage[] = [
+  {
+    id: 'idea',
+    step: '01',
+    dates: '02–04 Sep',
+    week: 'Semana 36',
+    tabLabel: 'La idea',
+    title: 'Primero la idea, después la tecnología',
+    quote:
+      '«¿Y si cada recurso se pudiera ver como piezas de objetos materiales?»',
+    summary:
+      'El punto de partida fue una crítica directa a los diagramas de arquitectura tradicionales: muestran cajas estáticas, no acontecimientos ni jerarquía.',
+    highlights: [
+      'Explicar por dentro los recursos y servicios de Nocturne.',
+      'El 3D permite visualizar un objeto desde adentro para entender cómo funciona.',
+      'Superar la interacción meramente informativa de los diagramas planos.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/01-idea-critica.webp',
+    alt: 'Página de libreta del 02 al 04 de septiembre con notas sobre explicar Nocturne en 3D y boceto de diagrama tradicional descartado',
+  },
+  {
+    id: 'firma',
+    step: '02',
+    dates: '05–08 Sep',
+    week: 'Semana 36',
+    tabLabel: 'Firma visual',
+    title: 'Identidad antes que decoración',
+    quote:
+      '«Busco una firma visual que identifique mi manera de explicar la ingeniería.»',
+    summary:
+      'La forma, el movimiento, el espacio y la interacción debían tener significado técnico. Primero la dirección artística; después, la implementación.',
+    highlights: [
+      'Traducir la complejidad en una experiencia amigable sin perder precisión técnica.',
+      'Definir al protagonista: el recorrido de un Job a través de los recursos.',
+      'Tres actos narrativos: el viaje, la transformación y la persistencia.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/02-firma-visual.webp',
+    alt: 'Página de libreta del 05 al 08 de septiembre definiendo la firma visual, dirección artística y el Job como protagonista',
+  },
+  {
+    id: 'estados',
+    step: '03',
+    dates: '09–11 Sep',
+    week: 'Semana 37',
+    tabLabel: 'Estados',
+    title: 'Sombrero de Director de Arte',
+    quote:
+      '«Viaje inmersivo cinematográfico: la cámara acompaña al Job en el viaje.»',
+    summary:
+      'Primer diseño de la máquina de estados: cómo pasar de una vista general del sistema completo a dos modos de lectura distintos.',
+    highlights: [
+      'Estado 0: arquitectura completa y composición espacial como recurso principal.',
+      'Bifurcación inicial hacia Estado 1 (Revisión) y Estado 2 (Viaje Inmersivo).',
+      'Primer boceto del gesto click + hold como disparador de transición.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/03-estados-camara.webp',
+    alt: 'Página de libreta del 09 al 11 de septiembre con diagrama de estados 0, 1 y 2 y flujo de click + hold',
+  },
+  {
+    id: 'planetas',
+    step: '04',
+    dates: '12–15 Sep',
+    week: 'Semana 37',
+    tabLabel: 'Planetas',
+    title: 'El sistema solar y el gesto único',
+    quote:
+      '«La propia arquitectura sea el mecanismo para descubrir información.»',
+    summary:
+      'Cada servicio AWS adopta una metáfora espacial coherente con su función real, mientras un mismo gesto cambia de significado según la escena.',
+    highlights: [
+      'Planetas, lunas, estrellas y meteoritos diferenciados según su rol en el sistema.',
+      'Cada cuerpo celeste conserva su metáfora visual basada en su función técnica.',
+      'click + hold cambia de escena, habilita interacción secundaria y libera al soltar.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/04-sistema-solar.webp',
+    alt: 'Página de libreta del 12 al 15 de septiembre sobre la metáfora del sistema solar y la mecánica contextual de click + hold',
+  },
+  {
+    id: 'flujo',
+    step: '05',
+    dates: '16–18 Sep',
+    week: 'Semana 38',
+    tabLabel: 'Flujo AWS',
+    title: 'Del Sol al backend real de exportación',
+    quote:
+      '«Nivel 0: punto de entrada → Sol (memoria) → Arquitectura o Exportación.»',
+    summary:
+      'Mapeo exacto entre la exploración espacial libre y la tubería asíncrona real que procesa cada trabajo en AWS.',
+    highlights: [
+      'Exploración libre del interior de cada planeta con click + hold y zoom.',
+      'Viaje cinematográfico del Job siguiendo el pipeline real de Nocturne.',
+      'Flujo técnico: API Gateway /upload → SQS Work → Worker + YouTube → S3 + DynamoDB.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/05-flujo-aws.webp',
+    alt: 'Página de libreta del 16 al 18 de septiembre conectando el nivel 0 del Sol con API Gateway, SQS, Worker, S3 y DynamoDB',
+  },
+  {
+    id: 'motor',
+    step: '06',
+    dates: '19–22 Sep',
+    week: 'Semana 38',
+    tabLabel: 'Motor 3D',
+    title: 'Arquitectura de renderizado dual',
+    quote:
+      '«5 instancias WebGLRenderer · 4 segmentos cinematográficos · 142s.»',
+    summary:
+      'Vista de pájaro de cómo está construido el proyecto por dentro: un orquestador central coordina cámaras, escenas y capas de interfaz.',
+    highlights: [
+      'Motor Principal (1 WebGLRenderer): Sol, arquitectura e interior de recursos.',
+      'Motor Cinematográfico (4 WebGLRenderer): secuencias del flujo por escenas.',
+      'Capa HTML/CSS/Canvas 2D para fichas técnicas, etiquetas, texturas y reproductor.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/06-motor-webgl.webp',
+    alt: 'Página de libreta del 19 al 22 de septiembre detallando el orquestador y las 5 instancias de WebGLRenderer',
+  },
+  {
+    id: 'stack',
+    step: '07',
+    dates: '23–25 Sep',
+    week: 'Semana 39',
+    tabLabel: 'Stack',
+    title: 'Separación clara de responsabilidades',
+    quote:
+      '«Three.js construye el espacio. El tiempo y la cámara construyen la narrativa. HTML/CSS la interfaz.»',
+    summary:
+      'Cierre del cuaderno antes de pasar a código: una experiencia WebGL híbrida donde cada capa hace exactamente lo que mejor sabe hacer.',
+    highlights: [
+      'Three.js + WebGL: mundo espacial, animación procedural y renderizado.',
+      'Canvas 2D: texto gráfico auxiliar integrado en escena.',
+      'HTML/CSS encima del canvas: HUD, texto narrativo, fichas técnicas y controles.',
+    ],
+    image: '/images/posts/aws3dnocturne-notebook/07-stack-hibrido.webp',
+    alt: 'Página de libreta del 23 al 25 de septiembre resumiendo la arquitectura híbrida entre Three.js, WebGL, Canvas 2D y HTML/CSS',
+  },
+]
+const STEP_PX = 120
+const PAD_PX = 360
+const RULER_WIDTH = PAD_PX * 2 + (pages.length - 1) * STEP_PX
+const minorTicks = Array.from(
+  { length: Math.floor((RULER_WIDTH - 48) / 12) + 1 },
+  (_, idx) => 24 + idx * 12,
+).flatMap((x) => {
+  const rel = x - PAD_PX
+  const isMajor =
+    rel >= 0 && rel <= (pages.length - 1) * STEP_PX && rel % STEP_PX === 0
+  if (isMajor) return []
+  const isHalf = rel % (STEP_PX / 2) === 0
+  return [
+    {
+      x,
+      y1: isHalf ? 15 : 20,
+      cls: isHalf ? 'nb-tick-mid' : 'nb-tick-minor',
+    },
+  ]
+})
+---
+
+<section
+  class="notebook-process"
+  id="notebook-process"
+  aria-label="Cuaderno de bitácora del proceso creativo"
+>
+  <header class="nb-header">
+    <span class="nb-kicker">
+      Cuaderno de ideas: mi inspiración surge construyendo y deconstruyendo.
+    </span>
+    <h2 class="nb-heading">De las ideas a una galaxia.</h2>
+    <p class="nb-intro">
+      Comparto unas hojas con la idea inicial de este proyecto. El papel es mi
+      primer aliado para hacer iteraciones; por supuesto que he roto muchas
+      hojas y borrado mil cosas, pero aquí está lo esencial de cómo llevo una
+      idea hasta el producto final. Luego, la IA se convierte en mi patio de
+      recreo para ver qué forma va tomando mi trabajo. Como siempre, es un
+      proceso de muchas iteraciones, ajustes y cambios hasta lograr parar. Al
+      final, el buen gusto es saber cuándo detenerse.
+    </p>
+  </header>
+
+  <div class="nb-timeline" aria-label="Etapa activa del cuaderno">
+    {
+      pages.map((page, index) => (
+        <span
+          class={`nb-tab ${index === 0 ? 'is-active' : ''}`}
+          aria-current={index === 0 ? 'step' : undefined}
+          data-nb-tab={index}
+        >
+          <span class="nb-tab-step">{page.step}</span>
+          <span class="nb-tab-label">{page.tabLabel}</span>
+        </span>
+      ))
+    }
+  </div>
+
+  <div
+    class="nb-ruler-viewport"
+    data-nb-ruler
+    role="slider"
+    tabindex="0"
+    aria-label="Regla cronológica de etapas: arrastra en horizontal para cambiar de página"
+    aria-valuemin={1}
+    aria-valuemax={pages.length}
+    aria-valuenow={1}
+    aria-valuetext={`${pages[0].step} ${pages[0].tabLabel}`}
+  >
+    <div class="nb-ruler-needle" aria-hidden="true">
+      <span class="nb-ruler-needle-cap"></span>
+      <span class="nb-ruler-needle-line"></span>
+    </div>
+
+    <div
+      class="nb-ruler-track"
+      data-nb-ruler-track
+      style={`transform: translate3d(-${PAD_PX}px, 0, 0)`}
+    >
+      <svg
+        width={RULER_WIDTH}
+        height="54"
+        viewBox={`0 0 ${RULER_WIDTH} 54`}
+        class="nb-ruler-svg"
+        aria-hidden="true"
+      >
+        <line x1="0" y1="26" x2={RULER_WIDTH} y2="26" class="nb-ruler-baseline"
+        ></line>
+        {
+          minorTicks.map((tick) => (
+            <line
+              x1={tick.x}
+              y1={tick.y1}
+              x2={tick.x}
+              y2="26"
+              class={tick.cls}
+            />
+          ))
+        }
+        {
+          pages.map((page, index) => {
+            const x = PAD_PX + index * STEP_PX
+            return (
+              <g
+                class={`nb-ruler-stop ${index === 0 ? 'is-active' : ''}`}
+                data-nb-stop={index}
+              >
+                <line x1={x} y1="9" x2={x} y2="26" class="nb-tick-major" />
+                <text x={x} y="43" text-anchor="middle" class="nb-tick-num">
+                  {page.step}
+                </text>
+              </g>
+            )
+          })
+        }
+      </svg>
+    </div>
+  </div>
+
+  <div class="nb-stage">
+    {
+      pages.map((page, index) => (
+        <article
+          class={`nb-folio ${index === 0 ? 'is-active' : ''}`}
+          data-nb-panel={index}
+          hidden={index !== 0}
+        >
+          <div class="nb-plate-column">
+            <div class="nb-plate-frame" data-nb-zoom-container>
+              <img
+                src={page.image}
+                alt={page.alt}
+                class="nb-plate-img"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <div class="nb-plate-lens" aria-hidden="true" />
+            </div>
+
+            <div class="nb-plate-actions">
+              <button
+                type="button"
+                class="nb-action-btn"
+                data-nb-toggle-zoom
+                aria-pressed="false"
+                title="Activar o desactivar lupa sobre la hoja"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
+                </svg>
+                <span data-nb-zoom-label>Lupa 2×</span>
+              </button>
+
+              <button
+                type="button"
+                class="nb-action-btn"
+                data-nb-open-lightbox={index}
+                title="Abrir lámina en mesa de luz"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+                <span>Mesa de luz</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nb-copy-column">
+            <div class="nb-meta">
+              <span>{page.week}</span>
+              <span aria-hidden="true">·</span>
+              <time>{page.dates}</time>
+            </div>
+
+            <h3 class="nb-folio-title">{page.title}</h3>
+
+            <blockquote class="nb-quote">{page.quote}</blockquote>
+
+            <p class="nb-summary">{page.summary}</p>
+
+            <ul class="nb-highlights">
+              {page.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <footer class="nb-controls">
+    <button type="button" class="nb-nav-btn" data-nb-prev disabled>
+      ← Anterior
+    </button>
+
+    <a
+      href="https://d25nfyilcw96kh.cloudfront.net/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="nb-live-link"
+    >
+      Explorar Galaxia AWS ↗
+    </a>
+
+    <button type="button" class="nb-nav-btn" data-nb-next> Siguiente → </button>
+  </footer>
+</section>
+
+<div
+  class="nb-lightbox"
+  id="nb-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mesa de luz de la libreta"
+  hidden
+>
+  <div class="nb-lightbox-backdrop" data-nb-close-lightbox></div>
+  <div class="nb-lightbox-shell">
+    <div class="nb-lightbox-body">
+      <button
+        type="button"
+        class="nb-lb-arrow"
+        data-nb-lb-prev
+        aria-label="Lámina anterior"
+      >
+        ←
+      </button>
+      <figure class="nb-lightbox-figure">
+        <img src="" alt="" data-nb-lb-img />
+        <figcaption data-nb-lb-quote></figcaption>
+      </figure>
+      <button
+        type="button"
+        class="nb-lb-arrow"
+        data-nb-lb-next
+        aria-label="Lámina siguiente"
+      >
+        →
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  ;(() => {
+    const root = document.getElementById('notebook-process')
+    if (!root) return
+
+    const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-nb-tab]'))
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-nb-panel]'),
+    )
+    const ruler = root.querySelector<HTMLElement>('[data-nb-ruler]')
+    const rulerTrack = root.querySelector<HTMLElement>('[data-nb-ruler-track]')
+    const rulerStops = Array.from(
+      root.querySelectorAll<SVGGElement>('[data-nb-stop]'),
+    )
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-nb-prev]')
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-nb-next]')
+
+    const lightbox = document.getElementById('nb-lightbox')
+    const lbImg = lightbox?.querySelector<HTMLImageElement>('[data-nb-lb-img]')
+    const lbQuote = lightbox?.querySelector<HTMLElement>('[data-nb-lb-quote]')
+    const lbPrev =
+      lightbox?.querySelector<HTMLButtonElement>('[data-nb-lb-prev]')
+    const lbNext =
+      lightbox?.querySelector<HTMLButtonElement>('[data-nb-lb-next]')
+
+    let currentIndex = 0
+    const total = panels.length
+    const STEP_PX = 120
+    const PAD_PX = 360
+    const MAX_OFFSET = (total - 1) * STEP_PX
+    const DRAG_RESISTANCE = 0.55
+    let currentOffset = 0
+
+    const pad = (n: number) => String(n + 1).padStart(2, '0')
+
+    const applyRulerOffset = (offsetPx: number, animate: boolean) => {
+      currentOffset = offsetPx
+      if (!rulerTrack) return
+      rulerTrack.style.transition = animate
+        ? 'transform 0.42s cubic-bezier(0.19, 1, 0.22, 1)'
+        : 'none'
+      rulerTrack.style.transform = `translate3d(${-(PAD_PX + offsetPx)}px, 0, 0)`
+    }
+
+    const resetZoomOnAll = () => {
+      root
+        .querySelectorAll<HTMLElement>('[data-nb-zoom-container]')
+        .forEach((box) => {
+          box.classList.remove('is-zoomed')
+        })
+      root
+        .querySelectorAll<HTMLButtonElement>('[data-nb-toggle-zoom]')
+        .forEach((btn) => {
+          btn.setAttribute('aria-pressed', 'false')
+          const label = btn.querySelector('[data-nb-zoom-label]')
+          if (label) label.textContent = 'Lupa 2×'
+        })
+    }
+
+    const syncLightbox = (index: number) => {
+      const panel = panels[index]
+      if (!panel || !lightbox || !lbImg || !lbQuote) {
+        return
+      }
+      const img = panel.querySelector<HTMLImageElement>('.nb-plate-img')
+      const quote = panel.querySelector<HTMLElement>('.nb-quote')
+
+      if (img) {
+        lbImg.src = img.currentSrc || img.src
+        lbImg.alt = img.alt
+      }
+      lbQuote.textContent = quote?.textContent ?? ''
+
+      if (lbPrev) lbPrev.disabled = index === 0
+      if (lbNext) lbNext.disabled = index === total - 1
+    }
+
+    const setActive = (index: number, focusTab = false, syncRuler = true) => {
+      if (index < 0 || index >= total) return
+      const changed = index !== currentIndex
+      currentIndex = index
+      if (changed) resetZoomOnAll()
+
+      tabs.forEach((tab, i) => {
+        const active = i === index
+        tab.classList.toggle('is-active', active)
+        if (active) {
+          tab.setAttribute('aria-current', 'step')
+          if (focusTab) {
+            tab.scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest',
+              inline: 'center',
+            })
+          }
+        } else {
+          tab.removeAttribute('aria-current')
+        }
+      })
+
+      rulerStops.forEach((stop, i) => {
+        stop.classList.toggle('is-active', i === index)
+      })
+
+      if (ruler) {
+        const labelEl = tabs[index]?.querySelector('.nb-tab-label')
+        ruler.setAttribute('aria-valuenow', String(index + 1))
+        ruler.setAttribute(
+          'aria-valuetext',
+          `${pad(index)} ${labelEl?.textContent ?? ''}`,
+        )
+      }
+
+      if (syncRuler) {
+        applyRulerOffset(index * STEP_PX, true)
+      }
+
+      panels.forEach((panel, i) => {
+        const active = i === index
+        panel.classList.toggle('is-active', active)
+        panel.hidden = !active
+      })
+
+      if (prevBtn) prevBtn.disabled = index === 0
+      if (nextBtn) nextBtn.disabled = index === total - 1
+
+      if (lightbox && !lightbox.hidden) {
+        syncLightbox(index)
+      }
+    }
+
+    // Arrastre ponderado de la regla SVG exclusivamente en el eje X
+    if (ruler && rulerTrack) {
+      let dragging = false
+      let axisLock: 'none' | 'x' | 'y' = 'none'
+      let dragStartX = 0
+      let dragStartY = 0
+      let dragStartOffset = 0
+
+      ruler.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return
+        dragging = true
+        axisLock = 'none'
+        dragStartX = event.clientX
+        dragStartY = event.clientY
+        dragStartOffset = currentOffset
+      })
+
+      ruler.addEventListener('pointermove', (event) => {
+        if (!dragging) return
+
+        const rawDx = event.clientX - dragStartX
+        const rawDy = event.clientY - dragStartY
+
+        if (axisLock === 'none') {
+          if (Math.abs(rawDx) < 5 && Math.abs(rawDy) < 5) return
+          if (Math.abs(rawDy) >= Math.abs(rawDx)) {
+            // Movimiento vertical: el eje Y no hace nada en la regla
+            axisLock = 'y'
+            dragging = false
+            return
+          }
+          axisLock = 'x'
+          dragStartX = event.clientX
+          ruler.classList.add('is-dragging')
+          ruler.setPointerCapture(event.pointerId)
+          applyRulerOffset(currentOffset, false)
+          return
+        }
+
+        if (axisLock !== 'x') return
+
+        const dx = event.clientX - dragStartX
+        // Fricción mecánica: requiere tracción intencional para mover la regla
+        let nextOffset = dragStartOffset - dx * DRAG_RESISTANCE
+
+        if (nextOffset < 0) {
+          nextOffset = nextOffset * 0.2
+        } else if (nextOffset > MAX_OFFSET) {
+          nextOffset = MAX_OFFSET + (nextOffset - MAX_OFFSET) * 0.2
+        } else {
+          // Detent sutil en cada marca para simular muescas físicas de instrumento
+          const stepPos = nextOffset / STEP_PX
+          const nearestStop = Math.round(stepPos)
+          const deltaFromStop = stepPos - nearestStop
+          const detentPull =
+            Math.sin(deltaFromStop * Math.PI * 2) * (STEP_PX * 0.045)
+          nextOffset -= detentPull
+        }
+
+        applyRulerOffset(nextOffset, false)
+
+        // Histéresis al cambiar de escena: exige superar el 58% del tramo
+        const clamped = Math.max(0, Math.min(MAX_OFFSET, nextOffset))
+        const progress = clamped / STEP_PX
+        let targetIndex = currentIndex
+        if (progress - currentIndex >= 0.58) {
+          targetIndex = Math.min(total - 1, Math.round(progress))
+        } else if (currentIndex - progress >= 0.58) {
+          targetIndex = Math.max(0, Math.round(progress))
+        }
+
+        if (targetIndex !== currentIndex) {
+          setActive(targetIndex, true, false)
+        }
+      })
+
+      const finishDrag = (event: PointerEvent) => {
+        if (!dragging) return
+        dragging = false
+        const wasLockedX = axisLock === 'x'
+        axisLock = 'none'
+        ruler.classList.remove('is-dragging')
+        if (ruler.hasPointerCapture(event.pointerId)) {
+          ruler.releasePointerCapture(event.pointerId)
+        }
+        if (!wasLockedX) return
+
+        const clamped = Math.max(0, Math.min(MAX_OFFSET, currentOffset))
+        const nearest = Math.round(clamped / STEP_PX)
+        setActive(nearest, true, true)
+      }
+
+      ruler.addEventListener('pointerup', finishDrag)
+      ruler.addEventListener('pointercancel', finishDrag)
+    }
+
+    prevBtn?.addEventListener('click', () => setActive(currentIndex - 1, true))
+    nextBtn?.addEventListener('click', () => setActive(currentIndex + 1, true))
+
+    // Lupa 2x interactiva por lámina
+    panels.forEach((panel) => {
+      const container = panel.querySelector<HTMLElement>(
+        '[data-nb-zoom-container]',
+      )
+      const img = panel.querySelector<HTMLImageElement>('.nb-plate-img')
+      const toggleBtn = panel.querySelector<HTMLButtonElement>(
+        '[data-nb-toggle-zoom]',
+      )
+      const label = toggleBtn?.querySelector('[data-nb-zoom-label]')
+
+      if (!container || !img || !toggleBtn) return
+
+      const updateOrigin = (clientX: number, clientY: number) => {
+        const rect = container.getBoundingClientRect()
+        const x = Math.max(
+          0,
+          Math.min(100, ((clientX - rect.left) / rect.width) * 100),
+        )
+        const y = Math.max(
+          0,
+          Math.min(100, ((clientY - rect.top) / rect.height) * 100),
+        )
+        img.style.transformOrigin = `${x}% ${y}%`
+      }
+
+      const toggleZoom = (force?: boolean) => {
+        const nextState =
+          typeof force === 'boolean'
+            ? force
+            : !container.classList.contains('is-zoomed')
+        container.classList.toggle('is-zoomed', nextState)
+        toggleBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false')
+        if (label) {
+          label.textContent = nextState ? 'Salir de lupa' : 'Lupa 2×'
+        }
+        if (!nextState) {
+          img.style.transformOrigin = 'center center'
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => toggleZoom())
+
+      container.addEventListener('click', (event) => {
+        updateOrigin(event.clientX, event.clientY)
+        toggleZoom()
+      })
+
+      container.addEventListener('mousemove', (event) => {
+        if (!container.classList.contains('is-zoomed')) return
+        updateOrigin(event.clientX, event.clientY)
+      })
+    })
+
+    // Mesa de luz (Lightbox)
+    const openLightbox = (index: number) => {
+      if (!lightbox) return
+      setActive(index)
+      syncLightbox(index)
+      lightbox.hidden = false
+      document.body.style.overflow = 'hidden'
+    }
+
+    const closeLightbox = () => {
+      if (!lightbox || lightbox.hidden) return
+      lightbox.hidden = true
+      document.body.style.overflow = ''
+    }
+
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-nb-open-lightbox]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.nbOpenLightbox ?? 0)
+          openLightbox(idx)
+        })
+      })
+
+    lightbox?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null
+      if (!target) return
+      if (
+        target.closest('.nb-lb-arrow') ||
+        target.closest('[data-nb-lb-img]') ||
+        target.closest('[data-nb-lb-quote]')
+      ) {
+        return
+      }
+      closeLightbox()
+    })
+
+    lbPrev?.addEventListener('click', () => setActive(currentIndex - 1))
+    lbNext?.addEventListener('click', () => setActive(currentIndex + 1))
+
+    // Teclado
+    document.addEventListener('keydown', (event) => {
+      const lbOpen = Boolean(lightbox && !lightbox.hidden)
+      const isInsideRoot = root.contains(document.activeElement)
+
+      if (event.key === 'Escape' && lbOpen) {
+        closeLightbox()
+        return
+      }
+
+      if (!lbOpen && !isInsideRoot) return
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        setActive(currentIndex - 1, !lbOpen)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        setActive(currentIndex + 1, !lbOpen)
+      }
+    })
+
+    // Swipe táctil en móvil sobre el escenario
+    let touchStartX = 0
+    const stage = root.querySelector('.nb-stage')
+    stage?.addEventListener(
+      'touchstart',
+      (e) => {
+        const touch = (e as TouchEvent).changedTouches[0]
+        if (touch) touchStartX = touch.clientX
+      },
+      { passive: true },
+    )
+    stage?.addEventListener(
+      'touchend',
+      (e) => {
+        const touch = (e as TouchEvent).changedTouches[0]
+        if (!touch) return
+        const diff = touch.clientX - touchStartX
+        if (Math.abs(diff) < 48) return
+        if (diff < 0) setActive(currentIndex + 1, true)
+        else setActive(currentIndex - 1, true)
+      },
+      { passive: true },
+    )
+  })()
+</script>
+
+<style>
+  .notebook-process {
+    margin: 2rem 0 0.5rem;
+    padding: 1.5rem;
+    background: #f2ece3;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+  }
+
+  .nb-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .nb-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .nb-heading {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .nb-intro {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text);
+    opacity: 0.82;
+  }
+
+  .nb-timeline {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.55rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    user-select: none;
+  }
+
+  .nb-timeline::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nb-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.36rem 0.65rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    border-radius: 2px;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0.68;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .nb-tab.is-active {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+    opacity: 1;
+  }
+
+  .nb-tab-step {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+  }
+
+  .nb-tab.is-active .nb-tab-step {
+    color: var(--color-accent);
+    opacity: 1;
+  }
+
+  /* Regla graduada SVG desplazable en eje X */
+  .nb-ruler-viewport {
+    position: relative;
+    height: 56px;
+    margin-bottom: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(
+      to bottom,
+      rgba(247, 243, 237, 0.55),
+      rgba(247, 243, 237, 0.9)
+    );
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 12%,
+      #000 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 12%,
+      #000 88%,
+      transparent 100%
+    );
+  }
+
+  .nb-ruler-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .nb-ruler-viewport:focus-visible {
+    outline: 1px solid #0b7893;
+    outline-offset: 2px;
+  }
+
+  .nb-ruler-needle {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nb-ruler-needle-cap {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #0b7893;
+  }
+
+  .nb-ruler-needle-line {
+    width: 1.5px;
+    height: 24px;
+    background: #0b7893;
+  }
+
+  .nb-ruler-track {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 100%;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .nb-ruler-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .nb-ruler-baseline {
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+
+  .nb-tick-minor {
+    stroke: var(--color-text);
+    stroke-opacity: 0.2;
+    stroke-width: 1;
+  }
+
+  .nb-tick-mid {
+    stroke: var(--color-text);
+    stroke-opacity: 0.35;
+    stroke-width: 1;
+  }
+
+  .nb-tick-major {
+    stroke: var(--color-text);
+    stroke-opacity: 0.6;
+    stroke-width: 1.5;
+    transition:
+      stroke 0.2s ease,
+      stroke-opacity 0.2s ease;
+  }
+
+  .nb-tick-num {
+    font-family: var(--font-body);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    fill: var(--color-text);
+    opacity: 0.5;
+    transition:
+      fill 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .nb-ruler-stop.is-active .nb-tick-major {
+    stroke: #0b7893;
+    stroke-opacity: 1;
+  }
+
+  .nb-ruler-stop.is-active .nb-tick-num {
+    fill: #0b7893;
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  .nb-folio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    animation: nbFadeIn 0.24s ease;
+  }
+
+  .nb-folio[hidden] {
+    display: none;
+  }
+
+  @keyframes nbFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nb-plate-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .nb-plate-frame {
+    position: relative;
+    overflow: hidden;
+    background: #fcfaf6;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 6px 18px rgba(26, 22, 18, 0.06);
+    cursor: zoom-in;
+    aspect-ratio: 3 / 4;
+  }
+
+  .nb-plate-frame.is-zoomed {
+    cursor: zoom-out;
+  }
+
+  .nb-plate-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    filter: contrast(1.06);
+    transition: transform 0.2s ease-out;
+    will-change: transform;
+  }
+
+  .nb-plate-frame.is-zoomed .nb-plate-img {
+    transform: scale(2.05);
+  }
+
+  .nb-plate-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .nb-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .nb-action-btn:hover,
+  .nb-action-btn[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: #eae2d6;
+  }
+
+  .nb-copy-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .nb-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .nb-folio-title {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  .nb-quote {
+    margin: 0;
+    padding: 0.15rem 0 0.15rem 0.85rem;
+    border-left: 2px solid var(--color-accent);
+    font-style: italic;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+
+  .nb-summary {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-text);
+    opacity: 0.9;
+  }
+
+  .nb-highlights {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .nb-highlights li {
+    position: relative;
+    padding-left: 0.95rem;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-text);
+    opacity: 0.88;
+  }
+
+  .nb-highlights li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+  }
+
+  .nb-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nb-nav-btn {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition:
+      border-color 0.18s ease,
+      opacity 0.18s ease;
+  }
+
+  .nb-nav-btn:hover:not(:disabled) {
+    border-color: var(--color-text);
+  }
+
+  .nb-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .nb-live-link {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: #0b7893;
+    text-decoration: underline;
+    text-decoration-color: rgba(11, 120, 147, 0.45);
+    text-underline-offset: 0.2em;
+  }
+
+  .nb-live-link:hover {
+    opacity: 0.75;
+  }
+
+  /* Mesa de luz (Lightbox) */
+  .nb-lightbox[hidden] {
+    display: none;
+  }
+
+  .nb-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+  }
+
+  .nb-lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 17, 14, 0.92);
+    backdrop-filter: blur(4px);
+    cursor: zoom-out;
+  }
+
+  .nb-lightbox-shell {
+    position: relative;
+    z-index: 1;
+    width: min(96vw, 1280px);
+    max-height: 96vh;
+    display: flex;
+    flex-direction: column;
+    color: #f7f3ed;
+  }
+
+  .nb-lightbox-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nb-lb-arrow {
+    background: rgba(247, 243, 237, 0.08);
+    border: 1px solid rgba(247, 243, 237, 0.25);
+    color: #f7f3ed;
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .nb-lb-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .nb-lightbox-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .nb-lightbox-figure img {
+    height: 85vh;
+    max-height: 85vh;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    background: #fcfaf6;
+    border-radius: 2px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+  }
+
+  .nb-lightbox-figure figcaption {
+    font-style: italic;
+    font-size: 0.78rem;
+    color: #e0d8ce;
+    text-align: center;
+    max-width: 60ch;
+  }
+
+  @media (max-width: 640px) {
+    .notebook-process {
+      padding: 1rem;
+    }
+
+    .nb-folio {
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    .nb-controls {
+      flex-wrap: wrap;
+    }
+
+    .nb-live-link {
+      order: -1;
+      width: 100%;
+      text-align: center;
+      padding-bottom: 0.25rem;
+    }
+
+    .nb-lightbox-body {
+      grid-template-columns: 1fr;
+    }
+
+    .nb-lightbox-figure img {
+      height: auto;
+      max-height: 80vh;
+    }
+
+    .nb-lb-arrow {
+      display: none;
+    }
+  }
+</style>

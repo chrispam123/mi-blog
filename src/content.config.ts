@@ -16,6 +16,7 @@ const posts = defineCollection({
     // ◄ AÑADE ESTA LÍNEA PARA QUE EL SLUG RECONOZCA LA BANDERA
     showInteractiveComponent: z.boolean().optional(),
     showAetherMap: z.boolean().optional(),
+    showNotebookProcess: z.boolean().optional(),
   }),
 })
 
