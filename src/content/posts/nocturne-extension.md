@@ -2,13 +2,9 @@
 title: 'Nocturne'
 date: 2026-07-15
 description: 'Proyecto Mistico'
+image: '/images/posts/nocturne.webp'
+imagePosition: '50% 30%'
 ---
-
-<div style="display: flex; justify-content: center;">
-
-![Animación Nocturne](./nocturne.gif)
-
-</div>
 
 ¿Alguna vez has querido cambiar de cuenta de YouTube pero te ha frenado la
 idea de perder todos tus canales y playlists favoritas?
