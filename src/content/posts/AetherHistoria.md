@@ -6,6 +6,29 @@ image: '/images/posts/T-RexAETHER.webp'
 imagePosition: '50% 50%'
 ---
 
+<a class="aether-live-link" href="https://d1creuco3vvhk7.cloudfront.net/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Aether en una nueva ventana">
+  Aether
+</a>
+
+<style>
+  .aether-live-link {
+    display: inline-flex;
+    align-items: center;
+    margin: 0.25rem 0 1rem;
+    color: #0b7893;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgba(11, 120, 147, 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .aether-live-link:hover {
+    opacity: 0.65;
+  }
+</style>
+
 Antes de crear algo, antes incluso de que mi cabeza empiece a rumiar una idea, siempre busco lo mismo: solucionar un problema personal o arreglar algo que rompe la fluidez en mi forma de trabajar.
 
 Para eso, el papel sigue siendo insustituible. Suelo volcar las ideas clave en libretas físicas, cuadernos de cualquier tamaño o simples hojas sueltas. Ese nivel de foco y concentración frente al papel no me lo da ninguna pantalla. Pero mis ideas nunca caen en orden, ni de forma lineal; para mí eso es imposible. Anoto algo en el margen, resuelvo un concepto más abajo, de pronto brota otra idea conectada y, aunque a veces ni sé cómo expresarla con palabras exactas, la escribo para no perderla. Al final, lo que tengo frente a mí es una hoja llena de bloques dispersos pero íntimamente relacionados. Así es como mi cabeza piensa y redacta al inicio de cualquier proyecto. Además, nunca borro nada: trazo apenas un tachón rápido que deja el texto legible, porque sé que ese rastro me servirá más adelante para retomar la idea o conectarla con el resto.

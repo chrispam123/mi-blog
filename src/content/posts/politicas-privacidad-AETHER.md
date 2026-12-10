@@ -86,3 +86,5 @@ Aplicación: <a href="https://d1creuco3vvhk7.cloudfront.net/" target="_blank" re
 Correo de contacto: uopechris@gmail.com
 
 Sitio web: https://christiangohring.com
+
+Portfolio: <a href="https://d2134ixdakjhb7.cloudfront.net/index.html" target="_blank" rel="noopener noreferrer" style="color: #0b7893; text-decoration: underline; text-decoration-color: rgba(11, 120, 147, 0.45); text-decoration-thickness: 1px; text-underline-offset: 0.18em;">d2134ixdakjhb7.cloudfront.net/index.html</a>
