@@ -153,6 +153,7 @@ const pages: NotebookPage[] = [
 ]
 const STEP_PX = 120
 const PAD_PX = 360
+const stageTitles = pages.map((p) => `${p.step} · ${p.tabLabel}`)
 const RULER_WIDTH = PAD_PX * 2 + (pages.length - 1) * STEP_PX
 const minorTicks = Array.from(
   { length: Math.floor((RULER_WIDTH - 48) / 12) + 1 },
@@ -194,19 +195,279 @@ const minorTicks = Array.from(
     </p>
   </header>
 
-  <div class="nb-timeline" aria-label="Etapa activa del cuaderno">
-    {
-      pages.map((page, index) => (
-        <span
-          class={`nb-tab ${index === 0 ? 'is-active' : ''}`}
-          aria-current={index === 0 ? 'step' : undefined}
-          data-nb-tab={index}
+  <div class="nb-boheme-stage" aria-live="polite">
+    <svg
+      viewBox="0 0 320 134"
+      class="nb-boheme-svg"
+      role="img"
+      aria-label="Ilustración grabada a tinta de un personaje bohemio tomando la botella, sirviendo y bebiendo una copa según la etapa de la regla"
+    >
+      <defs>
+        <!-- Filtro muy sutil de trazo a plumilla/lápiz sobre papel -->
+        <filter id="nb-ink-sketch" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.065"
+            numOctaves="2"
+            seed="7"
+            result="noise"></feTurbulence>
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="0.7"
+            xChannelSelector="R"
+            yChannelSelector="G"></feDisplacementMap>
+        </filter>
+
+        <!-- Tramado fino diagonal (silla, sombras, pantalón) -->
+        <pattern
+          id="nb-hatch-light"
+          width="4.5"
+          height="4.5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(42)"
         >
-          <span class="nb-tab-step">{page.step}</span>
-          <span class="nb-tab-label">{page.tabLabel}</span>
-        </span>
-      ))
-    }
+          <rect width="4.5" height="4.5" fill="#f7f3ed"></rect>
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="4.5"
+            stroke="#1a1612"
+            stroke-width="0.65"
+            stroke-opacity="0.32"></line>
+        </pattern>
+
+        <!-- Tramado cruzado denso (chaqueta, abrigo, botella) -->
+        <pattern
+          id="nb-hatch-dense"
+          width="4"
+          height="4"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(38)"
+        >
+          <rect width="4" height="4" fill="#231e19"></rect>
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="4"
+            stroke="#f7f3ed"
+            stroke-width="0.55"
+            stroke-opacity="0.18"></line>
+          <line
+            x1="0"
+            y1="0"
+            x2="4"
+            y2="0"
+            stroke="#1a1612"
+            stroke-width="0.8"
+            stroke-opacity="0.55"></line>
+        </pattern>
+
+        <!-- Tramado medio para sombra facial/pantalón -->
+        <pattern
+          id="nb-hatch-mid"
+          width="3.6"
+          height="3.6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-35)"
+        >
+          <rect width="3.6" height="3.6" fill="#f2ece3"></rect>
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="3.6"
+            stroke="#1a1612"
+            stroke-width="0.6"
+            stroke-opacity="0.45"></line>
+        </pattern>
+
+        <!-- Degradado ámbar dorado a juego con la bombilla LIGHT -->
+        <linearGradient id="nb-amber-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f6d365"></stop>
+          <stop offset="100%" stop-color="#d48c1c"></stop>
+        </linearGradient>
+      </defs>
+
+      <!-- Sombra grabada y línea de suelo -->
+      <ellipse cx="145" cy="121.5" rx="76" ry="2" class="nb-b-shadow"></ellipse>
+      <line x1="28" y1="121" x2="292" y2="121" class="nb-b-floor"></line>
+
+      <g filter="url(#nb-ink-sketch)">
+        <!-- Mesita de café (x: 76..142, superficie y=84) -->
+        <g class="nb-b-table">
+          <rect x="76" y="84" width="66" height="4" rx="0.8"></rect>
+          <rect x="106.5" y="88" width="4.2" height="31.5"></rect>
+          <path d="M93 121 L124 121 L119 118.2 L98 118.2 Z"></path>
+        </g>
+
+        <!-- Silla con tramado de grabado -->
+        <g class="nb-b-chair">
+          <rect x="180" y="53" width="8.2" height="68" rx="0.8"></rect>
+          <rect x="150" y="88" width="38" height="6.2" rx="0.8"></rect>
+          <rect x="150" y="94.2" width="6.2" height="26.8"></rect>
+          <rect x="182" y="94.2" width="6.2" height="26.8"></rect>
+        </g>
+
+        <!-- Piernas y zapato (tinta y papel con pliegue) -->
+        <path
+          d="M153 87 L128 87 L112 117.5 L96 117.5 L99 121 L128 121 L143 96.5 L176 96.5 L176 87 Z"
+          class="nb-b-pants"></path>
+        <line x1="133" y1="91" x2="120" y2="115" class="nb-b-crease"></line>
+        <path d="M95 121 L117 121 L111 115 L97 118 Z" class="nb-b-shoe"></path>
+
+        <!-- Torso / Chaqueta con cross-hatching -->
+        <g class="nb-b-torso">
+          <path d="M156 56 L185 56 L183 91 L154 91 Z"></path>
+          <!-- Camisa y solapa -->
+          <path d="M167 56 L160 75 L171 71 Z" class="nb-b-lapel"></path>
+          <circle cx="163" cy="81.5" r="1.1" class="nb-b-button"></circle>
+        </g>
+
+        <!-- Brazo izquierdo integrado en la silueta del cuerpo -->
+        <g class="nb-b-backarm-group">
+          <path
+            d="M174 60 C179.5 60 182.5 63 182.5 68.5 L182 83.5 C182 86.5 179.5 88 176 88 L171 88 L171 81.5 L175.5 81.5 L175.5 68.5 Z"
+            class="nb-b-backarm"></path>
+          <rect
+            x="168.5"
+            y="81.8"
+            width="3"
+            height="5.8"
+            rx="0.5"
+            class="nb-b-cuff"></rect>
+          <rect x="163" y="82" width="6" height="5.5" rx="2.2" class="nb-b-hand"
+          ></rect>
+        </g>
+
+        <!-- Cabeza con bombín estilo grabado (pivot en cuello 174, 56) -->
+        <g data-nb-head style="transform-origin: 174px 56px;">
+          <!-- Cuello de camisa -->
+          <rect x="169.5" y="49" width="9.5" height="8.5" class="nb-b-collar"
+          ></rect>
+          <!-- Rostro en papel claro con contorno fino de tinta (a juego con los caballeros) -->
+          <path
+            d="M162 34 C163 26 171 23 179 26 C185 28 187 35 185 43 C183 49 176 52 168 50.5 L162 48 L161 44.5 L157.5 42.5 L161.5 38.5 Z"
+            class="nb-b-face"></path>
+          <!-- Sombra de grabado en mejilla/nuca -->
+          <path
+            d="M177 27 C184 29 186 36 184 43 C182 48 177 50.5 172 50 C177 47 179 41 178 33 Z"
+            class="nb-b-face-shade"></path>
+          <!-- Ceja y ojo a plumilla -->
+          <path d="M165.5 34.2 Q168 33 170.5 34.2" class="nb-b-brow"></path>
+          <circle cx="168" cy="36.8" r="1.4" class="nb-b-pupil"></circle>
+          <!-- Bombín en tinta con brillo fino -->
+          <path d="M162 28 C165 17.5 182 17.5 186 29 Z" class="nb-b-hat"></path>
+          <path d="M167 23.5 C170 20.5 177 20.5 180 23" class="nb-b-hat-shine"
+          ></path>
+          <rect
+            x="159"
+            y="27"
+            width="29"
+            height="3"
+            rx="1.4"
+            transform="rotate(13 173 28.5)"
+            class="nb-b-hat"></rect>
+        </g>
+
+        <!-- Chorro ámbar dorado al servir -->
+        <path
+          d="M108 53 Q105 60 104 68"
+          class="nb-b-pour"
+          data-nb-pour
+          style="opacity: 0;"></path>
+
+        <!-- Copa / Vaso en reposo a la izquierda (x=104, pivot en tallo 104,77) -->
+        <g data-nb-glass style="transform-origin: 104px 77px;">
+          <clipPath id="nb-glass-clip">
+            <path
+              d="M97.5 64.5 L110.5 64.5 C110 71 107.5 75 104 75.5 C100.5 75 98 71 97.5 64.5 Z"
+            ></path>
+          </clipPath>
+          <g clip-path="url(#nb-glass-clip)">
+            <rect
+              x="96"
+              y="64"
+              width="16"
+              height="12"
+              class="nb-b-liquid"
+              data-nb-liquid
+              style="transform-origin: 104px 75.5px; transform: scaleY(0);"
+            ></rect>
+          </g>
+          <path
+            d="M97.5 64.5 L110.5 64.5 C110 71 107.5 75 104 75.5 C100.5 75 98 71 97.5 64.5 Z"
+            class="nb-b-glass-bowl"></path>
+          <path d="M100 66.5 C100.2 70 101 72 102 73" class="nb-b-glass-glint"
+          ></path>
+          <line x1="104" y1="75.5" x2="104" y2="83" class="nb-b-glass-stem"
+          ></line>
+          <line x1="99.5" y1="83.5" x2="108.5" y2="83.5" class="nb-b-glass-stem"
+          ></line>
+        </g>
+
+        <!-- Botella en reposo a la derecha (x=126, pivot en agarre 126,71) -->
+        <g data-nb-bottle style="transform-origin: 126px 71px;">
+          <path
+            d="M120.5 84 L120.5 66 C120.5 63.5 123.5 61.5 123.5 59 L123.5 52 L128.5 52 L128.5 59 C128.5 61.5 131.5 63.5 131.5 66 L131.5 84 Z"
+            class="nb-b-bottle"></path>
+          <rect x="122" y="68" width="8" height="9" rx="0.4" class="nb-b-label"
+          ></rect>
+          <line
+            x1="123.5"
+            y1="71.5"
+            x2="128.5"
+            y2="71.5"
+            class="nb-b-label-line"></line>
+          <line x1="123.5" y1="74" x2="127.5" y2="74" class="nb-b-label-line"
+          ></line>
+        </g>
+
+        <!-- Brazo delantero articulado: hombro fijo (164,62), codo (164,83), mano (140,83) -->
+        <g data-nb-upper-arm style="transform-origin: 164px 62px;">
+          <rect
+            x="160.4"
+            y="59"
+            width="7.2"
+            height="26"
+            rx="3.6"
+            class="nb-b-arm"></rect>
+          <g data-nb-forearm style="transform-origin: 164px 83px;">
+            <rect
+              x="140"
+              y="79.4"
+              width="26"
+              height="7.2"
+              rx="3.6"
+              class="nb-b-arm"></rect>
+            <rect
+              x="139.5"
+              y="79.8"
+              width="2.5"
+              height="6.4"
+              rx="0.4"
+              class="nb-b-cuff"></rect>
+            <rect
+              x="135"
+              y="79"
+              width="6"
+              height="7.8"
+              rx="2.6"
+              class="nb-b-hand"></rect>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div
+      class="nb-boheme-caption"
+      data-nb-stage-label
+      data-nb-stage-titles={JSON.stringify(stageTitles)}
+    >
+      {stageTitles[0]}
+    </div>
   </div>
 
   <div
@@ -271,71 +532,61 @@ const minorTicks = Array.from(
   </div>
 
   <div class="nb-stage">
-    {
-      pages.map((page, index) => (
-        <article
-          class={`nb-folio ${index === 0 ? 'is-active' : ''}`}
-          data-nb-panel={index}
-          hidden={index !== 0}
-        >
-          <div class="nb-plate-column">
-            <div class="nb-plate-frame" data-nb-zoom-container>
-              <img
-                src={page.image}
-                alt={page.alt}
-                class="nb-plate-img"
-                loading={index === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-              />
-              <div class="nb-plate-lens" aria-hidden="true" />
-            </div>
-
-            <div class="nb-plate-actions">
-              <button
-                type="button"
-                class="nb-action-btn"
-                data-nb-toggle-zoom
-                aria-pressed="false"
-                title="Activar o desactivar lupa sobre la hoja"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="15"
-                  height="15"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
-                </svg>
-                <span data-nb-zoom-label>Lupa 2×</span>
-              </button>
-
-              <button
-                type="button"
-                class="nb-action-btn"
-                data-nb-open-lightbox={index}
-                title="Abrir lámina en mesa de luz"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="15"
-                  height="15"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  aria-hidden="true"
-                >
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-                <span>Mesa de luz</span>
-              </button>
-            </div>
+    <div class="nb-left-col">
+      {
+        pages.map((page, index) => (
+          <div
+            class={`nb-plate-frame ${index === 0 ? 'is-active' : ''}`}
+            data-nb-plate={index}
+            data-nb-zoom-container
+            hidden={index !== 0}
+          >
+            <img
+              src={page.image}
+              alt={page.alt}
+              class="nb-plate-img"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            <div class="nb-plate-lens" aria-hidden="true" />
           </div>
+        ))
+      }
 
-          <div class="nb-copy-column">
+      <div class="nb-plate-actions">
+        <button
+          type="button"
+          class="nb-light-btn"
+          data-nb-open-lightbox
+          aria-label="Abrir lámina en mesa de luz"
+          title="Encender mesa de luz"
+        >
+          <img
+            src="/images/posts/aws3dnocturne-notebook/light-off.webp"
+            alt=""
+            class="nb-light-img nb-light-off"
+            aria-hidden="true"
+            decoding="async"
+          />
+          <img
+            src="/images/posts/aws3dnocturne-notebook/light-on.webp"
+            alt=""
+            class="nb-light-img nb-light-on"
+            aria-hidden="true"
+            decoding="async"
+          />
+        </button>
+      </div>
+    </div>
+
+    <div class="nb-right-col">
+      {
+        pages.map((page, index) => (
+          <article
+            class={`nb-copy-column ${index === 0 ? 'is-active' : ''}`}
+            data-nb-copy={index}
+            hidden={index !== 0}
+          >
             <div class="nb-meta">
               <span>{page.week}</span>
               <span aria-hidden="true">·</span>
@@ -353,15 +604,28 @@ const minorTicks = Array.from(
                 <li>{item}</li>
               ))}
             </ul>
-          </div>
-        </article>
-      ))
-    }
+          </article>
+        ))
+      }
+    </div>
   </div>
 
   <footer class="nb-controls">
-    <button type="button" class="nb-nav-btn" data-nb-prev disabled>
-      ← Anterior
+    <button
+      type="button"
+      class="nb-nav-figure nb-nav-prev"
+      data-nb-prev
+      aria-label="Página anterior"
+      title="Página anterior"
+      disabled
+    >
+      <img
+        src="/images/posts/aws3dnocturne-notebook/btn-prev.webp"
+        alt=""
+        class="nb-nav-figure-img"
+        aria-hidden="true"
+        decoding="async"
+      />
     </button>
 
     <a
@@ -373,7 +637,21 @@ const minorTicks = Array.from(
       Explorar Galaxia AWS ↗
     </a>
 
-    <button type="button" class="nb-nav-btn" data-nb-next> Siguiente → </button>
+    <button
+      type="button"
+      class="nb-nav-figure nb-nav-next"
+      data-nb-next
+      aria-label="Página siguiente"
+      title="Página siguiente"
+    >
+      <img
+        src="/images/posts/aws3dnocturne-notebook/btn-next.webp"
+        alt=""
+        class="nb-nav-figure-img"
+        aria-hidden="true"
+        decoding="async"
+      />
+    </button>
   </footer>
 </section>
 
@@ -390,11 +668,18 @@ const minorTicks = Array.from(
     <div class="nb-lightbox-body">
       <button
         type="button"
-        class="nb-lb-arrow"
+        class="nb-lb-arrow nb-lb-prev"
         data-nb-lb-prev
         aria-label="Lámina anterior"
+        title="Lámina anterior"
       >
-        ←
+        <img
+          src="/images/posts/aws3dnocturne-notebook/btn-prev.webp"
+          alt=""
+          class="nb-lb-figure-img"
+          aria-hidden="true"
+          decoding="async"
+        />
       </button>
       <figure class="nb-lightbox-figure">
         <img src="" alt="" data-nb-lb-img />
@@ -402,11 +687,18 @@ const minorTicks = Array.from(
       </figure>
       <button
         type="button"
-        class="nb-lb-arrow"
+        class="nb-lb-arrow nb-lb-next"
         data-nb-lb-next
         aria-label="Lámina siguiente"
+        title="Lámina siguiente"
       >
-        →
+        <img
+          src="/images/posts/aws3dnocturne-notebook/btn-next.webp"
+          alt=""
+          class="nb-lb-figure-img"
+          aria-hidden="true"
+          decoding="async"
+        />
       </button>
     </div>
   </div>
@@ -417,9 +709,24 @@ const minorTicks = Array.from(
     const root = document.getElementById('notebook-process')
     if (!root) return
 
-    const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-nb-tab]'))
-    const panels = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-nb-panel]'),
+    const stageLabel = root.querySelector<HTMLElement>('[data-nb-stage-label]')
+    const stageTitles: string[] = JSON.parse(
+      stageLabel?.dataset.nbStageTitles ?? '[]',
+    )
+    const bohemeHead = root.querySelector<SVGGElement>('[data-nb-head]')
+    const bohemeUpperArm = root.querySelector<SVGGElement>(
+      '[data-nb-upper-arm]',
+    )
+    const bohemeForearm = root.querySelector<SVGGElement>('[data-nb-forearm]')
+    const bohemeBottle = root.querySelector<SVGGElement>('[data-nb-bottle]')
+    const bohemeGlass = root.querySelector<SVGGElement>('[data-nb-glass]')
+    const bohemeLiquid = root.querySelector<SVGRectElement>('[data-nb-liquid]')
+    const bohemePour = root.querySelector<SVGPathElement>('[data-nb-pour]')
+    const platePanels = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-nb-plate]'),
+    )
+    const copyPanels = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-nb-copy]'),
     )
     const ruler = root.querySelector<HTMLElement>('[data-nb-ruler]')
     const rulerTrack = root.querySelector<HTMLElement>('[data-nb-ruler-track]')
@@ -438,22 +745,182 @@ const minorTicks = Array.from(
       lightbox?.querySelector<HTMLButtonElement>('[data-nb-lb-next]')
 
     let currentIndex = 0
-    const total = panels.length
+    const total = platePanels.length
     const STEP_PX = 120
     const PAD_PX = 360
-    const MAX_OFFSET = (total - 1) * STEP_PX
-    const DRAG_RESISTANCE = 0.55
-    let currentOffset = 0
+    const DRAG_RESISTANCE = 0.34
+    const BREAKOUT_THRESHOLD = 0.52
 
-    const pad = (n: number) => String(n + 1).padStart(2, '0')
+    interface BohemePose {
+      headRot: number
+      shoulderRot: number
+      elbowRot: number
+      bottleInHand: number // 0 = sobre mesa (126,71), 1 = cogida por la mano
+      bottleRot: number
+      glassInHand: number // 0 = sobre mesa (104,77), 1 = cogida por la mano
+      glassRot: number
+      liquid: number
+      pour: number
+    }
+
+    const BOHEME_POSES: BohemePose[] = [
+      // 01: Contempla la mesa, mano reposa en el borde
+      {
+        headRot: -3,
+        shoulderRot: 0,
+        elbowRot: -4,
+        bottleInHand: 0,
+        bottleRot: 0,
+        glassInHand: 0,
+        glassRot: 0,
+        liquid: 0,
+        pour: 0,
+      },
+      // 02: Extiende el brazo y coge la botella firmemente con la mano
+      {
+        headRot: -2,
+        shoulderRot: 42,
+        elbowRot: -36,
+        bottleInHand: 1,
+        bottleRot: -8,
+        glassInHand: 0,
+        glassRot: 0,
+        liquid: 0.05,
+        pour: 0,
+      },
+      // 03: Levanta e inclina la botella hacia la izquierda para servir la copa
+      {
+        headRot: -1,
+        shoulderRot: 62,
+        elbowRot: -32,
+        bottleInHand: 1,
+        bottleRot: -68,
+        glassInHand: 0,
+        glassRot: 0,
+        liquid: 0.84,
+        pour: 1,
+      },
+      // 04: Botella de vuelta en la mesa, la mano alza la copa llena
+      {
+        headRot: 4,
+        shoulderRot: 28,
+        elbowRot: 16,
+        bottleInHand: 0,
+        bottleRot: 0,
+        glassInHand: 1,
+        glassRot: 6,
+        liquid: 0.86,
+        pour: 0,
+      },
+      // 05: Acerca la copa hacia los labios e inclina la cabeza
+      {
+        headRot: 13,
+        shoulderRot: 28,
+        elbowRot: 42,
+        bottleInHand: 0,
+        bottleRot: 0,
+        glassInHand: 1,
+        glassRot: 24,
+        liquid: 0.58,
+        pour: 0,
+      },
+      // 06: Pose bohemia bebiendo (copa en los labios, cabeza inclinada atrás)
+      {
+        headRot: 24,
+        shoulderRot: 36,
+        elbowRot: 52,
+        bottleInHand: 0,
+        bottleRot: 0,
+        glassInHand: 1,
+        glassRot: 44,
+        liquid: 0.2,
+        pour: 0,
+      },
+      // 07: Reposa satisfecho con la copa de vuelta en la mesa
+      {
+        headRot: 0,
+        shoulderRot: 2,
+        elbowRot: -4,
+        bottleInHand: 0,
+        bottleRot: 0,
+        glassInHand: 0,
+        glassRot: 0,
+        liquid: 0.14,
+        pour: 0,
+      },
+    ]
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+    const updateBohemeScene = (progress: number, animate: boolean) => {
+      const clamped = Math.max(0, Math.min(BOHEME_POSES.length - 1, progress))
+      const i0 = Math.floor(clamped)
+      const i1 = Math.min(BOHEME_POSES.length - 1, i0 + 1)
+      const frac = clamped - i0
+      const p0 = BOHEME_POSES[i0]
+      const p1 = BOHEME_POSES[i1]
+
+      const transition = animate
+        ? 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease'
+        : 'none'
+
+      const setXform = (el: Element | null | undefined, xform: string) => {
+        if (!el) return
+        const svgEl = el as SVGElement
+        svgEl.style.transition = transition
+        svgEl.style.transform = xform
+      }
+
+      const shoulderRot = lerp(p0.shoulderRot, p1.shoulderRot, frac)
+      const elbowRot = lerp(p0.elbowRot, p1.elbowRot, frac)
+      const rad1 = (shoulderRot * Math.PI) / 180
+      const rad12 = ((shoulderRot + elbowRot) * Math.PI) / 180
+      // Posición exacta de la mano (hombro 164,62 · L1=21 · L2=24)
+      const handX = 164 - 21 * Math.sin(rad1) - 24 * Math.cos(rad12)
+      const handY = 62 + 21 * Math.cos(rad1) - 24 * Math.sin(rad12)
+
+      const bottleInHand = lerp(p0.bottleInHand, p1.bottleInHand, frac)
+      const bottleX = (handX - 126) * bottleInHand
+      const bottleY = (handY - 71) * bottleInHand
+      const bottleRot = lerp(p0.bottleRot, p1.bottleRot, frac)
+
+      const glassInHand = lerp(p0.glassInHand, p1.glassInHand, frac)
+      const glassX = (handX - 104) * glassInHand
+      const glassY = (handY - 77) * glassInHand
+      const glassRot = lerp(p0.glassRot, p1.glassRot, frac)
+
+      setXform(
+        bohemeHead,
+        `rotate(${lerp(p0.headRot, p1.headRot, frac).toFixed(2)}deg)`,
+      )
+      setXform(bohemeUpperArm, `rotate(${shoulderRot.toFixed(2)}deg)`)
+      setXform(bohemeForearm, `rotate(${elbowRot.toFixed(2)}deg)`)
+      setXform(
+        bohemeBottle,
+        `translate(${bottleX.toFixed(2)}px, ${bottleY.toFixed(2)}px) rotate(${bottleRot.toFixed(2)}deg)`,
+      )
+      setXform(
+        bohemeGlass,
+        `translate(${glassX.toFixed(2)}px, ${glassY.toFixed(2)}px) rotate(${glassRot.toFixed(2)}deg)`,
+      )
+      setXform(
+        bohemeLiquid,
+        `scaleY(${lerp(p0.liquid, p1.liquid, frac).toFixed(3)})`,
+      )
+
+      if (bohemePour) {
+        bohemePour.style.transition = animate ? 'opacity 0.2s ease' : 'none'
+        bohemePour.style.opacity = lerp(p0.pour, p1.pour, frac).toFixed(2)
+      }
+    }
 
     const applyRulerOffset = (offsetPx: number, animate: boolean) => {
-      currentOffset = offsetPx
       if (!rulerTrack) return
       rulerTrack.style.transition = animate
         ? 'transform 0.42s cubic-bezier(0.19, 1, 0.22, 1)'
         : 'none'
       rulerTrack.style.transform = `translate3d(${-(PAD_PX + offsetPx)}px, 0, 0)`
+      updateBohemeScene(offsetPx / STEP_PX, animate)
     }
 
     const resetZoomOnAll = () => {
@@ -462,22 +929,16 @@ const minorTicks = Array.from(
         .forEach((box) => {
           box.classList.remove('is-zoomed')
         })
-      root
-        .querySelectorAll<HTMLButtonElement>('[data-nb-toggle-zoom]')
-        .forEach((btn) => {
-          btn.setAttribute('aria-pressed', 'false')
-          const label = btn.querySelector('[data-nb-zoom-label]')
-          if (label) label.textContent = 'Lupa 2×'
-        })
     }
 
     const syncLightbox = (index: number) => {
-      const panel = panels[index]
-      if (!panel || !lightbox || !lbImg || !lbQuote) {
+      const plate = platePanels[index]
+      const copy = copyPanels[index]
+      if (!plate || !copy || !lightbox || !lbImg || !lbQuote) {
         return
       }
-      const img = panel.querySelector<HTMLImageElement>('.nb-plate-img')
-      const quote = panel.querySelector<HTMLElement>('.nb-quote')
+      const img = plate.querySelector<HTMLImageElement>('.nb-plate-img')
+      const quote = copy.querySelector<HTMLElement>('.nb-quote')
 
       if (img) {
         lbImg.src = img.currentSrc || img.src
@@ -489,50 +950,39 @@ const minorTicks = Array.from(
       if (lbNext) lbNext.disabled = index === total - 1
     }
 
-    const setActive = (index: number, focusTab = false, syncRuler = true) => {
+    const setActive = (index: number, _focusTab = false, syncRuler = true) => {
       if (index < 0 || index >= total) return
       const changed = index !== currentIndex
       currentIndex = index
       if (changed) resetZoomOnAll()
 
-      tabs.forEach((tab, i) => {
-        const active = i === index
-        tab.classList.toggle('is-active', active)
-        if (active) {
-          tab.setAttribute('aria-current', 'step')
-          if (focusTab) {
-            tab.scrollIntoView({
-              behavior: 'smooth',
-              block: 'nearest',
-              inline: 'center',
-            })
-          }
-        } else {
-          tab.removeAttribute('aria-current')
-        }
-      })
+      if (stageLabel) {
+        stageLabel.textContent = stageTitles[index] ?? ''
+      }
 
       rulerStops.forEach((stop, i) => {
         stop.classList.toggle('is-active', i === index)
       })
 
       if (ruler) {
-        const labelEl = tabs[index]?.querySelector('.nb-tab-label')
         ruler.setAttribute('aria-valuenow', String(index + 1))
-        ruler.setAttribute(
-          'aria-valuetext',
-          `${pad(index)} ${labelEl?.textContent ?? ''}`,
-        )
+        ruler.setAttribute('aria-valuetext', stageTitles[index] ?? '')
       }
 
       if (syncRuler) {
         applyRulerOffset(index * STEP_PX, true)
       }
 
-      panels.forEach((panel, i) => {
+      platePanels.forEach((plate, i) => {
         const active = i === index
-        panel.classList.toggle('is-active', active)
-        panel.hidden = !active
+        plate.classList.toggle('is-active', active)
+        plate.hidden = !active
+      })
+
+      copyPanels.forEach((copy, i) => {
+        const active = i === index
+        copy.classList.toggle('is-active', active)
+        copy.hidden = !active
       })
 
       if (prevBtn) prevBtn.disabled = index === 0
@@ -543,13 +993,13 @@ const minorTicks = Array.from(
       }
     }
 
-    // Arrastre ponderado de la regla SVG exclusivamente en el eje X
+    // Arrastre con fricción mecánica y detención por muesca (1 paso por tracción)
     if (ruler && rulerTrack) {
       let dragging = false
       let axisLock: 'none' | 'x' | 'y' = 'none'
       let dragStartX = 0
       let dragStartY = 0
-      let dragStartOffset = 0
+      let dragStartIndex = 0
 
       ruler.addEventListener('pointerdown', (event) => {
         if (event.button !== 0 && event.pointerType === 'mouse') return
@@ -557,7 +1007,7 @@ const minorTicks = Array.from(
         axisLock = 'none'
         dragStartX = event.clientX
         dragStartY = event.clientY
-        dragStartOffset = currentOffset
+        dragStartIndex = currentIndex
       })
 
       ruler.addEventListener('pointermove', (event) => {
@@ -567,7 +1017,7 @@ const minorTicks = Array.from(
         const rawDy = event.clientY - dragStartY
 
         if (axisLock === 'none') {
-          if (Math.abs(rawDx) < 5 && Math.abs(rawDy) < 5) return
+          if (Math.abs(rawDx) < 6 && Math.abs(rawDy) < 6) return
           if (Math.abs(rawDy) >= Math.abs(rawDx)) {
             // Movimiento vertical: el eje Y no hace nada en la regla
             axisLock = 'y'
@@ -578,44 +1028,40 @@ const minorTicks = Array.from(
           dragStartX = event.clientX
           ruler.classList.add('is-dragging')
           ruler.setPointerCapture(event.pointerId)
-          applyRulerOffset(currentOffset, false)
+          applyRulerOffset(dragStartIndex * STEP_PX, false)
           return
         }
 
         if (axisLock !== 'x') return
 
         const dx = event.clientX - dragStartX
-        // Fricción mecánica: requiere tracción intencional para mover la regla
-        let nextOffset = dragStartOffset - dx * DRAG_RESISTANCE
+        // Fricción mecánica: requiere tracción firme para vencer la muesca actual
+        const rawSteps = (-dx * DRAG_RESISTANCE) / STEP_PX
+        const absSteps = Math.abs(rawSteps)
+        const dir = rawSteps >= 0 ? 1 : -1
 
-        if (nextOffset < 0) {
-          nextOffset = nextOffset * 0.2
-        } else if (nextOffset > MAX_OFFSET) {
-          nextOffset = MAX_OFFSET + (nextOffset - MAX_OFFSET) * 0.2
-        } else {
-          // Detent sutil en cada marca para simular muescas físicas de instrumento
-          const stepPos = nextOffset / STEP_PX
-          const nearestStop = Math.round(stepPos)
-          const deltaFromStop = stepPos - nearestStop
-          const detentPull =
-            Math.sin(deltaFromStop * Math.PI * 2) * (STEP_PX * 0.045)
-          nextOffset -= detentPull
+        // ¿Hay parada en esa dirección? Si es tope, solo cede levemente
+        const targetIndex = dragStartIndex + dir
+        if (targetIndex < 0 || targetIndex >= total) {
+          const edgeYield = dir * Math.min(0.16, absSteps * 0.25) * STEP_PX
+          applyRulerOffset(dragStartIndex * STEP_PX + edgeYield, false)
+          return
         }
 
-        applyRulerOffset(nextOffset, false)
+        // Resistencia estática inicial: cuesta despegarse de la muesca
+        const resistedSteps = dir * Math.pow(absSteps, 1.18)
+        const clampedDelta = Math.max(-0.7, Math.min(0.7, resistedSteps))
+        applyRulerOffset((dragStartIndex + clampedDelta) * STEP_PX, false)
 
-        // Histéresis al cambiar de escena: exige superar el 58% del tramo
-        const clamped = Math.max(0, Math.min(MAX_OFFSET, nextOffset))
-        const progress = clamped / STEP_PX
-        let targetIndex = currentIndex
-        if (progress - currentIndex >= 0.58) {
-          targetIndex = Math.min(total - 1, Math.round(progress))
-        } else if (currentIndex - progress >= 0.58) {
-          targetIndex = Math.max(0, Math.round(progress))
-        }
-
-        if (targetIndex !== currentIndex) {
-          setActive(targetIndex, true, false)
+        // Al vencer el umbral de ruptura, encaja en la siguiente muesca y se detiene
+        if (Math.abs(resistedSteps) >= BREAKOUT_THRESHOLD) {
+          dragging = false
+          axisLock = 'none'
+          ruler.classList.remove('is-dragging')
+          if (ruler.hasPointerCapture(event.pointerId)) {
+            ruler.releasePointerCapture(event.pointerId)
+          }
+          setActive(targetIndex, false, true)
         }
       })
 
@@ -630,9 +1076,8 @@ const minorTicks = Array.from(
         }
         if (!wasLockedX) return
 
-        const clamped = Math.max(0, Math.min(MAX_OFFSET, currentOffset))
-        const nearest = Math.round(clamped / STEP_PX)
-        setActive(nearest, true, true)
+        // No venció la fricción: vuelve a asentarse en su muesca actual
+        setActive(dragStartIndex, false, true)
       }
 
       ruler.addEventListener('pointerup', finishDrag)
@@ -642,18 +1087,11 @@ const minorTicks = Array.from(
     prevBtn?.addEventListener('click', () => setActive(currentIndex - 1, true))
     nextBtn?.addEventListener('click', () => setActive(currentIndex + 1, true))
 
-    // Lupa 2x interactiva por lámina
-    panels.forEach((panel) => {
-      const container = panel.querySelector<HTMLElement>(
-        '[data-nb-zoom-container]',
-      )
-      const img = panel.querySelector<HTMLImageElement>('.nb-plate-img')
-      const toggleBtn = panel.querySelector<HTMLButtonElement>(
-        '[data-nb-toggle-zoom]',
-      )
-      const label = toggleBtn?.querySelector('[data-nb-zoom-label]')
+    // Lupa 2x interactiva al hacer clic sobre la lámina
+    platePanels.forEach((container) => {
+      const img = container.querySelector<HTMLImageElement>('.nb-plate-img')
 
-      if (!container || !img || !toggleBtn) return
+      if (!img) return
 
       const updateOrigin = (clientX: number, clientY: number) => {
         const rect = container.getBoundingClientRect()
@@ -674,16 +1112,10 @@ const minorTicks = Array.from(
             ? force
             : !container.classList.contains('is-zoomed')
         container.classList.toggle('is-zoomed', nextState)
-        toggleBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false')
-        if (label) {
-          label.textContent = nextState ? 'Salir de lupa' : 'Lupa 2×'
-        }
         if (!nextState) {
           img.style.transformOrigin = 'center center'
         }
       }
-
-      toggleBtn.addEventListener('click', () => toggleZoom())
 
       container.addEventListener('click', (event) => {
         updateOrigin(event.clientX, event.clientY)
@@ -715,8 +1147,7 @@ const minorTicks = Array.from(
       .querySelectorAll<HTMLButtonElement>('[data-nb-open-lightbox]')
       .forEach((btn) => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.nbOpenLightbox ?? 0)
-          openLightbox(idx)
+          openLightbox(currentIndex)
         })
       })
 
@@ -823,58 +1254,192 @@ const minorTicks = Array.from(
     opacity: 0.82;
   }
 
-  .nb-timeline {
+  /* Viñeta SVG bohemia sincronizada con la regla */
+  .nb-boheme-stage {
     display: flex;
-    gap: 0.4rem;
-    overflow-x: auto;
-    padding-bottom: 0.55rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    user-select: none;
-  }
-
-  .nb-timeline::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nb-tab {
-    display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.38rem;
-    padding: 0.36rem 0.65rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg);
+    gap: 0.2rem;
+    padding: 0.35rem 0 0.5rem;
+  }
+
+  .nb-boheme-svg {
+    width: 100%;
+    max-width: 255px;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .nb-b-shadow {
+    fill: var(--color-text);
+    opacity: 0.08;
+  }
+
+  .nb-b-floor {
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+
+  .nb-b-button {
+    fill: var(--color-bg);
+    opacity: 0.6;
+  }
+
+  .nb-b-hat-shine {
+    fill: none;
+    stroke: var(--color-bg);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    opacity: 0.3;
+  }
+
+  .nb-b-table rect,
+  .nb-b-table path {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-chair rect {
+    fill: url(#nb-hatch-light);
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-pants,
+  .nb-b-collar {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-crease {
+    stroke: var(--color-text);
+    stroke-width: 0.7;
+    stroke-opacity: 0.45;
+  }
+
+  .nb-b-backarm {
+    fill: url(#nb-hatch-dense);
+    stroke: rgba(247, 243, 237, 0.45);
+    stroke-width: 0.95;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-cuff {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 0.85;
+  }
+
+  .nb-b-shoe,
+  .nb-b-hat {
+    fill: var(--color-text);
+  }
+
+  .nb-b-torso path,
+  .nb-b-arm {
+    fill: url(#nb-hatch-dense);
+    stroke: var(--color-text);
+    stroke-width: 0.95;
+  }
+
+  .nb-b-lapel {
+    fill: var(--color-bg) !important;
+    stroke: var(--color-text);
+    stroke-width: 0.95;
+  }
+
+  .nb-b-face {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-face-shade {
+    fill: url(#nb-hatch-mid);
+    opacity: 0.75;
+  }
+
+  .nb-b-brow {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+  }
+
+  .nb-b-pupil {
+    fill: var(--color-text);
+  }
+
+  .nb-b-hand {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .nb-b-bottle {
+    fill: url(#nb-hatch-dense);
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .nb-b-label {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 0.8;
+  }
+
+  .nb-b-label-line {
+    stroke: var(--color-text);
+    stroke-width: 0.65;
+    stroke-opacity: 0.65;
+  }
+
+  .nb-b-liquid {
+    fill: url(#nb-amber-grad);
+  }
+
+  .nb-b-pour {
+    fill: none;
+    stroke: #d48c1c;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 4 3;
+  }
+
+  .nb-b-glass-bowl {
+    fill: rgba(247, 243, 237, 0.25);
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linejoin: round;
+  }
+
+  .nb-b-glass-glint {
+    fill: none;
+    stroke: var(--color-bg);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+
+  .nb-b-glass-stem {
+    stroke: var(--color-text);
+    stroke-width: 1.05;
+    stroke-linecap: round;
+  }
+
+  .nb-boheme-caption {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 0.68rem;
-    line-height: 1.2;
-    border-radius: 2px;
-    pointer-events: none;
-    white-space: nowrap;
-    opacity: 0.68;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      opacity 0.2s ease;
-  }
-
-  .nb-tab.is-active {
-    background: var(--color-text);
-    border-color: var(--color-text);
-    color: var(--color-bg);
-    opacity: 1;
-  }
-
-  .nb-tab-step {
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    opacity: 0.65;
-  }
-
-  .nb-tab.is-active .nb-tab-step {
-    color: var(--color-accent);
-    opacity: 1;
+    opacity: 0.72;
   }
 
   /* Regla graduada SVG desplazable en eje X */
@@ -1007,16 +1572,30 @@ const minorTicks = Array.from(
     font-weight: 700;
   }
 
-  .nb-folio {
+  .nb-stage {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
-    animation: nbFadeIn 0.24s ease;
   }
 
-  .nb-folio[hidden] {
+  .nb-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .nb-right-col {
+    min-width: 0;
+  }
+
+  .nb-plate-frame[hidden],
+  .nb-copy-column[hidden] {
     display: none;
+  }
+
+  .nb-copy-column {
+    animation: nbFadeIn 0.24s ease;
   }
 
   @keyframes nbFadeIn {
@@ -1028,12 +1607,6 @@ const minorTicks = Array.from(
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .nb-plate-column {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
   }
 
   .nb-plate-frame {
@@ -1067,32 +1640,71 @@ const minorTicks = Array.from(
 
   .nb-plate-actions {
     display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .nb-action-btn {
-    display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.32rem 0.6rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    border-radius: 2px;
-    transition:
-      border-color 0.18s ease,
-      background-color 0.18s ease;
+    justify-content: center;
   }
 
-  .nb-action-btn:hover,
-  .nb-action-btn[aria-pressed='true'] {
-    border-color: var(--color-accent);
-    background: #eae2d6;
+  /* Botón bombilla LIGHT para Mesa de luz */
+  .nb-light-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: 44px;
+    height: 66px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nb-light-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    user-select: none;
+    transition:
+      opacity 0.2s ease,
+      filter 0.22s ease;
+  }
+
+  .nb-light-off {
+    opacity: 1;
+  }
+
+  .nb-light-on {
+    opacity: 0;
+  }
+
+  .nb-light-btn:hover,
+  .nb-light-btn:focus-visible {
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  .nb-light-btn:hover .nb-light-off,
+  .nb-light-btn:focus-visible .nb-light-off,
+  .nb-light-btn:active .nb-light-off {
+    opacity: 0;
+  }
+
+  .nb-light-btn:hover .nb-light-on,
+  .nb-light-btn:focus-visible .nb-light-on,
+  .nb-light-btn:active .nb-light-on {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(242, 184, 75, 0.55));
+  }
+
+  .nb-light-btn:active {
+    transform: scale(0.97);
+  }
+
+  .nb-light-btn:focus-visible {
+    outline: 1px solid #0b7893;
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 
   .nb-copy-column {
@@ -1165,39 +1777,65 @@ const minorTicks = Array.from(
   .nb-controls {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: 0.75rem;
     margin-top: 1.35rem;
-    padding-top: 1rem;
+    padding-top: 0.9rem;
     border-top: 1px solid var(--color-border);
   }
 
-  .nb-nav-btn {
-    border: 1px solid var(--color-border);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.45rem 0.8rem;
+  .nb-nav-figure {
+    border: none;
+    background: transparent;
+    padding: 0;
     cursor: pointer;
-    border-radius: 2px;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
     transition:
-      border-color 0.18s ease,
-      opacity 0.18s ease;
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
   }
 
-  .nb-nav-btn:hover:not(:disabled) {
-    border-color: var(--color-text);
+  .nb-nav-figure-img {
+    display: block;
+    height: 68px;
+    width: auto;
+    mix-blend-mode: multiply;
+    filter: contrast(1.06);
+    pointer-events: none;
+    user-select: none;
   }
 
-  .nb-nav-btn:disabled {
-    opacity: 0.35;
+  .nb-nav-prev:hover:not(:disabled) {
+    transform: translateX(-3px) scale(1.03);
+  }
+
+  .nb-nav-next:hover:not(:disabled) {
+    transform: translateX(3px) scale(1.03);
+  }
+
+  .nb-nav-prev:active:not(:disabled) {
+    transform: translateX(-6px) scale(0.98);
+  }
+
+  .nb-nav-next:active:not(:disabled) {
+    transform: translateX(6px) scale(0.98);
+  }
+
+  .nb-nav-figure:focus-visible {
+    outline: 1px solid #0b7893;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .nb-nav-figure:disabled {
+    opacity: 0.28;
     cursor: not-allowed;
   }
 
   .nb-live-link {
+    align-self: center;
     font-size: 0.68rem;
     letter-spacing: 0.06em;
     color: #0b7893;
@@ -1251,18 +1889,52 @@ const minorTicks = Array.from(
   }
 
   .nb-lb-arrow {
-    background: rgba(247, 243, 237, 0.08);
-    border: 1px solid rgba(247, 243, 237, 0.25);
-    color: #f7f3ed;
-    width: 2.2rem;
-    height: 2.2rem;
-    font-size: 1rem;
+    background: transparent;
+    border: none;
+    padding: 0;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+
+  .nb-lb-figure-img {
+    display: block;
+    height: 88px;
+    width: auto;
+    filter: invert(1) sepia(0.18) brightness(0.95);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .nb-lb-prev:hover:not(:disabled) {
+    transform: translateX(-4px) scale(1.04);
+  }
+
+  .nb-lb-next:hover:not(:disabled) {
+    transform: translateX(4px) scale(1.04);
+  }
+
+  .nb-lb-prev:active:not(:disabled) {
+    transform: translateX(-7px) scale(0.98);
+  }
+
+  .nb-lb-next:active:not(:disabled) {
+    transform: translateX(7px) scale(0.98);
+  }
+
+  .nb-lb-arrow:focus-visible {
+    outline: 1px solid #f7f3ed;
+    outline-offset: 6px;
     border-radius: 2px;
   }
 
   .nb-lb-arrow:disabled {
-    opacity: 0.3;
+    opacity: 0.25;
     cursor: not-allowed;
   }
 
@@ -1298,7 +1970,7 @@ const minorTicks = Array.from(
       padding: 1rem;
     }
 
-    .nb-folio {
+    .nb-stage {
       grid-template-columns: 1fr;
       gap: 1.1rem;
     }
