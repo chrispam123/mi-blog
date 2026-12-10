@@ -2,6 +2,7 @@
 title: 'BACKEND Pyhton'
 date: 2026-06-09
 description: 'Migrar Backend'
+image: '/images/posts/extension-backend-python.webp'
 ---
 
 **Avance del proyecto Nocturne he decidido cambiar el backend x python nativo y mas adelante intervendarn agentes para el CI

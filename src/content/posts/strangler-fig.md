@@ -2,6 +2,7 @@
 title: 'Patrón Strangler Fig'
 date: 2026-06-24
 descripción: 'No migras porque el Java esté mal — migras porque necesitas una capacidad nueva'
+image: '/images/posts/strangler-fig.webp'
 ---
 
 Nivel 0: ¿Qué problema real resuelve Strangler Fig aquí?
