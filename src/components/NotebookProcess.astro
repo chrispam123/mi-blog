@@ -2,6 +2,15 @@
 // src/components/NotebookProcess.astro
 // Cuaderno de bitácora interactivo para documentar el proceso creativo y técnico de Galaxia AWS.
 
+type HighlightItem =
+  | string
+  | {
+      prefix: string
+      linkLabel: string
+      linkHref: string
+      suffix?: string
+    }
+
 interface NotebookPage {
   id: string
   step: string
@@ -11,7 +20,7 @@ interface NotebookPage {
   title: string
   quote: string
   summary: string
-  highlights: string[]
+  highlights: HighlightItem[]
   image: string
   alt: string
 }
@@ -29,7 +38,13 @@ const pages: NotebookPage[] = [
     summary:
       'El punto de partida fue una crítica directa a los diagramas de arquitectura tradicionales: muestran cajas estáticas, no acontecimientos ni jerarquía.',
     highlights: [
-      'Explicar por dentro los recursos y servicios de Nocturne.',
+      {
+        prefix: 'Explicar por dentro los recursos y servicios de ',
+        linkLabel: 'Nocturne',
+        linkHref:
+          'https://chromewebstore.google.com/detail/nocturne-youtube-extensio/gegaeadnamiaaeojgjciajdpdleaokge?authuser=0&utm_source=app-launcher',
+        suffix: '.',
+      },
       'El 3D permite visualizar un objeto desde adentro para entender cómo funciona.',
       'Superar la interacción meramente informativa de los diagramas planos.',
     ],
@@ -601,7 +616,24 @@ const minorTicks = Array.from(
 
             <ul class="nb-highlights">
               {page.highlights.map((item) => (
-                <li>{item}</li>
+                <li>
+                  {typeof item === 'string' ? (
+                    item
+                  ) : (
+                    <>
+                      {item.prefix}
+                      <a
+                        href={item.linkHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="nb-inline-link"
+                      >
+                        {item.linkLabel}
+                      </a>
+                      {item.suffix ?? ''}
+                    </>
+                  )}
+                </li>
               ))}
             </ul>
           </article>
@@ -1772,6 +1804,18 @@ const minorTicks = Array.from(
     position: absolute;
     left: 0;
     color: var(--color-accent);
+  }
+
+  .nb-inline-link {
+    color: #0b7893;
+    text-decoration: underline;
+    text-decoration-color: rgba(11, 120, 147, 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .nb-inline-link:hover {
+    opacity: 0.72;
   }
 
   .nb-controls {
