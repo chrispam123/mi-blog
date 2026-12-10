@@ -4,6 +4,7 @@ date: 2026-11-09
 description: 'Politicas de Privacidad'
 image: '/images/posts/poliaether.webp'
 imagePosition: '50% 40%'
+isPolicy: true
 ---
 
 ## 1. Declaración de Principios y Filosofía del Producto

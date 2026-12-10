@@ -17,6 +17,7 @@ const posts = defineCollection({
     showInteractiveComponent: z.boolean().optional(),
     showAetherMap: z.boolean().optional(),
     showNotebookProcess: z.boolean().optional(),
+    isPolicy: z.boolean().optional(),
   }),
 })
 

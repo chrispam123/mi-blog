@@ -2,6 +2,7 @@
 title: 'Política de Privacidad — Nocturne'
 date: 2026-07-16
 description: 'Politicas de Privacidad'
+isPolicy: true
 ---
 
 Última actualización: 17 de julio de 2026

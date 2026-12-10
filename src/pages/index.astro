@@ -8,9 +8,14 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
 // Obtenemos todos los posts y los ordenamos por fecha descendente
 // para que el más reciente aparezca siempre primero.
-const posts = (await getCollection('posts')).sort(
+const allPosts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 )
+const posts = allPosts.filter((post) => !post.data.isPolicy)
+const policyPosts = allPosts.filter((post) => post.data.isPolicy)
+
+const getPolicyLabel = (title: string) =>
+  title.includes('—') ? title.split('—').pop()!.trim() : title
 ---
 
 <BaseLayout title="Inicio">
@@ -55,6 +60,28 @@ const posts = (await getCollection('posts')).sort(
       ))
     }
   </ul>
+
+  {
+    policyPosts.length > 0 && (
+      <section class="policy-index" aria-label="Políticas de privacidad">
+        <span class="policy-index-label">Políticas de privacidad</span>
+        <nav class="policy-index-links">
+          {policyPosts.map((post, index) => (
+            <>
+              {index > 0 && (
+                <span class="policy-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <a href={`/posts/${post.id}`} class="policy-link">
+                {getPolicyLabel(post.data.title)}
+              </a>
+            </>
+          ))}
+        </nav>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
@@ -118,6 +145,56 @@ const posts = (await getCollection('posts')).sort(
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .policy-index {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+  }
+
+  .policy-index-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    opacity: 0.65;
+  }
+
+  .policy-index-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.55rem;
+  }
+
+  .policy-link {
+    font-size: 0.78rem;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 0.2em;
+    opacity: 0.75;
+    transition:
+      opacity 0.18s ease,
+      color 0.18s ease,
+      text-decoration-color 0.18s ease;
+  }
+
+  .policy-link:hover {
+    opacity: 1;
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .policy-sep {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    opacity: 0.4;
   }
 
   @media (max-width: 640px) {

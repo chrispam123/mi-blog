@@ -2,6 +2,7 @@
 title: 'Política de Privacidad — amover'
 date: 2026-08-17
 description: 'Politicas de Privacidad'
+isPolicy: true
 ---
 
 ## 1. Introducción

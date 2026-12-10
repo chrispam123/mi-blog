@@ -2,6 +2,7 @@
 title: 'Política de Privacidad — Sonus'
 date: 2026-08-14
 description: 'Politicas de Privacidad'
+isPolicy: true
 ---
 
 **Última actualización:** Agosto 2026

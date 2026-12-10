@@ -2,6 +2,7 @@
 title: 'Política de Privacidad — zoom2X'
 date: 2026-08-10
 description: 'Politicas de Privacidad'
+isPolicy: true
 ---
 
 zoom2X es una aplicación de captura y grabación de pantalla para Windows con facilidad de uso.
