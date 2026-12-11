@@ -1,11 +1,11 @@
 ---
-title: 'Patrón Strangler Fig'
+title: 'Zoom2x'
 date: 2026-06-24
 descripción: 'No migras porque el Java esté mal — migras porque necesitas una capacidad nueva'
 image: '/images/posts/strangler-fig.webp'
 ---
 
-Nivel 0: ¿Qué problema real resuelve Strangler Fig aquí?
+Nivel 0: ¿Qué problema real resuelve Zoom2X aquí?
 Antes de diagramar nada, fijemos el problema de negocio en términos concretos, porque esto determina todas las decisiones técnicas posteriores:
 
 Restricción dura: el sistema Java procesa "cientos de consultas diarias" — no es mucho volumen, pero es el sistema de producción real de una empresa que vive de eso. Un "big bang rewrite" (apagar Java, encender Python) es la antítesis del pensamiento de arquitecto: alto riesgo, sin rollback fácil, sin validación incremental.
