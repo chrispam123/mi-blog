@@ -1,7 +1,7 @@
 ---
-title: 'Nocturne'
-date: 2026-07-15
-description: 'Proyecto Mistico'
+title: 'Una mirada diferente de entender Nocturne'
+date: 2026-07-1
+description: 'Explicando el funicionamiento de Nocturne a traves de las cartas'
 image: '/images/posts/nocturne.webp'
 imagePosition: '50% 30%'
 experienceUrl: '/experiencias/nocturne/index.html'
