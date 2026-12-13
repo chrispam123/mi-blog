@@ -1,7 +1,7 @@
 ---
 title: 'Una mirada diferente de entender Nocturne'
 date: 2026-07-1
-description: 'Explicando el funicionamiento de Nocturne a traves de las cartas'
+description: 'Explicando el funcionamiento a traves de las cartas de Nocturne mi extensión de Chrome que te permite importar y exportar tu lista de canales y listas de reproducción de YouTube'
 image: '/images/posts/nocturne.webp'
 imagePosition: '50% 30%'
 experienceUrl: '/experiencias/nocturne/index.html'
