@@ -1,0 +1,3291 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOCTURNE · Mesa Editorial Unificada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vermilion: #E5581C;
+      --vermilion-soft: #C65C32;
+      --vermilion-border: rgba(229, 88, 28, 0.52);
+      --vermilion-bg: rgba(229, 88, 28, 0.08);
+      --print-green: #1E6B47;
+      --print-green-bg: rgba(30, 107, 71, 0.11);
+      --carbon: #161616;
+      --carbon-mid: #4B4843;
+      --carbon-card: #1D1F23;
+      --paper: #FFFFFF;
+
+      /* Tokens de superficie (Papel por defecto) */
+      --table-bg: #F5F3EE;
+      --table-dot: rgba(22, 22, 22, 0.07);
+      --table-ink: #161616;
+      --table-muted: #5E5A54;
+      --table-line: rgba(22, 22, 22, 0.14);
+      --table-reg: rgba(22, 22, 22, 0.22);
+      --hole-bg: #F5F3EE;
+      --card-shadow: 0 6px 18px rgba(22, 20, 16, 0.08), 0 1px 3px rgba(22, 20, 16, 0.05);
+      --card-shadow-hover: 0 20px 38px rgba(22, 20, 16, 0.15), 0 4px 10px rgba(22, 20, 16, 0.08);
+      --pill-bg: #FFFFFF;
+      --pill-border: rgba(22, 22, 22, 0.24);
+      --slot-bg: rgba(255, 255, 255, 0.45);
+      --bar-bg: rgba(255, 255, 255, 0.72);
+    }
+
+    [data-theme="nocturno"] {
+      --table-bg: #141517;
+      --table-dot: rgba(255, 255, 255, 0.055);
+      --table-ink: #F2EFEA;
+      --table-muted: #9398A1;
+      --table-line: rgba(242, 239, 234, 0.14);
+      --table-reg: rgba(242, 239, 234, 0.22);
+      --hole-bg: #141517;
+      --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.68), 0 6px 14px rgba(0, 0, 0, 0.45);
+      --pill-bg: #1E2024;
+      --pill-border: rgba(242, 239, 234, 0.26);
+      --slot-bg: rgba(255, 255, 255, 0.035);
+      --bar-bg: rgba(26, 28, 32, 0.82);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #141517;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button:focus-visible, .v-card:focus-visible, .ev-stub:focus-visible, .drop-slot:focus-visible, .conn-pin:focus-visible, .g5a-edge-card:focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 3px;
+    }
+
+    #level1Screen[hidden], #level2Screen[hidden], #storageGate[hidden], #storageStatus[hidden], .hide {
+      display: none !important;
+    }
+
+    /* PANTALLAS DE MESA ABIERTA */
+    .table-screen {
+      min-height: 100vh;
+      background-color: var(--table-bg);
+      background-image: radial-gradient(var(--table-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--table-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 26px 24px;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Marcas de registro en esquinas */
+    .reg-mark {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.65;
+    }
+    .reg-mark::before, .reg-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--table-reg);
+    }
+    .reg-mark::before { width: 12px; height: 1px; top: 6px; left: 0; }
+    .reg-mark::after { width: 1px; height: 12px; left: 6px; top: 0; }
+    .reg-tl { top: 10px; left: 10px; }
+    .reg-tr { top: 10px; right: 10px; }
+    .reg-bl { bottom: 10px; left: 10px; }
+    .reg-br { bottom: 10px; right: 10px; }
+
+    /* HILO SUPERIOR MINIMALISTA */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 4px 11px;
+      border-bottom: 1px solid var(--table-line);
+      position: relative;
+      z-index: 5;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--vermilion);
+    }
+    .phase-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border: 1px dashed var(--vermilion-border);
+      color: var(--vermilion);
+      border-radius: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--table-muted);
+      padding: 4px 2px 6px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.16s, border-color 0.16s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nav-tab:hover:not(:disabled) { color: var(--table-ink); }
+    .nav-tab.active {
+      color: var(--table-ink);
+      font-weight: 700;
+      border-bottom-color: var(--vermilion);
+    }
+    .nav-tab.done { color: var(--print-green); }
+    [data-theme="nocturno"] .nav-tab.done { color: #7CCFA3; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      font-size: 11px;
+      color: var(--table-muted);
+      padding: 3px 2px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.16s, border-color 0.16s;
+      white-space: nowrap;
+    }
+    .link-btn:hover:not(:disabled) {
+      color: var(--table-ink);
+      border-bottom-color: var(--table-ink);
+    }
+    .link-btn.active {
+      color: var(--vermilion);
+      font-weight: 600;
+      border-bottom-color: var(--vermilion);
+    }
+
+    /* TRACK LINEAL COMPACTO */
+    .track-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 4px;
+      border-bottom: 1px dashed var(--table-line);
+      flex-wrap: wrap;
+    }
+    .track-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .track-step {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--table-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .track-step.done { color: var(--print-green); font-weight: 600; }
+    [data-theme="nocturno"] .track-step.done { color: #7CCFA3; }
+    .track-step.active { color: var(--vermilion); font-weight: 700; }
+    .track-sep {
+      width: 18px;
+      height: 1px;
+      background: var(--table-line);
+      display: inline-block;
+      margin: 0 4px;
+    }
+    .track-sep.done { background: var(--print-green); }
+    .token-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 2px;
+      background: var(--vermilion);
+      color: #FFFFFF;
+      letter-spacing: 0.05em;
+    }
+
+    /* BANNER EDITORIAL DE CELEBRACIÓN */
+    .celebration-strip {
+      margin-top: 10px;
+      padding: 12px 16px;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed var(--print-green);
+      border-left: 4px solid var(--print-green);
+      border-radius: 3px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .celebration-strip.gold {
+      border-color: var(--vermilion);
+      border-left-color: var(--vermilion);
+    }
+
+    /* BOTONES EDITORIALES */
+    .ed-btn {
+      padding: 8px 14px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--carbon);
+      background: var(--paper);
+      color: var(--carbon);
+      transition: transform 0.14s, background 0.15s, color 0.15s;
+    }
+    .ed-btn:hover:not(:disabled) { background: #EFECE6; transform: translateY(-1px); }
+    .ed-btn.primary {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+    .ed-btn.primary:hover:not(:disabled) { background: #D14C14; }
+    .ed-btn.green {
+      background: var(--print-green);
+      border-color: var(--print-green);
+      color: #FFFFFF;
+    }
+    .ed-btn.green:hover:not(:disabled) { background: #175437; }
+    .ed-btn.ghost {
+      background: transparent;
+      border: 1px dashed rgba(22, 22, 22, 0.32);
+      color: var(--carbon-mid);
+    }
+    .ed-btn.ghost:hover:not(:disabled) {
+      border-color: var(--carbon);
+      color: var(--carbon);
+    }
+
+    /* =======================================================
+       CARTAS VERTICALES TROQUELADAS (PROPORCIÓN ~2:3)
+       ======================================================= */
+    .v-card {
+      width: 164px;
+      height: 232px;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed rgba(22, 22, 22, 0.28);
+      border-radius: 3px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      text-align: left;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, opacity 0.25s ease;
+    }
+    .v-card:hover {
+      transform: translateY(-5px) rotate(0deg) !important;
+      box-shadow: var(--card-shadow-hover);
+      z-index: 15;
+    }
+    .v-card.hand-size {
+      width: 146px;
+      height: 208px;
+    }
+    .v-card.selected {
+      border-color: var(--vermilion);
+      box-shadow: var(--card-shadow-hover), 0 0 0 2px rgba(229, 88, 28, 0.35);
+      transform: translateY(-18px) rotate(0deg) !important;
+      z-index: 25 !important;
+    }
+    .v-card.sealed {
+      border-style: solid;
+      border-color: var(--print-green);
+    }
+    .v-card.motor-card {
+      border: 2px dashed var(--vermilion);
+      box-shadow: var(--card-shadow), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px var(--carbon);
+    }
+    .v-card.dimmed { opacity: 0.38; filter: grayscale(0.5); }
+    .v-card.evidence-trap { outline: 2px dashed var(--vermilion); }
+
+    .punch-holes {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 9px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .punch-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--hole-bg);
+      border: 1px solid rgba(22, 22, 22, 0.18);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .punch-hole.active {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      box-shadow: 0 0 0 1.5px #FFFFFF;
+    }
+    .punch-hole.sealed {
+      background: var(--print-green);
+      border-color: var(--print-green);
+      box-shadow: 0 0 0 1.5px #FFFFFF;
+    }
+
+    .card-art {
+      height: 43%;
+      width: 100%;
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-art canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .card-body {
+      flex: 1;
+      padding: 10px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+    }
+    .card-kicker {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vermilion-soft);
+      margin-bottom: 3px;
+    }
+    .motor-card .card-kicker { color: var(--vermilion); font-weight: 700; }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--carbon);
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin: 0 0 4px;
+    }
+    .hand-size .card-title { font-size: 12.5px; }
+    .card-desc {
+      font-size: 10.8px;
+      color: var(--carbon-mid);
+      line-height: 1.35;
+      margin: 0;
+    }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      color: #6B6760;
+    }
+    .info-dot {
+      border: 1px solid rgba(22, 22, 22, 0.25);
+      border-radius: 2px;
+      padding: 0 5px;
+      font-size: 10px;
+      color: var(--carbon);
+      background: #F6F4EF;
+    }
+    .info-dot:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    /* TALONES DE EVIDENCIA REUTILIZABLES */
+    .ev-stub {
+      width: 162px;
+      min-height: 104px;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed rgba(22, 22, 22, 0.28);
+      border-left: 5px solid var(--vermilion);
+      border-radius: 3px;
+      box-shadow: var(--card-shadow);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+      text-align: left;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, border-color 0.2s;
+    }
+    .ev-stub:hover {
+      transform: translateY(-10px) rotate(0deg) !important;
+      box-shadow: var(--card-shadow-hover);
+      z-index: 18;
+    }
+    .ev-stub.selected {
+      border-color: var(--vermilion);
+      box-shadow: var(--card-shadow-hover), 0 0 0 2px rgba(229, 88, 28, 0.35);
+      transform: translateY(-16px) rotate(0deg) !important;
+      z-index: 25 !important;
+    }
+    .ev-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: var(--vermilion);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .ev-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--carbon);
+      line-height: 1.22;
+      margin: 4px 0 3px;
+    }
+    .ev-short {
+      font-size: 9.5px;
+      color: var(--carbon-mid);
+      line-height: 1.3;
+    }
+
+    /* CARTAS DE CONDICIÓN EN CARTULINA CARBÓN (NIVEL 2) */
+    .cond-card {
+      width: 146px;
+      height: 176px;
+      background: var(--carbon-card);
+      color: #F4F1EC;
+      border: 1.5px dashed rgba(242, 239, 234, 0.3);
+      border-radius: 3px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      text-align: left;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.22s;
+    }
+    .cond-card:hover:not(:disabled) {
+      transform: translateY(-10px) rotate(0deg) !important;
+      z-index: 16;
+      border-color: rgba(242, 239, 234, 0.65);
+    }
+    .cond-card.armed {
+      transform: translateY(-16px) rotate(0deg) !important;
+      z-index: 22 !important;
+      border-color: var(--vermilion);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(229, 88, 28, 0.48);
+    }
+    .cond-holes {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 7px;
+      z-index: 4;
+    }
+    .cond-hole {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hole-bg);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .cond-card.armed .cond-hole {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+    }
+    .cond-art {
+      height: 38%;
+      width: 100%;
+      background: var(--carbon-card);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cond-art canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .cond-body {
+      flex: 1;
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+    }
+    .cond-tag { font-size: 9px; color: var(--vermilion); font-weight: 600; letter-spacing: 0.08em; }
+    .cond-title { font-size: 12px; font-weight: 700; color: #FFFFFF; margin: 3px 0 4px; line-height: 1.2; }
+    .cond-desc { font-size: 9.8px; color: #A6ABB4; line-height: 1.3; margin: 0; }
+
+    /* =======================================================
+       MESA CENTRAL ABIERTA (NIVEL 1)
+       ======================================================= */
+    .l1-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 44px);
+      padding: 18px 4px 10px;
+      flex-wrap: wrap;
+    }
+
+    .anomaly-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-self: flex-start;
+      margin-top: 6px;
+    }
+    .anomaly-hint-note {
+      width: 186px;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1px dashed var(--vermilion);
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      border-radius: 2px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .causal-col {
+      flex: 1;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tabletop-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 10px 4px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+
+    /* Hueco troquelado */
+    .drop-slot {
+      width: 164px;
+      height: 232px;
+      border: 1.5px dashed var(--table-line);
+      border-radius: 3px;
+      background: var(--slot-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    .drop-slot.gold-slot {
+      width: 190px;
+      height: 244px;
+      border-color: var(--vermilion);
+      background: var(--vermilion-bg);
+    }
+    .drop-slot.highlight, .drop-slot.drag-over {
+      border-color: var(--vermilion);
+      background: var(--vermilion-bg);
+      transform: translateY(-2px);
+    }
+    .drop-slot.filled {
+      border: none;
+      background: transparent;
+      padding: 0;
+      width: auto;
+      height: auto;
+    }
+    .slot-title { font-size: 11.5px; font-weight: 700; color: var(--table-muted); }
+    .slot-sub { font-size: 10px; color: var(--table-muted); opacity: 0.75; margin-top: 4px; }
+
+    /* Conectores SVG */
+    .connector {
+      width: 104px;
+      height: 82px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .connector.vertical {
+      width: 156px;
+      height: 66px;
+    }
+    .conn-svg { width: 100%; height: 32px; overflow: visible; }
+    .connector.vertical .conn-svg { width: 32px; height: 64px; }
+    .wire {
+      stroke: var(--table-muted);
+      stroke-width: 1.4;
+      stroke-dasharray: 4 4;
+      fill: none;
+      transition: stroke 0.22s, stroke-width 0.22s;
+    }
+    .connector.live .wire { stroke: var(--vermilion); stroke-width: 1.8; }
+    .connector.breach .wire, .connector.cut .wire { stroke: var(--vermilion); stroke-dasharray: 2 5; stroke-width: 1.8; }
+    .connector.sealed .wire { stroke: var(--print-green); stroke-dasharray: none; stroke-width: 2; }
+    [data-theme="nocturno"] .connector.sealed .wire { stroke: #63C794; }
+
+    .pulse-dot {
+      fill: var(--vermilion);
+      opacity: 0;
+      filter: drop-shadow(0 0 4px rgba(229, 88, 28, 0.75));
+    }
+
+    .conn-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--pill-bg);
+      border: 1px dashed var(--pill-border);
+      color: var(--table-muted);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      z-index: 3;
+    }
+    .connector.evidence-target .conn-pin {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+      box-shadow: 0 0 0 3px rgba(229, 88, 28, 0.16);
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+    .connector.drag-over .conn-pin {
+      background: var(--vermilion);
+      color: #FFFFFF;
+      border-color: var(--vermilion);
+    }
+    .connector.sealed .conn-pin {
+      background: var(--print-green);
+      border: 1px solid var(--print-green);
+      color: #FFFFFF;
+    }
+    .connector.breach .conn-pin, .connector.cut .conn-pin {
+      background: var(--paper);
+      border: 1.5px solid var(--vermilion);
+      color: var(--vermilion);
+    }
+    .conn-sub-tag {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--vermilion);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .conn-sub-tag.green { color: var(--print-green); }
+    [data-theme="nocturno"] .conn-sub-tag.green { color: #7CCFA3; }
+
+    /* Topología T Acto III */
+    .act3-grid {
+      display: grid;
+      grid-template-columns: 164px 104px 164px 104px 164px;
+      grid-template-rows: auto 66px auto;
+      align-items: center;
+      justify-items: center;
+    }
+
+    /* Topología Epílogo */
+    .epilogue-grid {
+      display: grid;
+      grid-template-columns: minmax(230px, 280px) 124px 190px;
+      align-items: center;
+      gap: 10px;
+    }
+    .branch-stack { display: flex; flex-direction: column; gap: 10px; }
+    .branch-card {
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed rgba(22, 22, 22, 0.25);
+      border-left: 4px solid var(--carbon);
+      padding: 10px 12px;
+      border-radius: 2px;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .branch-card.lit {
+      border-color: var(--print-green);
+      border-left-color: var(--print-green);
+      transform: translateX(4px);
+    }
+
+    /* Barra flotante sutil de feedback */
+    .feedback-strip {
+      max-width: 780px;
+      width: 100%;
+      padding: 8px 14px;
+      background: var(--bar-bg);
+      border: 1px dashed var(--table-line);
+      border-radius: 3px;
+      font-size: 12px;
+      color: var(--table-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(4px);
+    }
+    .feedback-strip.breach { border-color: var(--vermilion); color: var(--vermilion); }
+    .feedback-strip.ok { border-color: var(--print-green); }
+    .feedback-strip.gold { border-color: var(--vermilion); font-weight: 600; }
+
+    /* =======================================================
+       MANO INFERIOR EN ABANICO SOLAPADO
+       ======================================================= */
+    .hand-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 20px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--table-line);
+    }
+    .hand-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .hand-col.right { align-items: flex-end; }
+    .hand-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--table-muted);
+    }
+    .fan-row {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      padding: 18px 6px 2px 12px;
+      min-height: 120px;
+    }
+    .fan-row .v-card.hand-size {
+      margin-left: -22px;
+      transform: rotate(var(--tilt, 0deg));
+      z-index: var(--z, 1);
+    }
+    .fan-row .v-card.hand-size:first-child { margin-left: 0; }
+    .fan-row .ev-stub {
+      margin-left: -14px;
+      transform: rotate(var(--tilt, 0deg));
+      z-index: var(--z, 1);
+    }
+    .fan-row .ev-stub:first-child { margin-left: 0; }
+    .fan-row .cond-card {
+      margin-left: -20px;
+      transform: rotate(var(--tilt, 0deg));
+      z-index: var(--z, 1);
+    }
+    .fan-row .cond-card:first-child { margin-left: 0; }
+
+    /* Tarjeta-sello de Pulso */
+    .pulse-stamp {
+      background: var(--vermilion);
+      color: #FFFFFF;
+      border: 1.5px dashed rgba(255, 255, 255, 0.78);
+      border-radius: 3px;
+      padding: 12px 16px;
+      min-width: 158px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(229, 88, 28, 0.3);
+      margin-right: 16px;
+      flex-shrink: 0;
+      transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+    .pulse-stamp:hover:not(:disabled) {
+      background: #D14B13;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(229, 88, 28, 0.4);
+    }
+
+    /* =======================================================
+       LENGÜETA FÍSICA LATERAL DE TRAZA (BORDE DERECHO)
+       ======================================================= */
+    .trace-tab {
+      position: fixed;
+      right: 0;
+      top: 44%;
+      transform: translateX(calc(100% - 34px));
+      z-index: 35;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed var(--vermilion);
+      border-right: none;
+      border-radius: 3px 0 0 3px;
+      padding: 11px 14px 11px 12px;
+      box-shadow: -8px 4px 24px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .trace-tab.peek {
+      transform: translateX(0);
+      box-shadow: -10px 6px 28px rgba(229, 88, 28, 0.25);
+    }
+    .trace-tab:hover {
+      transform: translateX(0);
+    }
+    .trace-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      flex-shrink: 0;
+    }
+    .trace-tab.peek .trace-tab-dot {
+      animation: tabPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes tabPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* =======================================================
+       HOJAS DESLIZABLES LATERALES (DRAWERS)
+       ======================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 15, 18, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 60;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(460px, calc(100vw - 28px));
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed rgba(22, 22, 22, 0.28);
+      border-left: 3px dashed var(--vermilion);
+      border-radius: 3px;
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.28);
+      transform: translateX(calc(100% + 36px));
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 22px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(22, 22, 22, 0.18);
+      margin-bottom: 14px;
+    }
+    .drawer-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+    }
+    .drawer-entry {
+      border-top: 1px dashed rgba(22, 22, 22, 0.16);
+      padding: 12px 0;
+    }
+    .drawer-entry:last-child { border-bottom: 1px dashed rgba(22, 22, 22, 0.16); }
+    .log-box {
+      background: #F7F5F0;
+      border: 1px dashed rgba(229, 88, 28, 0.42);
+      border-left: 3px solid var(--vermilion);
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--carbon);
+      white-space: pre-wrap;
+      margin: 8px 0;
+    }
+
+    /* =======================================================
+       MODALES EDITORIALES TROQUELADOS (G1, G2, G3, G4, INSPECT)
+       ======================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 15, 18, 0.52);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .ed-modal {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed var(--vermilion-border);
+      border-top: 4px solid var(--vermilion);
+      border-radius: 3px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    }
+    .ed-modal.wide { width: min(740px, 100%); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(22, 22, 22, 0.18);
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 6px 0 12px; }
+    .ed-chip {
+      font-size: 12px;
+      padding: 7px 10px;
+      border: 1px dashed rgba(22, 22, 22, 0.3);
+      border-radius: 2px;
+      background: #FAF9F6;
+      color: var(--carbon);
+      text-align: left;
+    }
+    .ed-chip.chosen {
+      border-style: solid;
+      border-color: var(--vermilion);
+      background: var(--vermilion-bg);
+      color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    .g3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+    .g3-box { border: 1px dashed rgba(22, 22, 22, 0.25); padding: 12px; background: #FAF9F6; }
+    .g3-drop {
+      min-height: 40px;
+      border: 1px dashed rgba(22, 22, 22, 0.3);
+      padding: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--carbon-mid);
+    }
+    .g3-drop.filled { border-style: solid; border-color: var(--vermilion); background: var(--vermilion-bg); color: var(--carbon); }
+
+    /* =======================================================
+       NIVEL 2 · MESA ABIERTA DE INVESTIGACIÓN (G5 + G5A)
+       ======================================================= */
+    .l2-head-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 14px 4px 6px;
+      flex-wrap: wrap;
+    }
+    .l2-question {
+      margin: 3px 0 0;
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .motor-stamp {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--table-muted);
+      border: 1px dashed var(--table-line);
+      padding: 6px 11px;
+      border-radius: 2px;
+    }
+    .motor-stamp strong { color: var(--vermilion); }
+
+    .l2-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 4px 14px;
+      position: relative;
+    }
+
+    .l2-pieces-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mech-piece {
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed var(--vermilion-border);
+      border-left: 4px solid var(--vermilion);
+      padding: 9px 14px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: grab;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .mech-piece:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
+    .mech-piece.selected { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+
+    .g5a-edges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 960px;
+    }
+    .g5a-edge-card {
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1.5px dashed rgba(22, 22, 22, 0.3);
+      border-left: 4px solid var(--vermilion);
+      border-radius: 3px;
+      padding: 11px 13px;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.16s, border-color 0.2s;
+    }
+    .g5a-edge-card.sealed {
+      border-style: solid;
+      border-color: var(--print-green);
+      border-left-color: var(--print-green);
+    }
+    .g5a-edge-card.over { transform: translateY(-2px); border-color: var(--vermilion); background: #FFF8F5; }
+    .ref-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      background: #F4F1EC;
+      border: 1px solid rgba(22, 22, 22, 0.2);
+      padding: 3px 6px;
+      border-radius: 2px;
+      margin: 5px 4px 0 0;
+    }
+    .ref-tag button { color: var(--vermilion); font-weight: 700; padding: 0 2px; }
+
+    .l2-hand-stage {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+      align-items: end;
+      gap: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--table-line);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    @media (max-width: 1040px) {
+      .hand-stage, .l2-hand-stage { grid-template-columns: 1fr; justify-items: center; }
+      .hand-col, .hand-col.right { align-items: center; width: 100%; }
+      .l1-stage { flex-direction: column; }
+      .anomaly-col { align-self: center; }
+    }
+    @media (min-width: 1041px) {
+      .topbar { flex-wrap: nowrap; gap: 10px; }
+      .brand-group { flex-wrap: nowrap; gap: 8px; flex-shrink: 0; }
+      .brand { white-space: nowrap; font-size: 10.5px; letter-spacing: 0.1em; gap: 6px; }
+      .phase-pill { white-space: nowrap; font-size: 9.5px; padding: 2px 6px; }
+      .nav-tabs { flex-wrap: nowrap; gap: 10px; min-width: 0; }
+      .nav-tab { white-space: nowrap; font-size: 10.8px; gap: 4px; }
+      .top-actions { flex-wrap: nowrap; gap: 10px; flex-shrink: 0; }
+      .link-btn { white-space: nowrap; font-size: 10.5px; }
+    }
+    @media (min-width: 1041px) and (max-width: 1340px) {
+      .topbar { gap: 8px; }
+      .brand-group { gap: 6px; }
+      .brand { font-size: 10px; letter-spacing: 0.07em; gap: 5px; }
+      .phase-pill { font-size: 9px; padding: 1px 5px; }
+      .nav-tabs { gap: 8px; }
+      .nav-tab { font-size: 10px; gap: 3px; }
+      .top-actions { gap: 8px; }
+      .link-btn { font-size: 10px; }
+    }
+    @media (min-width: 1041px) and (max-width: 1180px) {
+      .table-screen { padding: 0 16px 24px; }
+      .topbar { gap: 6px; }
+      .brand-group { gap: 5px; }
+      .brand { font-size: 9px; letter-spacing: 0.04em; gap: 4px; }
+      .phase-pill { font-size: 8.5px; padding: 1px 4px; }
+      .nav-tabs { gap: 6px; }
+      .nav-tab { font-size: 9px; gap: 2px; }
+      .top-actions { gap: 6px; }
+      .link-btn { font-size: 9px; }
+    }
+    @media (max-width: 640px) {
+      .table-screen { padding: 0 12px 18px; }
+      .g3-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- BLOQUEO DE HIDRATACIÓN INDEXEDDB -->
+  <div id="storageGate" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:10000;background:#141517;color:#F2EFEA;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:24px;text-align:center">
+    <strong class="mono" style="letter-spacing:.12em">NOCTURNE · RECUPERANDO PARTIDA</strong>
+    <span style="font-size:12px;color:#9398A1">Verificando IndexedDB y los dos niveles de investigación…</span>
+  </div>
+  <div id="storageStatus" hidden role="alert" style="position:fixed;bottom:12px;left:12px;right:12px;z-index:9999;background:#FFFFFF;color:#161616;border:2px dashed #E5581C;border-radius:3px;padding:12px 14px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>
+
+  <!-- =========================================================
+       NIVEL 1 · OPERADOR / CAMPAÑA COMPLETA (G1–G4)
+       ========================================================= -->
+  <div id="level1Screen" class="table-screen" data-theme="papel">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <div>
+      <!-- HILO SUPERIOR -->
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand"><span class="brand-dot"></span><span>CARTAS DE NOCTURNE - OPERADOR</span></div>
+          <span class="phase-pill mono" id="phaseTag">ACTO 01</span>
+        </div>
+        <nav class="nav-tabs" id="campaignTabs" aria-label="Actos de campaña"></nav>
+        <div class="top-actions">
+          <button class="link-btn mono" id="btnDirector" title="Desbloquea todos los actos y carga el Repertorio">Director</button>
+          <button class="link-btn mono" id="btnRepertoire">Repertorio (<span id="repCount">0</span>)</button>
+          <button class="link-btn mono" id="btnTrace1">Traza (<span id="traceCount1">0</span>)</button>
+          <button class="link-btn mono" id="btnHint">Pista</button>
+          <button class="link-btn mono" id="btnTheme1">◐ Papel</button>
+          <button class="link-btn mono" id="btnReset">Reiniciar</button>
+        </div>
+      </header>
+
+      <!-- TRACK LINEAL COMPACTO -->
+      <div class="track-strip" aria-label="Track de estado">
+        <div class="track-steps mono" id="trackNodes"></div>
+        <span class="token-badge mono" id="jobToken">● JOB-01: INIT</span>
+      </div>
+
+      <!-- BANNER DE CELEBRACIÓN / TRANSICIÓN -->
+      <section id="celebrationBanner" class="celebration-strip hide" aria-live="polite"></section>
+    </div>
+
+    <!-- MESA ABIERTA CENTRAL -->
+    <main class="l1-stage">
+      <aside class="anomaly-col" id="anomalyCol"></aside>
+      <section class="causal-col">
+        <div class="tabletop-scroll">
+          <div id="tabletopInner"></div>
+        </div>
+        <div id="feedbackBar" class="feedback-strip" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- MANO INFERIOR EN ABANICO -->
+    <footer class="hand-stage">
+      <div class="hand-col">
+        <div class="hand-meta mono">
+          <span>Servicios y Repertorio</span>
+          <span id="discoveryCounter"></span>
+        </div>
+        <div class="fan-row" id="serviceHand"></div>
+      </div>
+      <div class="hand-col right">
+        <div class="hand-meta mono">
+          <span>Acción y Evidencias reutilizables</span>
+          <span id="evidenceCounter"></span>
+        </div>
+        <div class="fan-row" id="actionEvidenceHand" style="justify-content:flex-end"></div>
+      </div>
+    </footer>
+
+    <!-- LENGÜETA FÍSICA LATERAL DE TRAZA (NIVEL 1) -->
+    <button type="button" class="trace-tab mono" id="traceTab1" aria-label="Abrir hoja de traza">
+      <span class="trace-tab-dot"></span>
+      <span id="traceTabText1">Traza (0)</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       NIVEL 2 · INVESTIGADOR / LABORATORIO AVANZADO (G5 + G5A)
+       ========================================================= -->
+  <div id="level2Screen" class="table-screen" data-theme="nocturno" hidden>
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <div>
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand"><span class="brand-dot"></span><span>CARTAS DE NOCTURNE - INVESTIGADOR</span></div>
+          <span class="phase-pill mono" id="g5Progress">0 / 3 misterios</span>
+        </div>
+        <nav class="nav-tabs" id="g5aMysteryPicker" aria-label="Misterios de investigación"></nav>
+        <div class="top-actions">
+          <button class="link-btn mono" id="btnTrace2">Traza (<span id="traceCount2">0</span>)</button>
+          <button class="link-btn mono" id="btnNotebook2">Cuaderno (<span id="runsCount2">0</span>)</button>
+          <button class="link-btn mono" id="btnTheme2">◐ Nocturno</button>
+          <button class="link-btn mono" id="g5Exit">← Nivel 1</button>
+        </div>
+      </header>
+
+      <div class="l2-head-strip">
+        <div>
+          <div class="mono" style="font-size:10px;color:var(--vermilion);letter-spacing:.12em;text-transform:uppercase" id="l2Kicker">EXPEDIENTE 01</div>
+          <h1 class="l2-question" id="l2Question">¿Por qué invocar Worker no garantiza DONE?</h1>
+        </div>
+        <div class="motor-stamp mono">MOTOR BASE: <strong>SQS WORK → ESM → WORKER</strong></div>
+      </div>
+    </div>
+
+    <!-- MESA ABIERTA CENTRAL NIVEL 2 -->
+    <main class="l2-center" id="g5aBoard"></main>
+
+    <!-- MANO INFERIOR EN ABANICO NIVEL 2 -->
+    <footer class="l2-hand-stage">
+      <div class="hand-col">
+        <div class="hand-meta mono"><span>Condiciones experimentales</span></div>
+        <div class="fan-row" id="l2CondFan"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:10px">
+        <button type="button" class="pulse-stamp" id="g5Pulse" style="margin:0;min-height:86px;min-width:168px">
+          <span class="mono" style="font-size:9.5px;letter-spacing:.1em;opacity:.85">SIMULACIÓN LOCAL</span>
+          <span style="font-size:13.5px;font-weight:700">⚡ LANZAR PULSO</span>
+          <span class="mono" style="font-size:10px;opacity:.9" id="l2ArmedLabel">CONTROL</span>
+        </button>
+      </div>
+      <div class="hand-col right">
+        <div class="hand-meta mono"><span>Evidencias extraídas</span><span id="l2EvCount">0</span></div>
+        <div class="fan-row" id="l2EvFan" style="justify-content:flex-end"></div>
+      </div>
+    </footer>
+
+    <!-- LENGÜETA FÍSICA LATERAL DE TRAZA (NIVEL 2) -->
+    <button type="button" class="trace-tab mono" id="traceTab2" aria-label="Abrir hoja de traza del Nivel 2">
+      <span class="trace-tab-dot"></span>
+      <span id="traceTabText2">Traza (0)</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       HOJAS DESLIZABLES LATERALES (DRAWERS)
+       ========================================================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Nivel 1: Hoja de Traza (Mazo de Sucesos + G1 Extraer) -->
+  <aside class="drawer" id="drawerTrace1" role="dialog" aria-modal="true" aria-label="Mazo de sucesos">
+    <div class="drawer-head">
+      <span class="drawer-kicker mono">Mazo de Sucesos · Nivel 1</span>
+      <button class="ed-btn ghost mono" data-close-drawer style="padding:4px 8px;font-size:11px">Cerrar ×</button>
+    </div>
+    <div id="deckBody"></div>
+  </aside>
+
+  <!-- Nivel 1: Hoja de Repertorio (Mapa + G2 + G4 + Entrada Nivel 2) -->
+  <aside class="drawer" id="drawerRepertoire1" role="dialog" aria-modal="true" aria-label="Repertorio">
+    <div class="drawer-head">
+      <span class="drawer-kicker mono">Repertorio · Mapa de Comprensión</span>
+      <button class="ed-btn ghost mono" data-close-drawer style="padding:4px 8px;font-size:11px">Cerrar ×</button>
+    </div>
+    <div id="repertoireBody"></div>
+  </aside>
+
+  <!-- Nivel 2: Hoja de Traza (Última ejecución RN + ◇ Extraer) -->
+  <aside class="drawer" id="drawerTrace2" role="dialog" aria-modal="true" aria-label="Traza de ejecución Nivel 2">
+    <div class="drawer-head">
+      <span class="drawer-kicker mono">Mazo de Sucesos · Nivel 2</span>
+      <button class="ed-btn ghost mono" data-close-drawer style="padding:4px 8px;font-size:11px">Cerrar ×</button>
+    </div>
+    <div id="l2TraceBody"></div>
+  </aside>
+
+  <!-- Nivel 2: Hoja de Cuaderno & Conclusiones -->
+  <aside class="drawer" id="drawerNotebook2" role="dialog" aria-modal="true" aria-label="Cuaderno de ejecuciones y conclusiones">
+    <div class="drawer-head">
+      <span class="drawer-kicker mono">Cuaderno de Ejecuciones</span>
+      <button class="ed-btn ghost mono" data-close-drawer style="padding:4px 8px;font-size:11px">Cerrar ×</button>
+    </div>
+    <div id="l2NotebookBody"></div>
+  </aside>
+
+  <!-- =========================================================
+       MODALES EDITORIALES TROQUELADOS
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalInspect" role="dialog" aria-modal="true" aria-label="Detalle de carta">
+    <div class="ed-modal" style="width:min(440px,100%)">
+      <div class="modal-head"><h2 id="inspectTitle">Detalle de carta</h2><button class="ed-btn ghost mono" data-close="modalInspect" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <div id="inspectBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalInterpret" role="dialog" aria-modal="true" aria-label="Justificar relación">
+    <div class="ed-modal">
+      <div class="modal-head"><h2>◈ Justificar relación</h2><button class="ed-btn ghost mono" data-close="modalInterpret" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <div id="g1InterpretBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalG2Review" role="dialog" aria-modal="true" aria-label="Revisión de relación">
+    <div class="ed-modal">
+      <div class="modal-head"><h2>↺ Revisar relación</h2><button class="ed-btn ghost mono" data-close="modalG2Review" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <div id="g2ReviewBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalG4Context" role="dialog" aria-modal="true" aria-label="Alcance de evidencia">
+    <div class="ed-modal" style="width:min(500px,100%)">
+      <div class="modal-head"><h2>◇ Alcance de la observación</h2><button class="ed-btn ghost mono" data-close="modalG4Context" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <div id="g4ContextBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalG3" role="dialog" aria-modal="true" aria-label="Confrontar hipótesis">
+    <div class="ed-modal wide">
+      <div class="modal-head"><h2>⚖ Confrontar hipótesis</h2><button class="ed-btn ghost mono" data-close="modalG3" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <div id="g3Body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalReset" role="dialog" aria-modal="true" aria-label="Reiniciar campaña">
+    <div class="ed-modal" style="width:min(420px,100%)">
+      <div class="modal-head"><h2>↻ Reiniciar Partida</h2><button class="ed-btn ghost mono" data-close="modalReset" style="padding:4px 8px;font-size:11px">Cerrar ×</button></div>
+      <p style="margin:0 0 16px;font-size:12.5px;color:var(--carbon-mid)">Se reiniciarán las partidas de ambos niveles guardadas en IndexedDB. El respaldo previo de localStorage solo se descartará tras confirmar.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="ed-btn ghost" data-close="modalReset">Cancelar</button>
+        <button class="ed-btn primary" id="confirmResetBtn">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. MOTOR DE BAYER DITHERING ORDENADO 8x8 DE 1 BIT
+      // =========================================================
+      const BAYER_8 = [
+        [ 0, 32,  8, 40,  2, 34, 10, 42],
+        [48, 16, 56, 24, 50, 18, 58, 26],
+        [12, 44,  4, 36, 14, 46,  6, 38],
+        [60, 28, 52, 20, 62, 30, 54, 22],
+        [ 3, 35, 11, 43,  1, 33,  9, 41],
+        [51, 19, 59, 27, 49, 17, 57, 25],
+        [15, 47,  7, 39, 13, 45,  5, 37],
+        [63, 31, 55, 23, 61, 29, 53, 21]
+      ];
+      function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+      function sNoise(x, y) {
+        const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+      }
+      function fbm(x, y) { return 0.55 * sNoise(x, y) + 0.3 * sNoise(x * 2.1, y * 2.1) + 0.15 * sNoise(x * 4.2, y * 4.2); }
+
+      function drawDither(canvas, key, darkBg = false) {
+        if (!canvas) return;
+        const w = 96, h = 60;
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const img = ctx.createImageData(w, h), d = img.data;
+        const inkR = 229, inkG = 88, inkB = 28;
+        const bgR = darkBg ? 29 : 255, bgG = darkBg ? 31 : 255, bgB = darkBg ? 35 : 255;
+
+        for (let y = 0; y < h; y++) {
+          const ny = y / (h - 1);
+          for (let x = 0; x < w; x++) {
+            const nx = x / (w - 1);
+            let v = 0;
+            if (key === 'upload') {
+              const beam = Math.exp(-Math.pow((nx - 0.5) * 4.5, 2));
+              v = (1 - ny) * 0.78 + beam * (0.55 - ny * 0.35) + fbm(nx * 6, ny * 4) * 0.22;
+            } else if (key === 'db') {
+              const strata = 0.5 + 0.5 * Math.sin(ny * 15 + fbm(nx * 4, ny * 2) * 2.2);
+              v = Math.pow(1 - ny, 0.72) * (0.52 + strata * 0.44) + fbm(nx * 5, ny * 3) * 0.2;
+            } else if (key === 'worker') {
+              const r = Math.hypot(nx - 0.5, (ny - 0.44) * (h / w));
+              v = (1 - ny * 0.85) * 0.72 + Math.cos(r * 32) * 0.34 + (r < 0.11 ? 0.48 : 0) + fbm(nx * 5, ny * 5) * 0.16;
+            } else if (key === 'sqs' || key === 'sqs_ing') {
+              const wave = Math.sin(nx * 11 - ny * 7) * 0.28 + Math.cos(nx * 5 + ny * 3) * 0.18;
+              v = (1 - ny) * 0.84 + wave + fbm(nx * 5, ny * 3) * 0.16;
+            } else if (key === 'esm') {
+              const r = Math.hypot(nx - 0.5, (ny - 0.68) * (h / w));
+              v = (1 - ny) * 0.78 + Math.sin(r * 34) * 0.38 + fbm(nx * 5, ny * 4) * 0.15;
+            } else if (key === 's3') {
+              const bucket = (nx > 0.24 && nx < 0.76 && ny > 0.16 && ny < 0.65) ? 0.45 : 0;
+              v = (1 - ny) * 0.72 + bucket + fbm(nx * 7, ny * 5) * 0.24;
+            } else if (key === 'motor') {
+              const r1 = Math.hypot(nx - 0.32, (ny - 0.42) * (h / w));
+              const r2 = Math.hypot(nx - 0.68, (ny - 0.42) * (h / w));
+              v = (1 - ny) * 0.8 + (Math.cos(r1 * 26) + Math.cos(r2 * 26)) * 0.22 + fbm(nx * 5, ny * 4) * 0.18;
+            } else if (key === 'dispatcher') {
+              const diamond = Math.abs(nx - 0.5) + Math.abs(ny - 0.42) * 0.8;
+              v = (1 - ny) * 0.78 + (diamond < 0.28 ? 0.42 : 0) + fbm(nx * 6, ny * 4) * 0.2;
+            } else if (key === 'eventbridge') {
+              const r = Math.hypot(nx - 0.5, (ny - 0.44) * (h / w));
+              const ticks = Math.sin(Math.atan2(ny - 0.44, nx - 0.5) * 12) * 0.24;
+              v = (1 - ny) * 0.76 + (Math.abs(r - 0.25) < 0.05 ? 0.5 : 0) + ticks + fbm(nx * 4, ny * 4) * 0.16;
+            } else if (key === 'resumer') {
+              const arc = Math.sin(nx * 8 + ny * 6) * 0.3;
+              v = (1 - ny) * 0.8 + arc + fbm(nx * 6, ny * 5) * 0.22;
+            } else if (key === 'anomaly') {
+              const ridge = 0.58 + 0.14 * Math.sin(nx * 5.2 + 0.6) + 0.07 * fbm(nx * 6, 1.2);
+              const dist = Math.hypot(nx - 0.5, (ny - 0.32) * (h / w));
+              const eclipse = dist < 0.13 ? -0.52 : (dist < 0.22 ? 0.35 : 0);
+              v = (1 - ny) * 0.78 + eclipse + fbm(nx * 4.5, ny * 3.5) * 0.24;
+              if (ny > ridge) v = Math.max(v, 0.78 - (ny - ridge) * 1.8);
+            } else if (key === 'cond_ok') {
+              v = (1 - ny) * 0.85 + 0.2 * Math.sin(nx * 8);
+            } else if (key === 'cond_fail') {
+              v = nx < 0.52 ? (1 - ny) * 0.9 : (1 - ny) * 0.22;
+            } else if (key === 'cond_retry') {
+              v = (1 - ny) * 0.75 + 0.28 * Math.sin(nx * 14 - ny * 8);
+            } else {
+              // mechanism / generic
+              v = (1 - ny) * 0.82 + Math.sin(nx * 9 + ny * 5) * 0.22 + fbm(nx * 6, ny * 4) * 0.2;
+            }
+            const fade = ny > 0.64 ? 1 - ((ny - 0.64) / 0.36) : 1;
+            const val = Math.max(0, Math.min(1, v * fade));
+            const thr = (BAYER_8[y & 7][x & 7] + 0.5) / 64;
+            const ink = val > thr;
+            const i = (y * w + x) * 4;
+            d[i] = ink ? inkR : bgR; d[i + 1] = ink ? inkG : bgG; d[i + 2] = ink ? inkB : bgB; d[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function paintCanvases(root = document) {
+        root.querySelectorAll('canvas[data-art]').forEach(c => {
+          drawDither(c, c.dataset.art, c.dataset.dark === '1');
+        });
+      }
+
+      // =========================================================
+      // 2. CATÁLOGOS, CONTRATOS Y REGLAS (EXACTOS A UX02)
+      // =========================================================
+      const STORAGE_KEY = 'nocturne-campana-v1';
+      const G5_KEY = 'nocturne-g5-investigador-v1';
+
+      const CARDS = {
+        upload: { id:'upload', name:'Upload Lambda', cat:'Cómputo', short:'Recibe y valida solicitudes POST /jobs.', detail:'Punto de entrada de la API. Registra el Job inicial en DynamoDB y publica mensajes salientes; no ejecuta el procesamiento largo.' },
+        db: { id:'db', name:'DynamoDB', cat:'Base de datos', short:'Persiste estado del Job y checkpoints.', detail:'Almacenamiento NoSQL pasivo. Demuestra persistencia (PENDING, INITIALIZING, PAUSED_QUOTA, DONE), pero nunca invoca Lambdas por sí sola.' },
+        worker: { id:'worker', name:'Worker Lambda', cat:'Cómputo', short:'Procesa páginas en segundo plano.', detail:'Ejecuta la exportación o importación por lotes, guarda checkpoints en DynamoDB y acumula resultados en S3.' },
+        sqs: { id:'sqs', name:'SQS Work', cat:'Integración', short:'Cola de trabajo asíncrono.', detail:'Retiene mensajes con jobId de forma desacoplada. No ejecuta código Python directamente: necesita una integración que la sondee.' },
+        esm: { id:'esm', name:'Event Source Mapping', cat:'Integración', short:'Sondea SQS Work e invoca Worker.', detail:'Integración nativa de Lambda que hace polling (ReceiveMessage) sobre SQS y dispara invocaciones por lotes hacia Worker Lambda.' },
+        s3: { id:'s3', name:'Amazon S3', cat:'Almacenamiento', short:'Guarda acumuladores y recibe archivos.', detail:'Almacenamiento de objetos. En Exportación guarda el archivo acumulador final; en Importación recibe la carga del cliente y emite ObjectCreated.' },
+        motor: { id:'motor', name:'Motor Sellado: SQS → ESM → Worker', cat:'★ Repertorio sellado', short:'Bloque acreditado en Acto I.', detail:'Mecanismo compartido de ejecución asíncrona de Nocturne: cualquier mensaje depositado en SQS Work es sondeado por ESM e invoca a Worker Lambda.' },
+        sqs_ing: { id:'sqs_ing', name:'SQS Ingestion', cat:'Integración', short:'Cola separada para eventos de S3.', detail:'Recibe notificaciones S3:ObjectCreated desacopladas de SQS Work para aislar las subidas crudas antes de habilitar el Job.' },
+        dispatcher: { id:'dispatcher', name:'Dispatcher Lambda', cat:'Cómputo', short:'Valida ingestión y habilita SQS Work.', detail:'Consume SQS Ingestion, actualiza JOB-IMPORT-01 de INITIALIZING a PENDING en DynamoDB y publica trabajo en SQS Work.' },
+        eventbridge: { id:'eventbridge', name:'Amazon EventBridge', cat:'Integración', short:'Regla horaria programada.', detail:'Disparador periódico que activa evaluaciones programadas sin intervención manual. No consulta DynamoDB ni exporta datos directamente.' },
+        resumer: { id:'resumer', name:'Resumer Lambda', cat:'Cómputo', short:'Consulta pausados y reencola en SQS Work.', detail:'Se ejecuta al disparo de EventBridge, consulta trabajos PAUSED_QUOTA en DynamoDB y los reencola en SQS Work.' }
+      };
+
+      const EVIDENCES = {
+        ev_pending: { id:'ev_pending', name:'Registro JOB-01 / PENDING', short:'DynamoDB · PK=USER#demo · 0 canales', source:'DynamoDB' },
+        ev_recv: { id:'ev_recv', name:'ReceiveMessage (batch=1)', short:'ESM sondeó SQS Work · jobId=JOB-01', source:'SQS → ESM' },
+        ev_invoke: { id:'ev_invoke', name:'Invocación Worker (JOB-01)', short:'Lambda Worker invocada con lote SQS', source:'ESM → Worker' },
+        ev_s3: { id:'ev_s3', name:'Acumulador S3 + Checkpoints', short:'Relevo mismo JOB-01 → S3 PutObject → DONE', source:'Worker → S3' },
+        ev_init: { id:'ev_init', name:'Estado INITIALIZING', short:'DynamoDB · JOB-IMPORT-01 · preparación', source:'DynamoDB (Trampa)' },
+        ev_s3_obj: { id:'ev_s3_obj', name:'S3:ObjectCreated', short:'Evento de objeto enviado a SQS Ingestion', source:'S3 → SQS Ingestion' },
+        ev_disp_consume: { id:'ev_disp_consume', name:'Notificación consumida', short:'Dispatcher leyó evento de SQS Ingestion', source:'SQS Ing → Dispatcher' },
+        ev_disp_pending: { id:'ev_disp_pending', name:'PENDING + SendMessage', short:'Job habilitado y encolado en SQS Work', source:'Dispatcher → Motor' },
+        ev_paused: { id:'ev_paused', name:'JOB-01 en PAUSED_QUOTA', short:'DynamoDB · límite de cuota alcanzado', source:'DynamoDB (Trampa)' },
+        ev_eb_rule: { id:'ev_eb_rule', name:'Regla horaria EventBridge', short:'Disparo programado hacia Resumer Lambda', source:'EventBridge → Resumer' },
+        ev_db_query: { id:'ev_db_query', name:'Query PAUSED_QUOTA', short:'Resumer identificó JOB-01 elegible', source:'Resumer ↔ DynamoDB' },
+        ev_requeue: { id:'ev_requeue', name:'Reencolado a SQS Work', short:'Nuevo mensaje publicado en SQS Work', source:'Resumer → Motor' },
+        ev_global: { id:'ev_global', name:'Contrato SQS Work → Worker', short:'Cambian las causas; el núcleo es común', source:'Puente Global' }
+      };
+
+      const G1_TRACE_EVIDENCES = {
+        'Traza · Registro persistente': ['ev_pending'],
+        'Traza · Sondeo e Invocación': ['ev_recv', 'ev_invoke'],
+        'Traza · Relevo final y S3': ['ev_s3'],
+        'Hallazgo · Brecha SQS Ingestion → Motor': ['ev_s3_obj'],
+        'Traza · Ingestión completa': ['ev_s3_obj', 'ev_disp_consume', 'ev_disp_pending'],
+        'Traza · Recuperación programada': ['ev_eb_rule', 'ev_db_query', 'ev_requeue'],
+        'Traza Global · Convergencia': ['ev_global']
+      };
+
+      const G1_INTERPRETATIONS = {
+        ev_pending: { actor:['Upload Lambda','Worker Lambda','DynamoDB'], operation:['registra un Job','ejecuta Worker','confirma el resultado final'], limit:['JOB-01 está en PENDING con 0 canales','Worker ha comenzado a procesar','Todos los Jobs terminan en DONE'], correct:[0,0,0], excerpt:'PK: USER#demo | SK: JOB#JOB-01\nstatus: PENDING | processedChannels: 0' },
+        ev_recv: { actor:['Event Source Mapping','Upload Lambda','DynamoDB'], operation:['sondea SQS Work','escribe el acumulador','finaliza el Job'], limit:['se observó ReceiveMessage de JOB-01','Worker terminó la exportación','la cola garantiza entrega exactamente una vez'], correct:[0,0,0], excerpt:'ESM: ReceiveMessage (batch=1, jobId=JOB-01)' },
+        ev_invoke: { actor:['Event Source Mapping','DynamoDB','Amazon S3'], operation:['desencadena la invocación de Worker','genera el Job inicial','elimina la cola'], limit:['Worker recibió el evento SQS de JOB-01','el Job alcanzó DONE','todas las entregas futuras serán únicas'], correct:[0,0,0], excerpt:'Worker: Invocación con evento SQS (JOB-01)' },
+        ev_s3: { actor:['Worker Lambda','Upload Lambda','SQS Ingestion'], operation:['guarda el acumulador y actualiza estado','crea una cola de ingestión','invoca directamente EventBridge'], limit:['la traza observa S3 PutObject y JOB-01 DONE','la importación también terminó','no existieron reintentos'], correct:[0,0,0], excerpt:'S3 PutObject: exports/JOB-01.json\nDynamoDB: JOB-01 → status=DONE' },
+        ev_s3_obj: { actor:['Amazon S3','Worker Lambda','EventBridge'], operation:['emite ObjectCreated hacia SQS Ingestion','marca el Job como DONE','reanuda una cuota'], limit:['se notificó una subida de objeto','el Job ya está importado','Worker fue invocado directamente por S3'], correct:[0,0,0], excerpt:'S3:ObjectCreated → SQS Ingestion' },
+        ev_disp_consume: { actor:['Dispatcher Lambda','Upload Lambda','Resumer Lambda'], operation:['consume la notificación de SQS Ingestion','descarga canales de YouTube','ejecuta el Job final'], limit:['Dispatcher procesó la notificación de subida','el Job terminó en DONE','S3 llamó directamente a Worker'], correct:[0,0,0], excerpt:'SQS Ingestion → Dispatcher: notificación consumida' },
+        ev_disp_pending: { actor:['Dispatcher Lambda','EventBridge','Worker Lambda'], operation:['habilita el Job y envía a SQS Work','reanuda por cuota','realiza el upload desde Chrome'], limit:['JOB-IMPORT-01 pasa a PENDING y se encola','Worker ha terminado la importación','SQS Work invoca Python por sí misma'], correct:[0,0,0], excerpt:'Dispatcher: UpdateItem PENDING + SendMessage SQS Work' },
+        ev_eb_rule: { actor:['EventBridge','DynamoDB','S3'], operation:['activa periódicamente Resumer','consulta por sí mismo los Jobs','procesa páginas'], limit:['se observó el disparo programado','el Job ya terminó','la cuota se restauró automáticamente'], correct:[0,0,0], excerpt:'EventBridge (1h) → Resumer' },
+        ev_db_query: { actor:['Resumer Lambda','SQS Work','Upload Lambda'], operation:['consulta trabajos PAUSED_QUOTA en DynamoDB','termina la importación','borra el Job'], limit:['JOB-01 fue identificado para evaluación','la cuota disponible está garantizada','todos los Jobs reanudan inmediatamente'], correct:[0,0,0], excerpt:'Query DynamoDB: status=PAUSED_QUOTA' },
+        ev_requeue: { actor:['Resumer Lambda','Amazon S3','DynamoDB'], operation:['reencola JOB-01 en SQS Work','invoca directamente a Worker','modifica la cuota de YouTube'], limit:['se envió una nueva solicitud de procesamiento','la operación finalizó en DONE','no puede producirse otra pausa'], correct:[0,0,0], excerpt:'SendMessage SQS Work (JOB-01)' },
+        ev_global: { actor:['Exportación, importación y recuperación','Solo Upload Lambda','Solo DynamoDB'], operation:['convergen en SQS Work → ESM → Worker','ejecutan tres Workers diferentes','activan directamente la base de datos'], limit:['comparten el núcleo de procesamiento asíncrono','todos los recorridos empiezan con PENDING','SQS garantiza tiempo de ejecución fijo'], correct:[0,0,0], excerpt:'Upload / Dispatcher / Resumer → SQS Work → ESM → Worker' }
+      };
+
+      // Rotación determinista de opciones por evidencia (exacta a UX02)
+      Object.entries(G1_INTERPRETATIONS).forEach(([id, m]) => {
+        const hash = [...id].reduce((n, c) => n + c.charCodeAt(0), 0);
+        ['actor', 'operation', 'limit'].forEach((key, i) => {
+          const offset = (hash + i * 2) % 3;
+          const orig = m[key].slice();
+          m[key] = orig.map((_, j) => orig[(j - offset + 3) % 3]);
+          m.correct[i] = offset;
+        });
+      });
+
+      const G4_FACTS = {
+        ev_pending:'job.persist', ev_recv:'sqs.poll', ev_invoke:'lambda.invoke',
+        ev_s3:'worker.checkpoint', ev_s3_obj:'s3.notify',
+        ev_disp_consume:'ingestion.consume', ev_disp_pending:'dispatcher.enqueue',
+        ev_eb_rule:'schedule.trigger', ev_db_query:'resumer.query',
+        ev_requeue:'resumer.enqueue', ev_global:'architecture.bridge'
+      };
+      const G4_CONTRACTS = {
+        '1:1A:c1': { fact:'job.persist', nodes:['upload','db'], label:'Persistir un Job' },
+        '1:1B:c1': { fact:'sqs.poll', nodes:['sqs','esm'], label:'Sondeo SQS Work' },
+        '1:1B:c2': { fact:'lambda.invoke', nodes:['esm','worker'], label:'Invocación Worker' },
+        '1:1C:c3': { fact:'worker.checkpoint', nodes:['s3'], label:'Relevos + S3' },
+        '2:c1': { fact:'s3.notify', nodes:['s3','sqs_ing'], label:'Notificación ObjectCreated' },
+        '2:c2': { fact:'ingestion.consume', nodes:['sqs_ing','dispatcher'], label:'Consumo de la ingestión' },
+        '2:c3': { fact:'dispatcher.enqueue', nodes:['dispatcher','motor'], label:'Habilitación y encolado' },
+        '3:c1': { fact:'schedule.trigger', nodes:['eventbridge','resumer'], label:'Disparo programado' },
+        '3:c_query': { fact:'resumer.query', nodes:['resumer','db'], label:'Consulta de pausados' },
+        '3:c2': { fact:'resumer.enqueue', nodes:['resumer','motor'], label:'Reencolado' },
+        '4:c_global': { fact:'architecture.bridge', nodes:['motor'], label:'Puente entre misiones' }
+      };
+
+      const ACT_META = [
+        { id:1, label:'01 · Exportación' },
+        { id:2, label:'02 · Importación' },
+        { id:3, label:'03 · Recuperación' },
+        { id:4, label:'04 · Puente Global' }
+      ];
+
+      // =========================================================
+      // 3. ESTADO E INDEXEDDB VERSIONADA (EXACTA A UX02)
+      // =========================================================
+      function createInitialState() {
+        return {
+          currentAct: 1, directorMode: false, unlockedActs: [1], completedActs: [],
+          repertoire: [], selected: null, recentIds: [], hintLevel: 0,
+          feedback: { type: 'neutral', text: 'Coloca cartas de Servicio en los huecos para montar tu hipótesis y pulsa «⚡ LANZAR PULSO».' },
+          act1: {
+            subphase:'1A', track:0,
+            slots1A:{ s1:null, s2:null }, conn1A:{ c1:{ state:'idle', sealed:false, label:'Vacío' } },
+            slots1B:{ s1:null, s2:null, s3:null }, conn1B:{ c1:{ state:'idle', sealed:false, label:'Vacío' }, c2:{ state:'idle', sealed:false, label:'Vacío' } },
+            slots1C:{ s_dest:null }, conn1C:{ c3:{ state:'idle', sealed:false, label:'Vacío' } },
+            hand:['upload','db','worker'], evidences:[], usedEvidences:[], discoveriesPending:3, traces:[], traceIdx:-1
+          },
+          act2: {
+            track:0, slots:{ s1:null, s2:null, s3:null, s4:null },
+            conns:{ c1:{ state:'idle', sealed:false, label:'Vacío' }, c2:{ state:'idle', sealed:false, label:'Vacío' }, c3:{ state:'idle', sealed:false, label:'Vacío' } },
+            hand:['s3','motor','db','upload'], evidences:['ev_init'], usedEvidences:[], discoveriesPending:2, traces:[], traceIdx:-1
+          },
+          act3: {
+            track:0, slots:{ s1:null, s2:null, s3:null, s_aux:null },
+            conns:{ c1:{ state:'idle', sealed:false, label:'Vacío' }, c2:{ state:'idle', sealed:false, label:'Vacío' }, c_query:{ state:'idle', sealed:false, label:'Consulta' } },
+            hand:['db','motor','s3','upload'], evidences:['ev_paused'], usedEvidences:[], discoveriesPending:2, traces:[], traceIdx:-1
+          },
+          act4: {
+            track:0, slots:{ core:null }, conns:{ c_global:{ state:'idle', sealed:false, label:'Sello Global' } },
+            branchesLit:[false,false,false], hand:['db','s3','upload','eventbridge','motor'], evidences:[], usedEvidences:[], discoveriesPending:0, traces:[], traceIdx:-1
+          }
+        };
+      }
+
+      function g5Default() {
+        return { scenario:'ok', nextRun:1, runs:[], evidence:[], selected:null, focus:'invocation', links:{}, credited:[], feedback:'Comienza con una ejecución normal para establecer una referencia.', finished:false, g5a:null };
+      }
+
+      const SAVE_DB = 'nocturne-investigacion';
+      const SAVE_STORE = 'snapshots';
+      const SAVE_SCHEMA = 1;
+      const SAVE_CAMPAIGN = 'nivel1-campana';
+      const SAVE_INVESTIGATOR = 'nivel2-investigador';
+
+      let state = createInitialState();
+      let g5 = g5Default();
+      let saveDb = null, storageReady = false, pendingWrites = Promise.resolve(), storageFailure = false;
+      let l1Theme = 'papel', l2Theme = 'nocturno';
+      let l1UnseenTrace = false, l2UnseenTrace = false, l2NbFilter = 'ALL';
+      let g1Interpretation = null, g1Validated = false, g2ReviewSession = null, g3Session = null;
+
+      function safe(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function saveNotice(msg) { const el = document.getElementById('storageStatus'); if (el) { el.hidden = !msg; el.textContent = msg || ''; } }
+      function validCampaign(v) { return v && typeof v === 'object' && [1,2,3,4].every(n => v['act'+n] && typeof v['act'+n] === 'object') && Array.isArray(v.repertoire) && Array.isArray(v.unlockedActs); }
+      function validInvestigator(v) { return v && typeof v === 'object' && Array.isArray(v.runs) && Array.isArray(v.evidence) && v.links && typeof v.links === 'object' && Array.isArray(v.credited); }
+      function legacyRead(key, validator) {
+        try { const raw = localStorage.getItem(key); if (!raw) return null; const val = JSON.parse(raw); return validator(val) ? val : null; }
+        catch { return null; }
+      }
+      function openSaveDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) { reject(new Error('IndexedDB no disponible')); return; }
+          const req = indexedDB.open(SAVE_DB, 1);
+          req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(SAVE_STORE)) db.createObjectStore(SAVE_STORE, { keyPath:'key' }); };
+          req.onerror = () => reject(req.error || new Error('No se pudo abrir IndexedDB'));
+          req.onblocked = () => reject(new Error('La base de datos está bloqueada por otra pestaña'));
+          req.onsuccess = () => {
+            const db = req.result;
+            db.onversionchange = () => { db.close(); storageFailure = true; saveNotice('La base de datos cambió en otra pestaña. Recarga para continuar guardando.'); };
+            resolve(db);
+          };
+        });
+      }
+      function idbGet(key) {
+        return new Promise((resolve, reject) => {
+          const tx = saveDb.transaction(SAVE_STORE, 'readonly');
+          const req = tx.objectStore(SAVE_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => reject(req.error || new Error('Error leyendo partida'));
+          tx.onabort = () => reject(tx.error || new Error('Lectura interrumpida'));
+        });
+      }
+      function idbPut(key, data) {
+        return new Promise((resolve, reject) => {
+          const tx = saveDb.transaction(SAVE_STORE, 'readwrite');
+          tx.objectStore(SAVE_STORE).put({ key, schemaVersion:SAVE_SCHEMA, savedAt:new Date().toISOString(), data });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('Escritura fallida'));
+          tx.onabort = () => reject(tx.error || new Error('Escritura cancelada'));
+        });
+      }
+      function queueSave(key, snapshot) {
+        if (!storageReady || storageFailure || !saveDb) return;
+        const data = JSON.parse(JSON.stringify(snapshot));
+        pendingWrites = pendingWrites.catch(() => {}).then(() => idbPut(key, data)).catch(err => {
+          storageFailure = true; console.error('Error persistiendo:', err);
+          saveNotice('No se pudo guardar en IndexedDB. Revisa el almacenamiento del navegador.');
+        });
+      }
+      function saveState() { queueSave(SAVE_CAMPAIGN, { ...state, selected:null, recentIds:[] }); }
+      function g5Store() { queueSave(SAVE_INVESTIGATOR, { ...g5, selected:null }); }
+
+      async function hydrateSave(key, legacyKey, validator, createDef) {
+        const entry = await idbGet(key);
+        if (entry) {
+          if (entry.schemaVersion !== SAVE_SCHEMA || !validator(entry.data)) throw new Error('Partida ' + key + ' con versión o estructura no compatible; no se modificó.');
+          return entry.data;
+        }
+        const migrated = legacyRead(legacyKey, validator);
+        if (migrated) { await idbPut(key, migrated); return migrated; }
+        const initial = createDef();
+        await idbPut(key, initial);
+        return initial;
+      }
+
+      async function initializeStorage() {
+        try {
+          saveDb = await openSaveDb();
+          const campaign = await hydrateSave(SAVE_CAMPAIGN, STORAGE_KEY, validCampaign, createInitialState);
+          const investigator = await hydrateSave(SAVE_INVESTIGATOR, G5_KEY, validInvestigator, g5Default);
+          state = { ...createInitialState(), ...campaign, selected:null, recentIds:[] };
+          g5 = { ...g5Default(), ...investigator, selected:null };
+          storageReady = true;
+          document.getElementById('storageGate').hidden = true;
+          render();
+        } catch (error) {
+          storageFailure = true;
+          const gate = document.getElementById('storageGate');
+          gate.innerHTML = '<strong class="mono">PARTIDA PROTEGIDA</strong><p style="max-width:420px;font-size:13px;color:#A6ABB4">No se pudo abrir o validar IndexedDB. No se sobrescribirán tus datos.</p><p class="mono" style="font-size:11px;color:#E5581C" id="storageError"></p><button type="button" class="ed-btn primary" id="storageRetry">Reintentar</button>';
+          gate.querySelector('#storageError').textContent = String(error?.message || error);
+          gate.querySelector('#storageRetry').onclick = () => location.reload();
+        }
+      }
+
+      // =========================================================
+      // 4. HELPERS DE CAMPAÑA (NIVEL 1) + G1/G2/G3/G4
+      // =========================================================
+      function getActObj() { return state['act' + state.currentAct]; }
+      function getCurrentSlots() {
+        const a = state.currentAct;
+        if (a === 1) return state.act1.subphase === '1A' ? state.act1.slots1A : (state.act1.subphase === '1B' ? state.act1.slots1B : state.act1.slots1C);
+        return state['act' + a].slots;
+      }
+      function isSlotSealed(slotKey) {
+        const a = state.currentAct;
+        if (a === 1) {
+          if (state.act1.subphase === '1A') return state.act1.conn1A.c1.sealed;
+          if (state.act1.subphase === '1B') {
+            if (slotKey === 's1') return state.act1.conn1B.c1.sealed;
+            if (slotKey === 's2') return state.act1.conn1B.c1.sealed || state.act1.conn1B.c2.sealed;
+            if (slotKey === 's3') return state.act1.conn1B.c2.sealed;
+          }
+          return state.act1.conn1C.c3.sealed;
+        }
+        if (a === 2) {
+          const c = state.act2.conns;
+          return (slotKey === 's1' && c.c1.sealed) || (slotKey === 's2' && (c.c1.sealed || c.c2.sealed)) || (slotKey === 's3' && (c.c2.sealed || c.c3.sealed)) || (slotKey === 's4' && c.c3.sealed);
+        }
+        if (a === 3) {
+          const c = state.act3.conns;
+          return (slotKey === 's1' && c.c1.sealed) || (slotKey === 's2' && (c.c1.sealed || c.c2.sealed || c.c_query.sealed)) || (slotKey === 's3' && c.c2.sealed) || (slotKey === 's_aux' && c.c_query.sealed);
+        }
+        return state.act4.conns.c_global.sealed;
+      }
+
+      function setFeedback(type, text) { state.feedback = { type, text }; }
+      function addRepertoire(id, title, desc, gold = false) { if (!state.repertoire.some(r => r.id === id)) state.repertoire.push({ id, title, desc, gold }); }
+      const DIRECTOR_TEMP_REPERTOIRE = [
+        { id:'rep_persist', title:'Persistir un Job', desc:'Upload Lambda registra JOB-01 en DynamoDB en estado PENDING.', gold:false, temp:true },
+        { id:'rep_motor', title:'⚡ Motor Sellado: SQS Work → ESM → Worker', desc:'Núcleo asíncrono acreditado en Acto I.', gold:true, temp:true },
+        { id:'rep_s3', title:'Relevos + Acumulador S3', desc:'Worker procesa por páginas y guarda acumulador en S3.', gold:false, temp:true },
+        { id:'rep_ing', title:'Cadena de Ingestión: S3 → SQS Ingestion → Dispatcher', desc:'Habilita JOB-IMPORT-01 hacia SQS Work.', gold:true, temp:true },
+        { id:'rep_rec', title:'Recuperación Programada: EventBridge → Resumer', desc:'Reencola PAUSED_QUOTA en SQS Work.', gold:true, temp:true }
+      ];
+      function getVisibleRepertoire() {
+        if (!state.directorMode) return state.repertoire;
+        const owned = new Set(state.repertoire.map(r => r.id));
+        return [...state.repertoire, ...DIRECTOR_TEMP_REPERTOIRE.filter(r => !owned.has(r.id))];
+      }
+      function g5Eligible() { return state.directorMode || state.repertoire.some(r => r.id === 'rep_motor'); }
+      function unlockAct(n) { if (!state.unlockedActs.includes(n)) state.unlockedActs.push(n); }
+      function completeAct(n) { if (!state.completedActs.includes(n)) state.completedActs.push(n); if (n < 4) unlockAct(n + 1); }
+
+      function pushTrace(actObj, title, body, log, tone = 'neutral') {
+        const idx = actObj.traces.findIndex(t => t.title === title && t.log === log);
+        if (idx === -1) { actObj.traces.push({ title, body, log, tone }); actObj.traceIdx = actObj.traces.length - 1; }
+        else actObj.traceIdx = idx;
+        l1UnseenTrace = true;
+        if (tone === 'breach' && !actObj.g2Pending) {
+          actObj.g2Pending = { origin:title, traceLog:log, before:JSON.parse(JSON.stringify(getCurrentSlots())), changed:false, started:false, act:state.currentAct };
+        }
+      }
+
+      function grantCard(actObj, cardId, dec = false) {
+        const placed = Object.values(getCurrentSlots()).includes(cardId);
+        if (!actObj.hand.includes(cardId) && !placed) {
+          actObj.hand.push(cardId);
+          state.recentIds.push(cardId);
+          if (dec && actObj.discoveriesPending > 0) actObj.discoveriesPending--;
+        }
+      }
+      function grantEvidence(actObj, evId) {
+        actObj.discoverableEvidences ||= [];
+        if (!actObj.evidences.includes(evId) && !actObj.usedEvidences.includes(evId) && !actObj.discoverableEvidences.includes(evId)) {
+          actObj.discoverableEvidences.push(evId);
+        }
+      }
+      function extractTraceEvidence(evId) {
+        const act = getActObj();
+        act.discoverableEvidences ||= [];
+        const trace = act.traces[act.traceIdx];
+        if (!trace || !(G1_TRACE_EVIDENCES[trace.title] || []).includes(evId) || !act.discoverableEvidences.includes(evId)) return;
+        act.discoverableEvidences = act.discoverableEvidences.filter(x => x !== evId);
+        if (!act.evidences.includes(evId)) act.evidences.push(evId);
+        act.evidenceOrigins ||= {};
+        act.evidenceOrigins[evId] = { act:state.currentAct, traceTitle:trace.title, traceIndex:act.traceIdx };
+        state.recentIds = [evId];
+        setFeedback('ok', `Observación extraída: ${EVIDENCES[evId].name}. Llévala a un conector para justificar su alcance.`);
+        saveState(); render(); renderDeck();
+      }
+      function consumeEvidence(actObj, evId) {
+        if (!actObj.usedEvidences.includes(evId)) actObj.usedEvidences.push(evId);
+        if (!actObj.evidences.includes(evId)) actObj.evidences.push(evId);
+        state.selected = null;
+      }
+
+      // G4 Contratos y evaluación
+      function g4ContractKey(targetId) { return state.currentAct === 1 ? `1:${state.act1.subphase}:${targetId}` : `${state.currentAct}:${targetId}`; }
+      function g4NodesMatch(contract, targetId) {
+        if (!contract) return false;
+        const slots = getCurrentSlots(); let nodes = [];
+        if (state.currentAct === 1) {
+          if (state.act1.subphase === '1A') nodes = [slots.s1, slots.s2];
+          if (state.act1.subphase === '1B') nodes = targetId === 'c1' ? [slots.s1, slots.s2] : [slots.s2, slots.s3];
+          if (state.act1.subphase === '1C') nodes = [slots.s_dest];
+        } else if (state.currentAct === 2) {
+          nodes = targetId === 'c1' ? [slots.s1, slots.s2] : (targetId === 'c2' ? [slots.s2, slots.s3] : [slots.s3, slots.s4]);
+        } else if (state.currentAct === 3) {
+          nodes = targetId === 'c1' ? [slots.s1, slots.s2] : (targetId === 'c_query' ? [slots.s2, slots.s_aux] : [slots.s2, slots.s3]);
+        } else nodes = [slots.core];
+        return nodes.length === contract.nodes.length && nodes.every((n, i) => n === contract.nodes[i]);
+      }
+      function g4Source(actObj, evId) {
+        const origin = actObj.evidenceOrigins?.[evId];
+        if (!origin || !Number.isInteger(origin.traceIndex)) return null;
+        const trace = actObj.traces[origin.traceIndex];
+        if (!trace || trace.title !== origin.traceTitle || !(G1_TRACE_EVIDENCES[trace.title] || []).includes(evId)) return null;
+        return { act:origin.act, traceIndex:origin.traceIndex, traceTitle:trace.title, log:trace.log };
+      }
+      function g4Evaluate(evId, targetId) {
+        const contract = G4_CONTRACTS[g4ContractKey(targetId)];
+        const source = g4Source(getActObj(), evId);
+        if (!contract) return { ok:false, reason:'La relación no está disponible en esta fase.' };
+        if (!g4NodesMatch(contract, targetId)) return { ok:false, reason:'La disposición actual no representa esta relación causal.' };
+        if (G4_FACTS[evId] !== contract.fact) return { ok:false, reason:`Esta observación no demuestra «${contract.label}». Puedes asociarla como contexto, sin sellar.` };
+        if (!source) return { ok:false, reason:'No hay una traza de ejecución verificable vinculada a esta ficha.' };
+        return { ok:true, contract, source };
+      }
+      function g4Links(actObj, evId) {
+        return (actObj.proofs || []).filter(p => p.evId === evId).length + (actObj.g4ContextLinks || []).filter(p => p.evId === evId).length;
+      }
+
+      function g4OpenContext(evId, targetId, reason) {
+        const act = getActObj(), contract = G4_CONTRACTS[g4ContractKey(targetId)], src = g4Source(act, evId), ev = EVIDENCES[evId];
+        if (!ev) return;
+        const body = document.getElementById('g4ContextBody');
+        body.innerHTML = `<div class="drawer-kicker mono">Observación · ${safe(ev.source)}</div>
+          <p style="font-weight:700;margin:6px 0">${safe(ev.name)}</p>
+          <pre class="log-box mono">${safe(src?.log || ev.short)}</pre>
+          <p style="font-size:12px;color:var(--carbon-mid)">${safe(reason)}</p>
+          <p style="font-size:12px">Una referencia contextual sirve para comparar argumentos, <strong>pero no acredita esta conexión</strong>.</p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="ed-btn ghost" data-close="modalG4Context">Volver</button>
+            <button class="ed-btn primary" id="g4AttachContext" ${!src ? 'disabled' : ''}>◇ Asociar sin sellar</button>
+          </div>`;
+        body.querySelector('#g4AttachContext').onclick = () => {
+          act.g4ContextLinks ||= [];
+          if (!act.g4ContextLinks.some(p => p.evId === evId && p.targetId === targetId && p.phase === (state.act1?.subphase || ''))) {
+            act.g4ContextLinks.push({ evId, targetId, phase:state.currentAct === 1 ? state.act1.subphase : null, source:src, reason, at:new Date().toISOString() });
+          }
+          state.selected = null; saveState(); closeModal('modalG4Context');
+          setFeedback('neutral', `Observación vinculada como contexto a «${contract?.label || 'relación'}». Sigue sin demostrar ese salto causal.`);
+          render();
+        };
+        body.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal('modalG4Context'));
+        openModal('modalG4Context');
+      }
+
+      // G1 Interpretación 3 piezas
+      function g1OpenInterpretation(evId, targetId) {
+        if (!G1_INTERPRETATIONS[evId]) return false;
+        g1Interpretation = { evId, targetId, choices:[null, null, null] };
+        g1RenderInterpretation();
+        openModal('modalInterpret');
+        return true;
+      }
+      function g1RenderInterpretation(msg = '') {
+        const g = g1Interpretation; if (!g) return;
+        const m = G1_INTERPRETATIONS[g.evId];
+        const cols = [['¿Quién interviene?', m.actor], ['¿Qué operación observas?', m.operation], ['¿Qué alcance tiene la prueba?', m.limit]];
+        const body = document.getElementById('g1InterpretBody');
+        body.innerHTML = `<div class="drawer-kicker mono">Evidencia · ${safe(EVIDENCES[g.evId].source)}</div>
+          <pre class="log-box mono">${safe(m.excerpt)}</pre>
+          <p style="font-size:12px;color:var(--carbon-mid);margin:8px 0 12px">Relaciona las tres piezas. Colocar la evidencia no basta: justifica únicamente lo observado.</p>
+          ${cols.map(([lbl, opts], i) => `<div><div class="mono" style="font-size:10px;color:var(--carbon-mid);text-transform:uppercase">${lbl}</div><div class="chip-row">${opts.map((v, j) => `<button type="button" class="ed-chip ${g.choices[i] === j ? 'chosen' : ''}" data-g1-piece="${i}:${j}">${safe(v)}</button>`).join('')}</div></div>`).join('')}
+          <div style="min-height:20px;font-size:12px;color:var(--vermilion);margin:6px 0">${safe(msg)}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button class="ed-btn ghost" data-close="modalInterpret">Cancelar</button>
+            <button class="ed-btn primary" id="g1Confirm" ${g.choices.includes(null) ? 'disabled' : ''}>Justificar y sellar</button>
+          </div>`;
+        body.querySelectorAll('[data-g1-piece]').forEach(el => {
+          const [i, j] = el.dataset.g1Piece.split(':').map(Number);
+          el.onclick = () => { g.choices[i] = j; g1RenderInterpretation(); };
+        });
+        body.querySelector('#g1Confirm').onclick = () => {
+          if (g.choices.some((v, i) => v !== m.correct[i])) {
+            g1RenderInterpretation('Esa interpretación excede la traza o atribuye la operación a otro componente. Revisa las piezas; sin penalización.');
+            return;
+          }
+          const actObj = getActObj(), ev = g4Evaluate(g.evId, g.targetId);
+          if (!ev.ok) { g1RenderInterpretation(ev.reason); return; }
+          actObj.proofs ||= [];
+          const phase = state.currentAct === 1 ? state.act1.subphase : null;
+          if (!actObj.proofs.some(p => p.evId === g.evId && p.targetId === g.targetId && p.phase === phase)) {
+            actObj.proofs.push({ evId:g.evId, targetId:g.targetId, phase, claim:ev.contract.fact, act:state.currentAct, interpretation:g.choices.slice(), source:ev.source });
+          }
+          saveState(); g1Validated = true; closeModal('modalInterpret');
+          const { evId, targetId } = g; g1Interpretation = null;
+          try { applyEvidence(evId, 'conn', targetId, null); } finally { g1Validated = false; }
+        };
+        body.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { closeModal('modalInterpret'); g1Interpretation = null; });
+      }
+
+      // Colocar / retirar cartas Nivel 1
+      function placeCard(cardId, slotKey) {
+        if (isSlotSealed(slotKey)) { setFeedback('breach', 'Ese hueco forma parte de una relación ya sellada.'); render(); return; }
+        const actObj = getActObj(), slots = getCurrentSlots(), prev = slots[slotKey];
+        if (prev === cardId) return;
+        const hIdx = actObj.hand.indexOf(cardId);
+        if (hIdx !== -1) actObj.hand.splice(hIdx, 1);
+        else for (const k of Object.keys(slots)) if (slots[k] === cardId && !isSlotSealed(k)) slots[k] = null;
+        if (prev) actObj.hand.push(prev);
+        slots[slotKey] = cardId;
+        if (actObj.g2Pending && actObj.g2Pending.started) actObj.g2Pending.changed = true;
+        state.selected = null;
+        setFeedback('neutral', `Colocaste ${CARDS[cardId].name} en la mesa. Pulsa «⚡ LANZAR PULSO» para contrastar tu hipótesis.`);
+        saveState(); render();
+      }
+      function returnCardFromSlot(slotKey) {
+        const slots = getCurrentSlots(), cardId = slots[slotKey];
+        if (!cardId) return;
+        if (isSlotSealed(slotKey)) { setFeedback('breach', `${CARDS[cardId].name} pertenece a un conector ya sellado.`); render(); return; }
+        const actObj = getActObj();
+        slots[slotKey] = null;
+        if (actObj.g2Pending && actObj.g2Pending.started) actObj.g2Pending.changed = true;
+        if (!actObj.hand.includes(cardId)) actObj.hand.push(cardId);
+        state.selected = null;
+        setFeedback('neutral', `${CARDS[cardId].name} volvió a tu mano.`);
+        saveState(); render();
+      }
+
+      // Pulsos Nivel 1
+      function animatePulseDots() {
+        document.querySelectorAll('#level1Screen .connector.live .pulse-dot, #level1Screen .connector.sealed .pulse-dot').forEach(dot => {
+          dot.style.opacity = '1';
+          const isVert = dot.closest('.connector')?.classList.contains('vertical');
+          const t0 = performance.now();
+          function step(now) {
+            const t = Math.min(1, (now - t0) / 380);
+            if (isVert) dot.setAttribute('cy', String(4 + 56 * t));
+            else dot.setAttribute('cx', String(4 + 96 * t));
+            if (t < 1) requestAnimationFrame(step);
+            else dot.style.opacity = '0';
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      function runPulse() {
+        state.recentIds = [];
+        if (state.currentAct === 1) runPulseAct1();
+        else if (state.currentAct === 2) runPulseAct2();
+        else if (state.currentAct === 3) runPulseAct3();
+        else runPulseAct4();
+        g2CheckReformulation();
+        requestAnimationFrame(animatePulseDots);
+      }
+
+      function g2CheckReformulation() {
+        const act = getActObj(), pending = act.g2Pending;
+        if (!pending || !pending.started || !pending.changed) return;
+        const conns = Object.values(state.currentAct === 1 ? (act.subphase === '1A' ? act.conn1A : act.subphase === '1B' ? act.conn1B : act.conn1C) : act.conns);
+        if (!conns.some(c => c.state === 'live' || c.sealed)) return;
+        act.g2History ||= [];
+        act.g2History.push({
+          origin:pending.origin, old:pending.before, revised:JSON.parse(JSON.stringify(getCurrentSlots())),
+          result:'Contrastada por un nuevo pulso', act:state.currentAct,
+          beforeTrace:pending.traceLog, beforeTitle:pending.origin,
+          afterTrace:(act.traces || []).filter(t => t.tone === 'ok').slice(-1)[0]?.log || '',
+          afterTitle:(act.traces || []).filter(t => t.tone === 'ok').slice(-1)[0]?.title || ''
+        });
+        act.g2Pending = null;
+        saveState();
+        setFeedback('ok', '↺ Hipótesis revisada y contrastada. Puedes pulsar «⚖ Confrontar» o abrir la lengüeta de Traza para extraer evidencias.');
+        renderFeedback();
+      }
+
+      function runPulseAct1() {
+        const a1 = state.act1;
+        if (a1.subphase === '1A') {
+          const { s1, s2 } = a1.slots1A;
+          if (!s1 || !s2) { setFeedback('breach', 'Coloca una carta de Servicio en Hueco 1 y otra en Hueco 2 antes de lanzar POST /jobs.'); render(); return; }
+          if (s1 === 'upload' && s2 === 'worker') {
+            a1.conn1A.c1.state = 'breach'; a1.conn1A.c1.label = '✕ Sin invocación';
+            pushTrace(a1, 'Brecha · Upload → Worker', 'Upload se iluminó, pero el cable hacia Worker no condujo ninguna invocación.', 'Upload registró JOB-01 en base de datos y emitió un mensaje saliente; Worker no fue llamado.', 'breach');
+            setFeedback('breach', 'Sin invocación detectada en Worker. Abre la lengüeta de Traza para leer el suceso y reajusta tu hipótesis.');
+            saveState(); render(); return;
+          }
+          if (s1 === 'upload' && s2 === 'db') {
+            a1.conn1A.c1.state = 'live'; a1.conn1A.c1.label = 'Flujo activo';
+            a1.track = Math.max(a1.track, 1);
+            grantEvidence(a1, 'ev_pending');
+            pushTrace(a1, 'Traza · Registro persistente', 'Upload Lambda guardó el Job inicial en DynamoDB.', 'PK: USER#demo | SK: JOB#JOB-01\nstatus: PENDING | processedChannels: 0', 'ok');
+            setFeedback('ok', '¡Flujo activo! DynamoDB registró JOB-01 en PENDING. Abre la lengüeta derecha de Traza para extraer la observación.');
+            saveState(); render(); return;
+          }
+          a1.conn1A.c1.state = 'breach'; a1.conn1A.c1.label = '✕ Brecha causal';
+          setFeedback('breach', 'Brecha causal: POST /jobs entra por Upload Lambda. Prueba a colocarlo en el Hueco 1.');
+          saveState(); render(); return;
+        }
+        if (a1.subphase === '1B') {
+          const { s1, s2, s3 } = a1.slots1B;
+          if (!s1) { setFeedback('breach', 'Coloca la cola que recibió el mensaje saliente en el Hueco 1.'); render(); return; }
+          if (s1 === 'sqs' && ((s2 === 'worker' && !s3) || (s3 === 'worker' && !s2))) {
+            a1.conn1B.c1.state = 'breach'; a1.conn1B.c1.label = '✕ Sin ejecución';
+            a1.track = Math.max(a1.track, 2);
+            grantCard(a1, 'esm', true);
+            pushTrace(a1, 'Hallazgo · Brecha SQS → Worker', 'SQS Work recibió el mensaje, pero una cola no ejecuta código Python por sí sola.', 'SendMessage OK (jobId=JOB-01)\nFalta la integración que sondea la cola → [Event Source Mapping] añadido a tu mano.', 'breach');
+            setFeedback('breach', 'SQS almacena mensajes, pero no ejecuta Worker por sí sola. ¡Hallazgo! [Event Source Mapping] entró en tu mano.');
+            saveState(); render(); return;
+          }
+          if (s1 === 'sqs' && s2 === 'esm' && s3 === 'worker') {
+            a1.conn1B.c1.state = 'live'; a1.conn1B.c2.state = 'live';
+            if (!a1.conn1B.c1.sealed) a1.conn1B.c1.label = 'Sondeo activo';
+            if (!a1.conn1B.c2.sealed) a1.conn1B.c2.label = 'Invocación';
+            a1.track = Math.max(a1.track, 2);
+            grantEvidence(a1, 'ev_recv'); grantEvidence(a1, 'ev_invoke');
+            pushTrace(a1, 'Traza · Sondeo e Invocación', 'Event Source Mapping sondeó SQS Work e invocó a Worker Lambda con JOB-01.', 'ESM: ReceiveMessage (batch=1, jobId=JOB-01)\nWorker: Invocación con evento SQS (JOB-01)', 'ok');
+            setFeedback('ok', '¡Cadena activa! Hay 2 observaciones en la lengüeta de Traza: extráelas para justificar ambos conectores.');
+            saveState(); render(); return;
+          }
+          a1.conn1B.c1.state = 'breach';
+          setFeedback('breach', 'Revisa el orden de la cadena de mensajería: Cola → Integración de sondeo → Worker.');
+          saveState(); render(); return;
+        }
+        if (a1.subphase === '1C') {
+          const dest = a1.slots1C.s_dest;
+          if (!dest) {
+            a1.track = Math.max(a1.track, 3);
+            grantCard(a1, 's3', true);
+            pushTrace(a1, 'Hallazgo · Acumulador de páginas', 'Worker procesa la página 1, guarda checkpoint y reencola JOB-01... pero necesita almacenamiento de objetos.', 'Checkpoint pág. 1 guardado · Reencolado mismo JOB-01\nHallazgo: [Amazon S3] añadido a tu mano.', 'breach');
+            setFeedback('breach', 'Worker necesita almacenamiento de objetos para el acumulador final. ¡Hallazgo! [Amazon S3] entró en tu mano.');
+            saveState(); render(); return;
+          }
+          if (dest === 'db') {
+            a1.conn1C.c3.state = 'breach'; a1.conn1C.c3.label = '✕ Solo estado';
+            setFeedback('breach', 'DynamoDB guarda checkpoints y estado, pero el archivo acumulador exportado no se guarda en la tabla.');
+            saveState(); render(); return;
+          }
+          if (dest === 's3') {
+            a1.conn1C.c3.state = 'live'; a1.conn1C.c3.label = 'Acumulador OK';
+            a1.track = 4; grantEvidence(a1, 'ev_s3');
+            pushTrace(a1, 'Traza · Relevo final y S3', 'Worker completó la última página, guardó el acumulador en S3 y marcó JOB-01 como DONE.', 'S3 PutObject: exports/JOB-01.json\nDynamoDB: JOB-01 → status=DONE', 'ok');
+            setFeedback('ok', '¡Exportación completada hasta DONE! Extrae la observación desde la lengüeta de Traza y sella Worker → S3.');
+            saveState(); render(); return;
+          }
+          a1.conn1C.c3.state = 'breach';
+          setFeedback('breach', `${CARDS[dest].name} no es el almacenamiento de objetos donde Worker guarda el archivo acumulador.`);
+          saveState(); render();
+        }
+      }
+
+      function runPulseAct2() {
+        const a2 = state.act2, { s1, s2, s3, s4 } = a2.slots;
+        if ([s1, s2, s3].includes('db') && [s2, s3, s4].includes('motor')) {
+          a2.conns.c1.state = 'breach'; setFeedback('breach', 'DynamoDB no invoca al Worker ni al Motor al detectar INITIALIZING.'); saveState(); render(); return;
+        }
+        if (s1 !== 's3') { setFeedback('breach', 'El cliente sube el archivo a un almacenamiento de objetos. Coloca Amazon S3 en el Hueco 1.'); render(); return; }
+        a2.track = Math.max(a2.track, 1);
+        if (s2 === 'motor' || (!s2 && !s3 && s4 === 'motor')) {
+          a2.conns.c1.state = 'breach'; a2.conns.c1.label = '✕ Brecha ingestión';
+          grantCard(a2, 'sqs_ing', true);
+          pushTrace(a2, 'Hallazgo · Brecha S3 → Motor', 'S3 recibió el archivo (S3:ObjectCreated), pero no publica directo en SQS Work.', 'La ingestión de archivos usa una cola separada.\nHallazgo: [SQS Ingestion] añadido a tu mano.', 'breach');
+          setFeedback('breach', 'S3 no publica directo en SQS Work. ¡Hallazgo! [SQS Ingestion] entró en tu mano.');
+          saveState(); render(); return;
+        }
+        if (s2 === 'sqs_ing' && (s3 === 'motor' || (!s3 && s4 === 'motor'))) {
+          a2.conns.c1.state = 'live'; if (!a2.conns.c1.sealed) a2.conns.c1.label = 'ObjectCreated';
+          a2.conns.c2.state = 'breach'; a2.conns.c2.label = '✕ Evento crudo';
+          grantEvidence(a2, 'ev_s3_obj'); grantCard(a2, 'dispatcher', true);
+          pushTrace(a2, 'Hallazgo · Brecha SQS Ingestion → Motor', 'SQS Ingestion contiene un evento crudo de S3. Nadie ha habilitado JOB-IMPORT-01 a PENDING ni publicado en SQS Work.', 'S3:ObjectCreated → SQS Ingestion OK\nHallazgo: [Dispatcher Lambda] añadido a tu mano.', 'breach');
+          setFeedback('breach', 'Nadie ha pasado JOB-IMPORT-01 a PENDING ni publicado en SQS Work. ¡Hallazgo! [Dispatcher Lambda] entró en tu mano.');
+          saveState(); render(); return;
+        }
+        if (s1 === 's3' && s2 === 'sqs_ing' && s3 === 'dispatcher' && s4 === 'motor') {
+          ['c1','c2','c3'].forEach(k => { a2.conns[k].state = 'live'; if (!a2.conns[k].sealed) a2.conns[k].label = 'Sellar'; });
+          a2.track = Math.max(a2.track, 2);
+          grantEvidence(a2, 'ev_s3_obj'); grantEvidence(a2, 'ev_disp_consume'); grantEvidence(a2, 'ev_disp_pending');
+          pushTrace(a2, 'Traza · Ingestión completa', 'S3 notificó a SQS Ingestion; Dispatcher habilitó JOB-IMPORT-01 en PENDING y envió trabajo a SQS Work.', 'S3:ObjectCreated → SQS Ingestion\nDispatcher: UpdateItem PENDING + SendMessage SQS Work\nMotor: Worker procesa JOB-IMPORT-01', 'ok');
+          setFeedback('ok', '¡Cadena de importación activa! Abre la lengüeta de Traza para extraer las observaciones y sellar los 3 conectores.');
+          saveState(); render(); return;
+        }
+        setFeedback('breach', 'Aún falta encajar la secuencia entre Amazon S3 y tu Motor Sellado.');
+        saveState(); render();
+      }
+
+      function runPulseAct3() {
+        const a3 = state.act3, { s1, s2, s3, s_aux } = a3.slots;
+        if (s1 === 'db') {
+          a3.conns.c1.state = 'breach'; a3.conns.c1.label = '✕ Pasivo';
+          grantCard(a3, 'eventbridge', true);
+          pushTrace(a3, 'Hallazgo · DynamoDB es pasivo', 'Un registro en PAUSED_QUOTA no despierta ni programa al Worker por sí solo.', 'Se necesita un disparador periódico.\nHallazgo: [Amazon EventBridge] añadido a tu mano.', 'breach');
+          setFeedback('breach', 'DynamoDB es almacenamiento pasivo. ¡Hallazgo! [Amazon EventBridge] entró en tu mano.');
+          saveState(); render(); return;
+        }
+        if (s1 !== 'eventbridge') { setFeedback('breach', 'Coloca un componente en el Hueco 1 (Disparador) para avanzar el reloj 1 hora.'); render(); return; }
+        a3.track = Math.max(a3.track, 1);
+        if (s2 === 'motor' || (!s2 && s3 === 'motor')) {
+          a3.conns.c1.state = 'breach'; a3.conns.c1.label = '✕ Falta evaluador';
+          grantCard(a3, 'resumer', true);
+          pushTrace(a3, 'Hallazgo · Brecha EventBridge → Motor', 'EventBridge dispara una regla horaria, pero no consulta DynamoDB ni ejecuta exportaciones.', 'Falta una función que revise los trabajos pausados.\nHallazgo: [Resumer Lambda] añadido a tu mano.', 'breach');
+          setFeedback('breach', 'EventBridge no consulta DynamoDB por sí solo. ¡Hallazgo! [Resumer Lambda] entró en tu mano.');
+          saveState(); render(); return;
+        }
+        if (s1 === 'eventbridge' && s2 === 'resumer' && s3 === 'motor' && s_aux !== 'db') {
+          a3.conns.c1.state = 'live'; a3.conns.c_query.state = 'breach'; a3.conns.c_query.label = '✕ Sin fuente';
+          pushTrace(a3, 'Brecha · Consulta pendiente', 'EventBridge invocó a Resumer, pero falta conectar DynamoDB para consultar qué Jobs están en PAUSED_QUOTA.', 'Resumer necesita consultar DynamoDB (status=PAUSED_QUOTA).', 'breach');
+          setFeedback('breach', 'Falta conectar DynamoDB en el Hueco Auxiliar bajo Resumer para consultar los Jobs pausados.');
+          saveState(); render(); return;
+        }
+        if (s1 === 'eventbridge' && s2 === 'resumer' && s3 === 'motor' && s_aux === 'db') {
+          ['c1','c2','c_query'].forEach(k => { a3.conns[k].state = 'live'; if (!a3.conns[k].sealed) a3.conns[k].label = 'Sellar'; });
+          a3.track = Math.max(a3.track, 2);
+          grantEvidence(a3, 'ev_eb_rule'); grantEvidence(a3, 'ev_db_query'); grantEvidence(a3, 'ev_requeue');
+          pushTrace(a3, 'Traza · Recuperación programada', 'EventBridge invocó a Resumer, que consultó PAUSED_QUOTA en DynamoDB y reencoló JOB-01 en SQS Work.', 'EventBridge (1h) → Resumer\nQuery DynamoDB: status=PAUSED_QUOTA\nSendMessage SQS Work (JOB-01)', 'ok');
+          setFeedback('ok', '¡Recuperación activa! Extrae las observaciones en la lengüeta de Traza y sella los 3 conectores.');
+          saveState(); render(); return;
+        }
+        setFeedback('breach', 'Revisa la topología: Disparador horario → Evaluador (consultando DynamoDB) → Motor Sellado.');
+        saveState(); render();
+      }
+
+      function runPulseAct4() {
+        const a4 = state.act4, core = a4.slots.core;
+        if (!core) { setFeedback('breach', 'Coloca una carta de tu Repertorio en el hueco central [ NÚCLEO COMPARTIDO ].'); render(); return; }
+        if (core === 's3') { a4.conns.c_global.state = 'breach'; setFeedback('breach', 'S3 recibe archivos en Importación, pero ni Exportación ni Recuperación arrancan entrando por S3.'); saveState(); render(); return; }
+        if (core === 'db') { a4.conns.c_global.state = 'breach'; setFeedback('breach', 'DynamoDB guarda estados y checkpoints, pero nunca invoca ni ejecuta al Worker.'); saveState(); render(); return; }
+        if (core === 'upload' || core === 'eventbridge') { a4.conns.c_global.state = 'breach'; setFeedback('breach', 'Ese componente solo pertenece a uno de los recorridos, no es el núcleo compartido.'); saveState(); render(); return; }
+        if (core === 'motor') {
+          a4.conns.c_global.state = 'live'; a4.conns.c_global.label = 'Sellar Puente';
+          a4.track = 1; a4.branchesLit = [false, false, false];
+          grantEvidence(a4, 'ev_global');
+          pushTrace(a4, 'Traza Global · Convergencia', 'Las 3 ramas acreditadas envían mensajes al mismo contrato SQS Work → ESM → Worker.', 'Exportación (Upload) → SQS Work\nImportación (Dispatcher) → SQS Work\nRecuperación (Resumer) → SQS Work', 'ok');
+          setFeedback('gold', '¡Las 3 ramas convergen en SQS Work! Extrae la Evidencia Global desde la lengüeta de Traza y sella el puente.');
+          saveState(); render();
+          [0, 1, 2].forEach(i => setTimeout(() => { state.act4.branchesLit[i] = true; renderTabletop(); }, (i + 1) * 260));
+        }
+      }
+
+      function applyEvidence(evId, targetType, targetId, domEl) {
+        if (!g1Validated && targetType === 'conn' && g4Evaluate(evId, targetId).ok && G1_INTERPRETATIONS[evId]) {
+          g1OpenInterpretation(evId, targetId); return;
+        }
+        if (!g1Validated && targetType === 'conn' && EVIDENCES[evId] && g4Source(getActObj(), evId)) {
+          const ev = g4Evaluate(evId, targetId);
+          if (!ev.ok) { g4OpenContext(evId, targetId, ev.reason); return; }
+        }
+        const shake = () => { if (domEl) { domEl.classList.remove('shake'); void domEl.offsetWidth; domEl.classList.add('shake'); } };
+        if (targetType === 'card') {
+          shake();
+          setFeedback('breach', (evId === 'ev_pending' && targetId === 'worker')
+            ? 'Esta evidencia tiene firma de DynamoDB; demuestra persistencia, no que Worker haya ejecutado.'
+            : 'Las Evidencias acreditan saltos causales: suéltala sobre el conector entre dos servicios.');
+          state.selected = null; render(); return;
+        }
+        if (evId === 'ev_init') { shake(); setFeedback('breach', 'INITIALIZING solo demuestra que se preparó la carga, no que la importación haya empezado ni terminado.'); state.selected = null; render(); return; }
+        if (evId === 'ev_paused') { shake(); setFeedback('breach', 'PAUSED_QUOTA solo constata la pausa; no garantiza reanudación espontánea ni inmediata.'); state.selected = null; render(); return; }
+
+        if (state.currentAct === 1) {
+          const a1 = state.act1;
+          if (a1.subphase === '1A' && evId === 'ev_pending' && targetId === 'c1' && a1.slots1A.s1 === 'upload' && a1.slots1A.s2 === 'db') {
+            a1.conn1A.c1.sealed = true; a1.conn1A.c1.state = 'sealed'; a1.conn1A.c1.label = '✓ Persistir un Job';
+            consumeEvidence(a1, 'ev_pending');
+            addRepertoire('rep_persist', 'Persistir un Job', 'Upload Lambda registra JOB-01 en DynamoDB en estado PENDING (0 canales) antes de procesar.');
+            a1.subphase = '1B'; a1.hand = ['upload', 'db', 'worker']; grantCard(a1, 'sqs', true); state.hintLevel = 0;
+            setFeedback('ok', '✓ Conector sellado: «Persistir un Job». ¡Hallazgo! [SQS Work] entró en tu mano. Comienza la Fase 1B.');
+            saveState(); render(); return;
+          }
+          if (a1.subphase === '1B') {
+            if (evId === 'ev_recv' && targetId === 'c1' && a1.slots1B.s1 === 'sqs' && a1.slots1B.s2 === 'esm') {
+              a1.conn1B.c1.sealed = true; a1.conn1B.c1.state = 'sealed'; a1.conn1B.c1.label = '✓ Sondeo SQS → ESM';
+              consumeEvidence(a1, 'ev_recv'); checkAct1BComplete('✓ Conector 1 sellado.'); return;
+            }
+            if (evId === 'ev_invoke' && targetId === 'c2' && a1.slots1B.s2 === 'esm' && a1.slots1B.s3 === 'worker') {
+              a1.conn1B.c2.sealed = true; a1.conn1B.c2.state = 'sealed'; a1.conn1B.c2.label = '✓ Invocación Worker';
+              consumeEvidence(a1, 'ev_invoke'); checkAct1BComplete('✓ Conector 2 sellado.'); return;
+            }
+          }
+          if (a1.subphase === '1C' && evId === 'ev_s3' && targetId === 'c3' && a1.slots1C.s_dest === 's3') {
+            a1.conn1C.c3.sealed = true; a1.conn1C.c3.state = 'sealed'; a1.conn1C.c3.label = '✓ Relevos + S3';
+            a1.subphase = 'DONE'; consumeEvidence(a1, 'ev_s3');
+            addRepertoire('rep_motor', '⚡ Motor Sellado: SQS Work → ESM → Worker', 'Bloque maestro forjado en Acto I. Reutilizable en Importación, Recuperación, Epílogo y Nivel 2.', true);
+            addRepertoire('rep_s3', 'Relevos + Acumulador S3', 'Worker procesa por páginas con el mismo jobId, guarda checkpoints en DynamoDB y acumulador en S3.');
+            completeAct(1);
+            setFeedback('gold', '★ ¡ACTO I COMPLETADO! Has forjado «Motor Sellado: SQS Work → ESM → Worker» en tu Repertorio.');
+            saveState(); render(); return;
+          }
+        }
+        if (state.currentAct === 2) {
+          const a2 = state.act2;
+          const map = {
+            c1: { ev:'ev_s3_obj', ok:a2.slots.s1 === 's3' && a2.slots.s2 === 'sqs_ing', label:'✓ ObjectCreated' },
+            c2: { ev:'ev_disp_consume', ok:a2.slots.s2 === 'sqs_ing' && a2.slots.s3 === 'dispatcher', label:'✓ Consumo Dispatcher' },
+            c3: { ev:'ev_disp_pending', ok:a2.slots.s3 === 'dispatcher' && a2.slots.s4 === 'motor', label:'✓ PENDING + SQS Work' }
+          };
+          const r = map[targetId];
+          if (r && r.ev === evId && r.ok) {
+            a2.conns[targetId].sealed = true; a2.conns[targetId].state = 'sealed'; a2.conns[targetId].label = r.label;
+            consumeEvidence(a2, evId);
+            if (a2.conns.c1.sealed && a2.conns.c2.sealed && a2.conns.c3.sealed) {
+              a2.track = 3;
+              addRepertoire('rep_ing', 'Cadena de Ingestión: S3 → SQS Ingestion → Dispatcher', 'Desacopla subidas de S3, habilita JOB-IMPORT-01 a PENDING y encola en SQS Work.', true);
+              completeAct(2); setFeedback('gold', '★ ¡ACTO II COMPLETADO! Acto III desbloqueado.');
+            } else setFeedback('ok', `✓ Conector sellado (${r.label}).`);
+            saveState(); render(); return;
+          }
+        }
+        if (state.currentAct === 3) {
+          const a3 = state.act3;
+          const map = {
+            c1: { ev:'ev_eb_rule', ok:a3.slots.s1 === 'eventbridge' && a3.slots.s2 === 'resumer', label:'✓ Regla horaria' },
+            c_query: { ev:'ev_db_query', ok:a3.slots.s2 === 'resumer' && a3.slots.s_aux === 'db', label:'✓ Query PAUSED_QUOTA' },
+            c2: { ev:'ev_requeue', ok:a3.slots.s2 === 'resumer' && a3.slots.s3 === 'motor', label:'✓ Reencolado SQS Work' }
+          };
+          const r = map[targetId];
+          if (r && r.ev === evId && r.ok) {
+            a3.conns[targetId].sealed = true; a3.conns[targetId].state = 'sealed'; a3.conns[targetId].label = r.label;
+            consumeEvidence(a3, evId);
+            if (a3.conns.c1.sealed && a3.conns.c2.sealed && a3.conns.c_query.sealed) {
+              a3.track = 3;
+              addRepertoire('rep_rec', 'Recuperación Programada: EventBridge → Resumer', 'Disparo horario que consulta trabajos PAUSED_QUOTA en DynamoDB y los reencola en SQS Work.', true);
+              completeAct(3); setFeedback('gold', '★ ¡ACTO III COMPLETADO! Epílogo desbloqueado.');
+            } else setFeedback('ok', `✓ Conector sellado (${r.label}).`);
+            saveState(); render(); return;
+          }
+        }
+        if (state.currentAct === 4 && evId === 'ev_global' && targetId === 'c_global' && state.act4.slots.core === 'motor') {
+          state.act4.conns.c_global.sealed = true; state.act4.conns.c_global.state = 'sealed'; state.act4.conns.c_global.label = '✓ Puente Global Sellado';
+          state.act4.track = 2; consumeEvidence(state.act4, 'ev_global');
+          addRepertoire('rep_global', 'Puente Global · Arquitectura Unificada', 'Exportación, Importación y Recuperación convergen en SQS Work → ESM → Worker.', true);
+          completeAct(4); setFeedback('gold', '★ ¡CAMPAÑA COMPLETADA! Has acreditado la arquitectura unificada de Nocturne.');
+          saveState(); render(); return;
+        }
+        shake(); setFeedback('breach', 'Esa evidencia no acredita ese salto causal.'); state.selected = null; render();
+      }
+
+      function checkAct1BComplete(msg) {
+        const a1 = state.act1;
+        if (a1.conn1B.c1.sealed && a1.conn1B.c2.sealed) {
+          a1.subphase = '1C'; a1.hand = ['db', 'upload']; state.hintLevel = 0;
+          setFeedback('ok', `${msg} ¡Fase 1B completada! Avanzas a Fase 1C: relevos por páginas y acumulador.`);
+        } else setFeedback('ok', `${msg} Sella el otro conector para completar la Fase 1B.`);
+        saveState(); render();
+      }
+
+      // G2 & G3 Modales
+      function g2SlotNames(slots) { return Object.entries(slots || {}).filter(([, v]) => !!v).map(([k, v]) => `${k}: ${CARDS[v]?.name || v}`).join(' · ') || 'Sin cartas'; }
+      function g2OpenBreachReview() {
+        const p = getActObj().g2Pending; if (!p) return;
+        const history = getActObj().g2History || [];
+        const body = document.getElementById('g2ReviewBody');
+        body.innerHTML = `<div class="drawer-kicker mono">Tensión causal · hipótesis por contrastar</div>
+          <p style="font-size:13px;font-weight:700;margin:8px 0">${safe(p.origin)}</p>
+          <pre class="log-box mono">${safe(p.traceLog)}</pre>
+          <p style="font-size:12px;color:var(--carbon-mid)">Disposición anterior: <strong>${safe(g2SlotNames(p.before))}</strong></p>
+          <p style="font-size:12px">Puedes volver a la mesa, cambiar solo las cartas necesarias y lanzar otro pulso para contrastar tu revisión.</p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+            <button class="ed-btn ghost" data-close="modalG2Review">Seguir observando</button>
+            <button class="ed-btn primary" id="g2ReviseLayout">↺ Reformular en la mesa</button>
+          </div>
+          ${history.length ? `<p class="mono" style="font-size:10.5px;color:var(--carbon-mid);margin-top:10px">${history.length} reformulación(es) previas conservadas.</p>` : ''}`;
+        body.querySelector('#g2ReviseLayout').onclick = () => {
+          p.started = true; saveState(); closeModal('modalG2Review');
+          setFeedback('neutral', '↺ Revisa la disposición de cartas y lanza otro pulso. Tu hipótesis anterior permanece en la traza.');
+          renderFeedback();
+        };
+        body.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal('modalG2Review'));
+        openModal('modalG2Review');
+      }
+
+      function g2AllProofs() { return [1,2,3,4].flatMap(n => (state['act'+n]?.proofs || []).map((p, i) => ({ ...p, act:n, index:i }))); }
+      function g2OpenProofReview(actNum, index) {
+        const proof = state['act'+actNum]?.proofs?.[index];
+        if (!proof || !G1_INTERPRETATIONS[proof.evId]) return;
+        g2ReviewSession = { actNum, index, choice:null };
+        g2RenderProofReview(); openModal('modalG2Review');
+      }
+      function g2RenderProofReview(msg = '') {
+        const s = g2ReviewSession; if (!s) return;
+        const actObj = state['act'+s.actNum], proof = actObj?.proofs?.[s.index], model = G1_INTERPRETATIONS[proof.evId];
+        const history = (actObj.g2ProofReviews || []).filter(x => x.proofIndex === s.index);
+        const opts = [
+          'Precisar la conclusión: se aplica al Job y al acontecimiento observado, sin afirmar resultados posteriores.',
+          'Extender la conclusión a cualquier ejecución futura de este mecanismo.',
+          'Concluir que todo el recorrido alcanzó DONE a partir de este registro.'
+        ];
+        const body = document.getElementById('g2ReviewBody');
+        body.innerHTML = `<div class="drawer-kicker mono" style="color:var(--print-green)">Relación acreditada · Acto ${s.actNum} · v${history.length + 1}</div>
+          <p style="font-weight:700;margin:6px 0">${safe(EVIDENCES[proof.evId]?.name || proof.evId)}</p>
+          <pre class="log-box mono">${safe(model.excerpt)}</pre>
+          <p style="font-size:12px;color:var(--carbon-mid)">Interpretación: <strong>${safe(model.limit[model.correct[2]])}</strong></p>
+          <div style="display:flex;flex-direction:column;gap:7px;margin:10px 0">
+            ${opts.map((o, i) => `<button type="button" class="ed-chip ${s.choice === i ? 'chosen' : ''}" data-g2-c="${i}">${safe(o)}</button>`).join('')}
+          </div>
+          <div style="min-height:18px;font-size:12px;color:var(--vermilion)">${safe(msg)}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+            <button class="ed-btn ghost" data-close="modalG2Review">Conservar</button>
+            <button class="ed-btn primary" id="g2Confirm" ${s.choice === null ? 'disabled' : ''}>Registrar revisión</button>
+          </div>
+          <p class="mono" style="font-size:10px;color:var(--carbon-mid);margin-top:10px">Historial: v1 original${history.map((h, i) => ` · v${i+2} ${safe(h.summary)}`).join('')}</p>`;
+        body.querySelectorAll('[data-g2-c]').forEach(b => b.onclick = () => { s.choice = Number(b.dataset.g2C); g2RenderProofReview(); });
+        body.querySelector('#g2Confirm').onclick = () => {
+          if (s.choice !== 0) { g2RenderProofReview('Esta formulación atribuye consecuencias no observadas. La relación original sigue acreditada.'); return; }
+          actObj.g2ProofReviews ||= [];
+          actObj.g2ProofReviews.push({ proofIndex:s.index, evId:proof.evId, summary:'Alcance precisado', source:proof.source || null });
+          saveState(); closeModal('modalG2Review'); g2ReviewSession = null;
+          setFeedback('ok', '↺ Revisión registrada sin perder el sello ni la evidencia original.');
+          renderFeedback();
+        };
+        body.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal('modalG2Review'));
+      }
+
+      function g3OpenComparison(index) {
+        const item = (getActObj().g2History || [])[index]; if (!item) return;
+        const traces = getActObj().traces || [];
+        const breach = item.beforeTrace || traces.find(t => t.title === item.origin)?.log || '';
+        const success = item.afterTrace || traces.filter(t => t.tone === 'ok').slice(-1)[0]?.log || '';
+        g3Session = { index, item, evidence:[breach, success], placements:{ A:null, B:null }, evaluated:false };
+        g3Render(); openModal('modalG3');
+      }
+      function g3Render(msg = '') {
+        const s = g3Session; if (!s) return;
+        const body = document.getElementById('g3Body');
+        body.innerHTML = `<p style="font-size:12px;color:var(--carbon-mid);margin:0 0 8px">Asigna a cada hipótesis la observación que deseas confrontar. La mesa original no cambia.</p>
+          <div class="g3-grid">
+            ${['A', 'B'].map(side => `<div class="g3-box">
+              <div class="drawer-kicker mono" style="color:${side === 'A' ? 'var(--vermilion)' : 'var(--print-green)'}">${side === 'A' ? 'Hipótesis anterior' : 'Hipótesis reformulada'}</div>
+              <div style="font-size:12px;font-weight:600;margin:6px 0">${safe(g2SlotNames(side === 'A' ? s.item.old : s.item.revised))}</div>
+              <div class="g3-drop ${s.placements[side] !== null ? 'filled' : ''}">
+                ${s.placements[side] === null ? 'Sin observación asignada.' : `◈ Observación ${s.placements[side] + 1} · <button type="button" data-g3-clear="${side}" style="color:var(--vermilion);font-weight:700">Retirar</button>`}
+              </div>
+            </div>`).join('')}
+          </div>
+          ${s.evidence.map((ev, i) => `<div class="drawer-entry">
+            <div class="mono" style="font-size:10px;color:var(--vermilion)">Observación ${i + 1} · ${safe(i === 0 ? (s.item.beforeTitle || 'Brecha') : (s.item.afterTitle || 'Contraste'))}</div>
+            <pre class="log-box mono">${safe(ev || 'Traza no disponible.')}</pre>
+            <div style="display:flex;gap:6px"><button type="button" class="ed-btn ghost" style="padding:4px 8px;font-size:11px" data-g3-as="A:${i}" ${!ev ? 'disabled' : ''}>↳ A hipótesis A</button><button type="button" class="ed-btn ghost" style="padding:4px 8px;font-size:11px" data-g3-as="B:${i}" ${!ev ? 'disabled' : ''}>↳ A hipótesis B</button></div>
+          </div>`).join('')}
+          <div style="min-height:24px;font-size:12px;color:var(--vermilion);margin:8px 0">${safe(msg || (s.evaluated ? 'Confrontación consultada.' : 'Las observaciones describen acontecimientos, no garantías universales.'))}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="ed-btn ghost" id="g3Reset">↺ Reorganizar</button>
+            <button type="button" class="ed-btn primary" id="g3Compare" ${s.placements.A === null || s.placements.B === null ? 'disabled' : ''}>⚖ Contrastar</button>
+          </div>`;
+        body.querySelectorAll('[data-g3-as]').forEach(b => b.onclick = () => { const [side, n] = b.dataset.g3As.split(':'); s.placements[side] = Number(n); s.evaluated = false; g3Render(); });
+        body.querySelectorAll('[data-g3-clear]').forEach(b => b.onclick = () => { s.placements[b.dataset.g3Clear] = null; s.evaluated = false; g3Render(); });
+        body.querySelector('#g3Reset').onclick = () => { s.placements = { A:null, B:null }; s.evaluated = false; g3Render(); };
+        body.querySelector('#g3Compare').onclick = () => {
+          if (s.placements.A === s.placements.B) g3Render('Ambas referencias proceden de una sola observación. Asigna trazas distintas.');
+          else if (s.placements.A === 0 && s.placements.B === 1) { s.evaluated = true; g3Render('Confrontación coherente: la primera traza cuestiona la disposición anterior y la segunda documenta la reformulación.'); }
+          else g3Render('Comprueba qué acontecimiento ocurrió con cada disposición: la procedencia importa.');
+        };
+      }
+
+      // =========================================================
+      // 5. RENDERIZADO NIVEL 1 (MESA ABIERTA + CARTAS TROQUELADAS)
+      // =========================================================
+      function getContextualHint() {
+        const a = state.currentAct;
+        if (a === 1) {
+          if (state.act1.subphase === '1A') return 'Coloca Upload Lambda en Hueco 1 y DynamoDB en Hueco 2, lanza POST /jobs, extrae la observación en la lengüeta de Traza y sella el conector.';
+          if (state.act1.subphase === '1B') return 'Prueba SQS Work → Worker para descubrir Event Source Mapping; monta SQS Work → ESM → Worker, extrae ambas observaciones y sella los conectores.';
+          if (state.act1.subphase === '1C') return 'Lanza el pulso en Worker para descubrir Amazon S3, colócalo en el hueco destino, lanza de nuevo, extrae la observación y sella.';
+          return 'Acto I completado. Avanza al Acto II desde las pestañas superiores.';
+        }
+        if (a === 2) return 'Coloca Amazon S3 en Hueco 1. Al probar conexiones hacia tu Motor Sellado descubrirás SQS Ingestion y Dispatcher Lambda.';
+        if (a === 3) return 'Prueba DynamoDB en Hueco 1 para descubrir EventBridge y hacia el Motor para descubrir Resumer Lambda. Conecta DynamoDB en el Hueco Auxiliar.';
+        return 'Coloca tu carta maestra «Motor Sellado: SQS → ESM → Worker» en el Núcleo Compartido.';
+      }
+
+      function render() {
+        document.getElementById('level1Screen').dataset.theme = l1Theme;
+        document.getElementById('btnTheme1').textContent = l1Theme === 'papel' ? '◐ Papel' : '◐ Nocturno';
+        renderHeader();
+        renderTrack();
+        renderCelebration();
+        renderAnomaly();
+        renderTraceTab1();
+        renderFeedback();
+        renderTabletop();
+        renderHand();
+        paintCanvases(document.getElementById('level1Screen'));
+      }
+
+      function renderHeader() {
+        document.getElementById('phaseTag').textContent = `ACTO 0${state.currentAct}`;
+        document.getElementById('repCount').textContent = getVisibleRepertoire().length;
+        document.getElementById('traceCount1').textContent = getActObj().traces.length;
+        const dir = document.getElementById('btnDirector');
+        dir.classList.toggle('active', state.directorMode);
+        dir.textContent = state.directorMode ? 'Director: ON' : 'Director';
+
+        const tabs = document.getElementById('campaignTabs');
+        tabs.innerHTML = ACT_META.map(act => {
+          const unlocked = state.directorMode || state.unlockedActs.includes(act.id);
+          const done = state.completedActs.includes(act.id);
+          return `<button type="button" class="nav-tab mono ${state.currentAct === act.id ? 'active' : ''} ${done ? 'done' : ''}" data-act="${act.id}" ${!unlocked ? 'disabled' : ''}>${done ? '✓' : (unlocked ? '' : '🔒')} ${act.label}</button>`;
+        }).join('');
+        tabs.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+          const n = Number(b.dataset.act);
+          if (!state.directorMode && !state.unlockedActs.includes(n)) return;
+          state.currentAct = n; state.selected = null; state.hintLevel = 0; l1UnseenTrace = false;
+          setFeedback('neutral', `Has abierto ${ACT_META[n - 1].label}. Monta tu hipótesis y lanza un pulso.`);
+          saveState(); render();
+        });
+      }
+
+      function renderTrack() {
+        const cfgs = {
+          1: { token:'JOB-01', stages:['INIT','PENDING (0 canales)','ENCOLADO / SONDEO','CHECKPOINTS (S3)','DONE'], idx:state.act1.track },
+          2: { token:'JOB-IMPORT-01', stages:['INITIALIZING','ARCHIVO EN S3','PENDING','DONE'], idx:state.act2.track },
+          3: { token:'JOB-01', stages:['PAUSED_QUOTA','REGLA HORARIA','CONSULTA Y REENCOLADO','DONE'], idx:state.act3.track },
+          4: { token:'NOCTURNE', stages:['3 RECORRIDOS','NÚCLEO ENSAMBLADO','ARQUITECTURA UNIFICADA'], idx:state.act4.track }
+        };
+        const cfg = cfgs[state.currentAct];
+        document.getElementById('jobToken').textContent = `● ${cfg.token}: ${cfg.stages[cfg.idx]}`;
+        document.getElementById('trackNodes').innerHTML = cfg.stages.map((lbl, i) => `
+          ${i > 0 ? `<span class="track-sep ${i <= cfg.idx ? 'done' : ''}"></span>` : ''}
+          <span class="track-step ${i === cfg.idx ? 'active' : (i < cfg.idx ? 'done' : '')}">${i < cfg.idx ? '✓' : (i === cfg.idx ? '●' : '○')} ${lbl}</span>
+        `).join('');
+      }
+
+      function renderCelebration() {
+        const el = document.getElementById('celebrationBanner');
+        if (!state.completedActs.includes(state.currentAct)) { el.classList.add('hide'); return; }
+        el.classList.remove('hide'); el.classList.toggle('gold', state.currentAct === 4);
+        const msgs = {
+          1: ['ACTO I COMPLETADO · MOTOR FORJADO', 'Has acreditado «Motor Sellado: SQS Work → ESM → Worker». Ya puedes usarlo en el Acto II o abrir Nivel 2 desde el Repertorio.', 'Pasar al Acto II →'],
+          2: ['ACTO II COMPLETADO · IMPORTACIÓN ACREDITADA', 'Cadena S3 → SQS Ingestion → Dispatcher añadida al Repertorio.', 'Pasar al Acto III →'],
+          3: ['ACTO III COMPLETADO · RECUPERACIÓN ACREDITADA', 'EventBridge → Resumer ↔ DynamoDB añadida al Repertorio.', 'Abrir Epílogo →'],
+          4: ['★ CAMPAÑA COMPLETADA · ARQUITECTURA UNIFICADA', 'Los tres recorridos convergen en el núcleo SQS Work → ESM → Worker.', '']
+        };
+        const [k, d, btn] = msgs[state.currentAct];
+        el.innerHTML = `<div><div class="drawer-kicker mono" style="color:${state.currentAct === 4 ? 'var(--vermilion)' : 'var(--print-green)'}">${k}</div><div style="font-size:13px;font-weight:600;margin-top:3px">${d}</div></div>
+          <div style="display:flex;gap:8px">${btn ? `<button class="ed-btn primary" id="nextActBtn">${btn}</button>` : `<button class="ed-btn primary" id="openRepWin">Ver Repertorio</button>`}</div>`;
+        const nb = el.querySelector('#nextActBtn');
+        if (nb) nb.onclick = () => { state.currentAct = Math.min(4, state.currentAct + 1); state.selected = null; state.hintLevel = 0; saveState(); render(); };
+        const rw = el.querySelector('#openRepWin');
+        if (rw) rw.onclick = () => openDrawer('drawerRepertoire1');
+      }
+
+      function renderAnomaly() {
+        const col = document.getElementById('anomalyCol');
+        const done = state.completedActs.includes(state.currentAct);
+        let title = '', desc = '', seals = [];
+        if (state.currentAct === 1) {
+          const sp = state.act1.subphase;
+          if (sp === '1A') { title = '¿Por qué hay 0 canales?'; desc = 'JOB-01 está en PENDING con 0 canales procesados.'; seals = [state.act1.conn1A.c1.sealed]; }
+          else if (sp === '1B') { title = '¿Qué activa al Worker?'; desc = 'Persistir un Job no ejecuta al Worker.'; seals = [state.act1.conn1B.c1.sealed, state.act1.conn1B.c2.sealed]; }
+          else { title = 'Relevos y acumulador'; desc = 'Worker reencola JOB-01 por páginas; necesita guardar el resultado.'; seals = [state.act1.conn1C.c3.sealed]; }
+        } else if (state.currentAct === 2) {
+          title = 'Archivo en INITIALIZING'; desc = 'El cliente subió el archivo, pero JOB-IMPORT-01 no arranca.'; seals = [state.act2.conns.c1.sealed, state.act2.conns.c2.sealed, state.act2.conns.c3.sealed];
+        } else if (state.currentAct === 3) {
+          title = 'Pausado por cuota'; desc = 'JOB-01 quedó en PAUSED_QUOTA. ¿Cómo se despierta sin intervención manual?'; seals = [state.act3.conns.c1.sealed, state.act3.conns.c_query.sealed, state.act3.conns.c2.sealed];
+        } else {
+          title = 'Puente Global'; desc = '¿Qué bloque del Repertorio unifica los tres recorridos?'; seals = [state.act4.conns.c_global.sealed];
+        }
+        const holes = [0, 1, 2].map(i => seals[i] ? 'sealed' : (i < seals.length ? 'active' : ''));
+        col.innerHTML = `
+          <article class="v-card ${done ? 'sealed' : ''}" style="width:186px;height:252px;transform:rotate(-1.4deg);cursor:default">
+            <div class="punch-holes">${holes.map(h => `<span class="punch-hole ${h}"></span>`).join('')}</div>
+            <div class="card-art"><canvas data-art="anomaly"></canvas></div>
+            <div class="card-body">
+              <div class="card-kicker mono">${done ? '✓ Resuelta' : 'Anomalía activa'}</div>
+              <h3 class="card-title">${title}</h3>
+              <p class="card-desc">${desc}</p>
+              <div class="card-foot mono"><span>Sellos: ${seals.filter(Boolean).length}/${seals.length}</span></div>
+            </div>
+          </article>
+          ${state.hintLevel > 0 && !done ? `<div class="anomaly-hint-note"><strong>Pista:</strong> ${safe(getContextualHint())}</div>` : ''}`;
+      }
+
+      function renderTraceTab1() {
+        const act = getActObj();
+        const pending = (act.discoverableEvidences || []).length;
+        const tab = document.getElementById('traceTab1');
+        const txt = document.getElementById('traceTabText1');
+        const shouldPeek = pending > 0 || l1UnseenTrace;
+        tab.classList.toggle('peek', shouldPeek);
+        if (pending > 0) txt.textContent = `↗ Nueva traza · ${pending} por revisar`;
+        else if (l1UnseenTrace) txt.textContent = `↗ Nueva traza (${act.traces.length})`;
+        else txt.textContent = `Traza (${act.traces.length})`;
+      }
+
+      function renderFeedback() {
+        const bar = document.getElementById('feedbackBar');
+        bar.className = 'feedback-strip ' + (state.feedback.type === 'neutral' ? '' : state.feedback.type);
+        bar.innerHTML = `<span>${safe(state.feedback.text)}</span>`;
+        const comps = getActObj().g2History || [];
+        if (comps.length) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'ed-btn ghost mono'; b.style.cssText = 'padding:4px 9px;font-size:11px';
+          b.textContent = '⚖ Confrontar';
+          b.onclick = () => g3OpenComparison(comps.length - 1);
+          bar.appendChild(b);
+        }
+      }
+
+      function cardHtml(cardId, { slotKey = null, hand = false, tilt = 0, z = 1, sealed = false, selected = false } = {}) {
+        const c = CARDS[cardId];
+        const isMotor = cardId === 'motor';
+        const trap = !hand && state.selected?.type === 'evidence' && cardId === 'worker';
+        const holes = [true, !hand, sealed];
+        return `
+          <article class="v-card ${hand ? 'hand-size' : ''} ${isMotor ? 'motor-card' : ''} ${sealed ? 'sealed' : ''} ${selected ? 'selected' : ''} ${trap ? 'evidence-trap' : ''}"
+            ${hand ? `data-hand-card="${cardId}"` : `data-placed-card="${cardId}" data-slot-key="${slotKey || ''}"`}
+            style="--tilt:${tilt}deg;--z:${z}" draggable="${!sealed}" tabindex="0" role="button">
+            <div class="punch-holes">${holes.map((on, i) => `<span class="punch-hole ${on ? (i === 2 ? 'sealed' : 'active') : ''}"></span>`).join('')}</div>
+            <div class="card-art"><canvas data-art="${cardId}"></canvas></div>
+            <div class="card-body">
+              <div class="card-kicker mono">${c.cat}</div>
+              <h3 class="card-title">${c.name}</h3>
+              <p class="card-desc">${c.short}</p>
+              <div class="card-foot mono">
+                <span>${hand ? 'Bajar' : (sealed ? '✓ Sellada' : '↩ Retirar')}</span>
+                <span class="info-dot" data-inspect-card="${cardId}" title="Ver detalle">ⓘ</span>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function slotHtml(slotKey, label, extra = '') {
+        const cardId = getCurrentSlots()[slotKey], sealed = isSlotSealed(slotKey), hl = state.selected?.type === 'card' && !sealed;
+        if (!cardId) {
+          return `<div class="drop-slot ${extra} ${hl ? 'highlight' : ''}" data-slot="${slotKey}" tabindex="0" role="button">
+            <div class="slot-title mono">${label}</div>
+            <div class="slot-sub">${hl ? 'Clic para colocar' : 'Arrastra o selecciona'}</div>
+          </div>`;
+        }
+        return `<div class="drop-slot filled ${extra}" data-slot="${slotKey}">${cardHtml(cardId, { slotKey, sealed })}</div>`;
+      }
+
+      function connHtml(connObj, connId, vertical = false) {
+        const evTarget = state.selected?.type === 'evidence' && !connObj.sealed;
+        const hasTension = connObj.state === 'breach' && getActObj().g2Pending;
+        const hasProof = (getActObj().proofs || []).some(p => p.targetId === connId);
+        return `
+          <div class="connector ${vertical ? 'vertical' : ''} ${connObj.state} ${connObj.sealed ? 'sealed' : ''} ${evTarget ? 'evidence-target' : ''}" data-conn="${connId}" tabindex="0" role="button">
+            <svg class="conn-svg" viewBox="${vertical ? '0 0 32 64' : '0 0 104 32'}">
+              <path class="wire" d="${vertical ? 'M 16 2 L 16 62' : 'M 2 16 L 102 16'}" />
+              <circle class="pulse-dot" r="4" cx="${vertical ? '16' : '4'}" cy="${vertical ? '4' : '16'}" />
+            </svg>
+            <button type="button" class="conn-pin mono">${safe(connObj.label)}</button>
+            ${hasTension ? '<span class="conn-sub-tag mono">↺ Revisar</span>' : (hasProof ? '<span class="conn-sub-tag green mono">◇ Justificada</span>' : '')}
+          </div>`;
+      }
+
+      function renderTabletop() {
+        const inner = document.getElementById('tabletopInner'), a = state.currentAct;
+        if (a === 1) {
+          const sp = state.act1.subphase;
+          if (sp === '1A') inner.innerHTML = `<div class="flow-row">${slotHtml('s1', '01 · Hueco 1')}${connHtml(state.act1.conn1A.c1, 'c1')}${slotHtml('s2', '02 · Hueco 2')}</div>`;
+          else if (sp === '1B') inner.innerHTML = `<div class="flow-row">${slotHtml('s1', '01 · Hueco 1')}${connHtml(state.act1.conn1B.c1, 'c1')}${slotHtml('s2', '02 · Hueco 2')}${connHtml(state.act1.conn1B.c2, 'c2')}${slotHtml('s3', '03 · Hueco 3')}</div>`;
+          else inner.innerHTML = `<div class="flow-row">${cardHtml('worker', { sealed:true })}${connHtml(state.act1.conn1C.c3, 'c3')}${slotHtml('s_dest', 'Destino S3')}</div>`;
+        } else if (a === 2) {
+          inner.innerHTML = `<div class="flow-row">${slotHtml('s1', '01 · Entrada')}${connHtml(state.act2.conns.c1, 'c1')}${slotHtml('s2', '02 · Cola')}${connHtml(state.act2.conns.c2, 'c2')}${slotHtml('s3', '03 · Puente')}${connHtml(state.act2.conns.c3, 'c3')}${slotHtml('s4', '04 · Motor')}</div>`;
+        } else if (a === 3) {
+          inner.innerHTML = `<div class="act3-grid">
+            <div style="grid-column:1;grid-row:1">${slotHtml('s1', '01 · Disparador')}</div>
+            <div style="grid-column:2;grid-row:1">${connHtml(state.act3.conns.c1, 'c1')}</div>
+            <div style="grid-column:3;grid-row:1">${slotHtml('s2', '02 · Evaluador')}</div>
+            <div style="grid-column:4;grid-row:1">${connHtml(state.act3.conns.c2, 'c2')}</div>
+            <div style="grid-column:5;grid-row:1">${slotHtml('s3', '03 · Motor')}</div>
+            <div style="grid-column:3;grid-row:2">${connHtml(state.act3.conns.c_query, 'c_query', true)}</div>
+            <div style="grid-column:3;grid-row:3">${slotHtml('s_aux', 'Aux · Consulta')}</div>
+          </div>`;
+        } else {
+          const lit = state.act4.branchesLit;
+          inner.innerHTML = `<div class="epilogue-grid">
+            <div class="branch-stack">
+              <div class="branch-card ${lit[0] ? 'lit' : ''}"><div class="mono" style="font-size:9px;color:var(--vermilion)">EXPORTACIÓN</div><strong style="font-size:12px">Upload Lambda (POST /jobs)</strong></div>
+              <div class="branch-card ${lit[1] ? 'lit' : ''}"><div class="mono" style="font-size:9px;color:var(--vermilion)">IMPORTACIÓN</div><strong style="font-size:12px">S3 → SQS Ingestion → Dispatcher</strong></div>
+              <div class="branch-card ${lit[2] ? 'lit' : ''}"><div class="mono" style="font-size:9px;color:var(--vermilion)">RECUPERACIÓN</div><strong style="font-size:12px">EventBridge → Resumer (← DB)</strong></div>
+            </div>
+            <div>${connHtml(state.act4.conns.c_global, 'c_global')}</div>
+            <div>${slotHtml('core', 'NÚCLEO COMPARTIDO', 'gold-slot')}</div>
+          </div>`;
+        }
+        bindTabletopEvents();
+      }
+
+      function bindTabletopEvents() {
+        document.querySelectorAll('#level1Screen [data-slot]').forEach(slotEl => {
+          const k = slotEl.dataset.slot;
+          slotEl.ondragover = e => { if (!isSlotSealed(k)) { e.preventDefault(); slotEl.classList.add('drag-over'); } };
+          slotEl.ondragleave = () => slotEl.classList.remove('drag-over');
+          slotEl.ondrop = e => {
+            e.preventDefault(); slotEl.classList.remove('drag-over');
+            const d = parseDrag(e); if (!d) return;
+            if (d.type === 'card') placeCard(d.id, k);
+            else if (d.type === 'evidence' && getCurrentSlots()[k]) applyEvidence(d.id, 'card', getCurrentSlots()[k], slotEl);
+          };
+          slotEl.onclick = () => { if (state.selected?.type === 'card') placeCard(state.selected.id, k); };
+        });
+        document.querySelectorAll('#level1Screen [data-placed-card]').forEach(el => {
+          const id = el.dataset.placedCard, k = el.dataset.slotKey;
+          el.ondragstart = e => { if (isSlotSealed(k)) { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', JSON.stringify({ type:'card', id })); };
+          el.onclick = e => {
+            if (e.target.closest('[data-inspect-card]') || !k) return;
+            e.stopPropagation();
+            if (state.selected?.type === 'evidence') applyEvidence(state.selected.id, 'card', id, el);
+            else if (state.selected?.type === 'card') placeCard(state.selected.id, k);
+            else returnCardFromSlot(k);
+          };
+        });
+        document.querySelectorAll('#level1Screen [data-conn]').forEach(el => {
+          const id = el.dataset.conn;
+          el.ondragover = e => { e.preventDefault(); el.classList.add('drag-over'); };
+          el.ondragleave = () => el.classList.remove('drag-over');
+          el.ondrop = e => { e.preventDefault(); el.classList.remove('drag-over'); const d = parseDrag(e); if (d?.type === 'evidence') applyEvidence(d.id, 'conn', id, el); };
+          el.onclick = e => {
+            e.stopPropagation();
+            if (state.selected?.type === 'evidence') applyEvidence(state.selected.id, 'conn', id, el);
+            else if (getActObj().g2Pending && el.classList.contains('breach')) g2OpenBreachReview();
+            else { setFeedback('neutral', 'Selecciona o arrastra una Ficha de Evidencia sobre este conector.'); renderFeedback(); }
+          };
+        });
+        bindInspectButtons();
+      }
+
+      function renderHand() {
+        const actObj = getActObj(), sHand = document.getElementById('serviceHand'), aeHand = document.getElementById('actionEvidenceHand');
+        document.getElementById('discoveryCounter').textContent = actObj.discoveriesPending > 0 ? `🔒 ${actObj.discoveriesPending} pendiente(s)` : 'Todos descubiertos';
+        document.getElementById('evidenceCounter').textContent = `${actObj.evidences.length} en mano`;
+        const tilts = [-2.2, 1.0, -1.2, 2.0, -0.8];
+
+        sHand.innerHTML = actObj.hand.length
+          ? actObj.hand.map((id, i) => cardHtml(id, { hand:true, tilt:tilts[i % tilts.length], z:i + 1, selected:state.selected?.type === 'card' && state.selected.id === id })).join('')
+          : '<div class="mono" style="font-size:11px;color:var(--table-muted);padding:14px">Todas tus cartas descubiertas están en la mesa.</div>';
+
+        const pSub = state.currentAct === 1 ? (state.act1.subphase === '1A' ? 'POST /jobs' : state.act1.subphase === '1B' ? 'Enviar mensaje' : 'Procesar página 1')
+          : state.currentAct === 2 ? 'Subir archivo a S3' : state.currentAct === 3 ? 'Avanzar reloj 1h' : 'Los 3 recorridos';
+        const actDone = state.completedActs.includes(state.currentAct);
+
+        aeHand.innerHTML = `
+          <button type="button" class="pulse-stamp" id="btnPulse" ${actDone ? 'disabled' : ''}>
+            <span class="mono" style="font-size:9px;letter-spacing:.1em;opacity:.85">ACCIÓN DE PRUEBA</span>
+            <span style="font-size:13px;font-weight:700">⚡ LANZAR PULSO</span>
+            <span class="mono" style="font-size:10px;opacity:.9">${pSub}</span>
+          </button>
+          ${actObj.evidences.map((id, i) => {
+            const ev = EVIDENCES[id], sel = state.selected?.type === 'evidence' && state.selected.id === id;
+            return `<article class="ev-stub ${sel ? 'selected' : ''}" data-hand-ev="${id}" draggable="true" tabindex="0" role="button" style="--tilt:${tilts[(i + 1) % tilts.length]}deg;--z:${i + 1}">
+              <div class="ev-top mono"><span>${ev.source}</span><span>↗ ${g4Links(actObj, id)}</span></div>
+              <div class="ev-name">${ev.name}</div>
+              <div class="ev-short mono">${ev.short}</div>
+            </article>`;
+          }).join('')}`;
+
+        document.getElementById('btnPulse').onclick = runPulse;
+        sHand.querySelectorAll('[data-hand-card]').forEach(el => {
+          const id = el.dataset.handCard;
+          el.ondragstart = e => e.dataTransfer.setData('text/plain', JSON.stringify({ type:'card', id }));
+          el.onclick = e => { if (e.target.closest('[data-inspect-card]')) return; state.selected = (state.selected?.type === 'card' && state.selected.id === id) ? null : { type:'card', id }; render(); };
+        });
+        aeHand.querySelectorAll('[data-hand-ev]').forEach(el => {
+          const id = el.dataset.handEv;
+          el.ondragstart = e => e.dataTransfer.setData('text/plain', JSON.stringify({ type:'evidence', id }));
+          el.onclick = () => { state.selected = (state.selected?.type === 'evidence' && state.selected.id === id) ? null : { type:'evidence', id }; render(); };
+        });
+        bindInspectButtons();
+      }
+
+      function bindInspectButtons() {
+        document.querySelectorAll('[data-inspect-card]').forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const c = CARDS[btn.dataset.inspectCard]; if (!c) return;
+            document.getElementById('inspectTitle').textContent = c.name;
+            document.getElementById('inspectBody').innerHTML = `<div class="drawer-kicker mono" style="margin-bottom:6px">${c.cat}</div><p style="margin:0 0 10px;font-weight:600">${c.short}</p><div class="log-box" style="font-family:inherit;font-size:12.5px">${c.detail}</div>`;
+            openModal('modalInspect');
+          };
+        });
+      }
+
+      // Drawers Nivel 1 (Traza y Repertorio)
+      function renderDeck() {
+        const actObj = getActObj(), total = actObj.traces.length, body = document.getElementById('deckBody');
+        if (!total) { body.innerHTML = '<p style="font-size:12.5px;color:var(--carbon-mid)">Aún no hay sucesos registrados. Lanza un Pulso en la mesa para generar la primera traza.</p>'; return; }
+        const idx = Math.max(0, Math.min(actObj.traceIdx, total - 1)), t = actObj.traces[idx];
+        const cands = G1_TRACE_EVIDENCES[t.title] || [];
+        const pending = cands.filter(id => (actObj.discoverableEvidences || []).includes(id));
+        const already = cands.filter(id => actObj.evidences.includes(id) || actObj.usedEvidences.includes(id));
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span class="mono" style="font-size:11px;color:var(--vermilion)">SUCESO #${idx + 1} DE ${total}</span>
+            <div style="display:flex;gap:6px">
+              <button class="ed-btn ghost mono" style="padding:3px 8px;font-size:11px" id="deckPrev" ${idx === 0 ? 'disabled' : ''}>← Ant</button>
+              <button class="ed-btn ghost mono" style="padding:3px 8px;font-size:11px" id="deckNext" ${idx === total - 1 ? 'disabled' : ''}>Sig →</button>
+            </div>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:16px">${safe(t.title)}</h3>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--carbon-mid)">${safe(t.body)}</p>
+          <pre class="log-box mono">${safe(t.log)}</pre>
+          ${pending.length ? `<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px">${pending.map(id => `<button type="button" class="ed-btn primary" data-g1-extract="${id}">◇ Extraer · ${safe(EVIDENCES[id].source)}</button>`).join('')}</div>` : ''}
+          ${already.length ? `<p class="mono" style="font-size:11px;color:var(--print-green);margin-top:10px">✓ ${already.length} observación(es) conservadas en tu mano.</p>` : ''}`;
+        body.querySelector('#deckPrev').onclick = () => { actObj.traceIdx = Math.max(0, actObj.traceIdx - 1); renderDeck(); };
+        body.querySelector('#deckNext').onclick = () => { actObj.traceIdx = Math.min(total - 1, actObj.traceIdx + 1); renderDeck(); };
+        body.querySelectorAll('[data-g1-extract]').forEach(b => b.onclick = () => extractTraceEvidence(b.dataset.g1Extract));
+      }
+
+      function renderRepertoireDrawer() {
+        const body = document.getElementById('repertoireBody');
+        const visibleRep = getVisibleRepertoire();
+        let html = visibleRep.length
+          ? visibleRep.map(r => `<div class="drawer-entry"><div class="drawer-kicker mono" style="color:${r.gold ? 'var(--vermilion)' : 'var(--print-green)'}">${r.temp ? '◇ Acceso temporal (Director)' : (r.gold ? '★ Bloque Maestro de Campaña' : '✓ Relación Acreditada')}</div><strong style="display:block;margin:3px 0">${safe(r.title)}</strong><p style="margin:0;font-size:12px;color:var(--carbon-mid)">${safe(r.desc)}</p></div>`).join('')
+          : '<p style="font-size:12.5px;color:var(--carbon-mid)">Aún no has sellado ninguna relación causal.</p>';
+
+        const proofs = g2AllProofs();
+        if (proofs.length) {
+          html += `<div class="drawer-kicker mono" style="margin-top:16px">↺ Justificaciones y Revisiones</div>` +
+            proofs.map(p => `<div class="drawer-entry"><div class="mono" style="font-size:10px;color:var(--carbon-mid)">Acto ${p.act} · ${safe(p.targetId)} · v${((state['act'+p.act].g2ProofReviews || []).filter(h => h.proofIndex === p.index).length) + 1}</div><strong style="font-size:12.5px">${safe(EVIDENCES[p.evId]?.name || p.evId)}</strong><div><button type="button" class="ed-btn ghost mono" style="margin-top:6px;padding:4px 8px;font-size:11px" data-g2-proof="${p.act}:${p.index}">↺ Revisar alcance</button></div></div>`).join('');
+        }
+        const past = [1,2,3,4].flatMap(n => (state['act'+n]?.g2History || []).map(h => ({ ...h, act:n })));
+        if (past.length) {
+          html += `<div class="drawer-kicker mono" style="margin-top:16px">↺ Reformulaciones contrastadas</div>` +
+            past.map(h => `<div class="drawer-entry" style="font-size:12px"><strong>Acto ${h.act} · ${safe(h.origin)}</strong><br>Antes: ${safe(g2SlotNames(h.old))}<br>Después: ${safe(g2SlotNames(h.revised))}</div>`).join('');
+        }
+        const ctxLinks = [1,2,3,4].flatMap(n => (state['act'+n]?.g4ContextLinks || []).map(l => ({ ...l, act:n })));
+        if (ctxLinks.length) {
+          html += `<div class="drawer-kicker mono" style="margin-top:16px">◇ Referencias contextuales</div>` +
+            ctxLinks.map(l => `<div class="drawer-entry" style="font-size:12px">${safe(EVIDENCES[l.evId]?.name || l.evId)} → ${safe(l.targetId)}<br><span style="color:var(--carbon-mid)">${safe(l.reason)}</span></div>`).join('');
+        }
+        if (g5Eligible()) {
+          html += `<div class="drawer-entry" style="border:1.5px dashed var(--vermilion);padding:14px;margin-top:16px;background:#FFF9F6">
+            <div class="drawer-kicker mono">◇ NIVEL 2 · LABORATORIO AVANZADO</div>
+            <strong style="display:block;margin:4px 0;font-size:14px">¿Y si Worker recibe el mensaje, pero no termina?</strong>
+            <p style="margin:0 0 10px;font-size:12px;color:var(--carbon-mid)">Usa tu Motor Sellado en la mesa nocturna del Investigador para contrastar condiciones. La campaña no cambia.</p>
+            <button type="button" class="ed-btn primary" id="g5Access">◇ Entrar en Nivel 2 →</button>
+          </div>`;
+        }
+        body.innerHTML = html;
+        body.querySelectorAll('[data-g2-proof]').forEach(b => b.onclick = () => { const [n, i] = b.dataset.g2Proof.split(':').map(Number); closeDrawers(); g2OpenProofReview(n, i); });
+        const acc = body.querySelector('#g5Access');
+        if (acc) acc.onclick = () => { closeDrawers(); g5Enter(); };
+      }
+
+      // =========================================================
+      // 6. NIVEL 2 · INVESTIGADOR (G5 + G5A · MESA ABIERTA NOCTURNA)
+      // =========================================================
+      const G5_CLAIMS = [
+        { id:'invocation', title:'Una invocación no garantiza DONE', scope:'Compara una invocación observada con una interrupción de Worker y el estado que permanece.', requires:['lambda.invoked','worker.failed','job.not_done'], feedback:'Se observó la invocación, pero en la ejecución interrumpida no se alcanzó DONE.' },
+        { id:'checkpoint', title:'El fallo ocurrió antes del checkpoint', scope:'Distingue la interrupción de la ausencia de una actualización duradera del progreso.', requires:['worker.failed','checkpoint.absent'], feedback:'El escenario interrumpe Worker antes de actualizar su checkpoint.' },
+        { id:'redelivery', title:'El mensaje puede volver a entregarse', scope:'Contrasta la entrega fallida con una nueva entrega condicionada a la visibilidad.', requires:['message.not_deleted','visibility.eligible','sqs.redelivered'], feedback:'El mensaje no se eliminó, volvió a quedar disponible y se observó otra entrega.' }
+      ];
+      const G5_SCENARIOS = {
+        ok: { label:'Ejecución normal', tag:'CONTROL', art:'cond_ok', description:'Worker procesa, persiste checkpoint y alcanza DONE.' },
+        fail: { label:'Antes del checkpoint', tag:'FALLO', art:'cond_fail', description:'Worker termina con error antes de guardar checkpoint o llegar a DONE.' },
+        retry: { label:'Nueva entrega eventual', tag:'CONDICIÓN', art:'cond_retry', description:'Expira la invisibilidad del mensaje no eliminado y vuelve a estar disponible.' }
+      };
+      const G5A_MYSTERIES = {
+        finish: { name:'01 · La finalización', question:'¿Por qué invocar Worker no garantiza DONE?', start:'Worker invocado', startArt:'worker', end:'JOB-01 / DONE', endArt:'db',
+          parts:[{ id:'checkpoint', label:'Checkpoint en DynamoDB' }, { id:'final', label:'Actualización final a DONE' }],
+          options:[{ id:'checkpoint', label:'Checkpoint en DynamoDB' }, { id:'s3', label:'Archivo en S3' }, { id:'final', label:'Actualización final a DONE' }],
+          edges:[
+            { label:'Procesar y registrar avance', facts:['lambda.invoked','checkpoint.written'], run:'ok', detail:'Misma ejecución muestra invocación y UpdateItem de progreso.' },
+            { label:'Progreso no equivale a finalización', facts:['checkpoint.written','job.done'], run:'ok', detail:'El checkpoint por sí solo no basta; también se observa el estado final.' },
+            { label:'Acreditar DONE observado', facts:['job.done'], run:'ok', detail:'Se acredita DONE solo donde existe evidencia del estado final.' }
+          ], help:'Prueba la interrupción y compárala con la ejecución normal. Un checkpoint no implica por sí mismo DONE.' },
+        invoke: { name:'02 · La invocación', question:'¿Quién desencadena realmente Worker?', start:'SQS Work', startArt:'sqs', end:'Worker Lambda', endArt:'worker',
+          parts:[{ id:'esm', label:'Event Source Mapping' }],
+          options:[{ id:'esm', label:'Event Source Mapping' }, { id:'db', label:'DynamoDB' }, { id:'s3', label:'Amazon S3' }],
+          edges:[
+            { label:'Sondeo de SQS', facts:['sqs.received'], run:'ok-or-fail', detail:'ReceiveMessage demuestra sondeo; no terminación del Job.' },
+            { label:'Invocación de Worker', facts:['lambda.invoked'], run:'ok-or-fail', detail:'La invocación es distinta del procesamiento completado.' }
+          ], help:'Conservas el conocimiento de ESM del Nivel 1. Observa el sondeo y la invocación en un pulso.' },
+        retry: { name:'03 · La recuperación', question:'¿Qué permite una nueva entrega tras el fallo?', start:'Worker falla', startArt:'worker', end:'Nueva entrega posible', endArt:'resumer',
+          parts:[{ id:'undeleted', label:'Mensaje no eliminado' }, { id:'visibility', label:'Visibilidad restablecida' }],
+          options:[{ id:'visibility', label:'Visibilidad restablecida' }, { id:'undeleted', label:'Mensaje no eliminado' }, { id:'done', label:'Job marcado DONE' }],
+          edges:[
+            { label:'El fallo no elimina el mensaje por éxito', facts:['worker.failed','message.not_deleted'], run:'fail', detail:'El fallo y la no eliminación deben proceder del mismo pulso.' },
+            { label:'El mensaje puede volver a estar disponible', facts:['message.not_deleted','visibility.eligible'], run:'cross', detail:'Contrasta la ejecución fallida con otra donde termina la invisibilidad.' },
+            { label:'Se observa otra entrega, no éxito garantizado', facts:['visibility.eligible','sqs.redelivered'], run:'retry', detail:'La nueva entrega es posible bajo estas condiciones; no implica DONE.' }
+          ], help:'Observa primero un fallo y después el escenario de nueva entrega.' }
+      };
+
+      function g5aNewCase() { return { pieces:[], links:{}, credited:[], feedback:'Investiga, transforma la relación y justifica cada eslabón.', done:false }; }
+      function g5aInit() {
+        if (!g5.g5a || typeof g5.g5a !== 'object') g5.g5a = { active:'finish', cases:{}, selectedPiece:null };
+        if (!G5A_MYSTERIES[g5.g5a.active]) g5.g5a.active = 'finish';
+        g5.g5a.cases ||= {};
+        Object.keys(G5A_MYSTERIES).forEach(id => { const c = g5.g5a.cases[id]; if (!c || !Array.isArray(c.pieces)) g5.g5a.cases[id] = g5aNewCase(); });
+      }
+      function g5aCase() { g5aInit(); return g5.g5a.cases[g5.g5a.active]; }
+
+      let g5CampaignScroll = 0;
+      function g5Enter() {
+        if (!g5Eligible()) return;
+        g5CampaignScroll = window.scrollY;
+        document.getElementById('level1Screen').hidden = true;
+        document.getElementById('level2Screen').hidden = false;
+        g5Render();
+        window.scrollTo(0, 0);
+      }
+      function g5Exit() {
+        g5Store(); closeDrawers();
+        document.getElementById('level2Screen').hidden = true;
+        document.getElementById('level1Screen').hidden = false;
+        render();
+        requestAnimationFrame(() => window.scrollTo(0, g5CampaignScroll));
+      }
+
+      function g5Run() {
+        const scenario = g5.scenario;
+        if (scenario === 'retry' && !g5.runs.some(r => r.scenario === 'fail')) {
+          g5aCase().feedback = 'Para estudiar la nueva entrega, primero observa una ejecución interrumpida (FALLO).';
+          g5Render(); return;
+        }
+        const runId = 'R' + g5.nextRun++, events = [];
+        const ev = (fact, label, source, detail) => events.push({ id:runId + '-' + events.length, fact, label, source, detail, runId, scenario });
+        if (scenario === 'retry') {
+          ev('visibility.eligible', 'Mensaje nuevamente disponible', 'SQS Work', 'Expiró su invisibilidad y el mensaje no se había eliminado.');
+          ev('sqs.redelivered', 'Otra entrega de JOB-01', 'SQS Work / ESM', 'Nuevo ReceiveMessage con el mismo jobId; no implica finalización.');
+          ev('lambda.invoked', 'Worker vuelve a ser invocado', 'Event Source Mapping', 'La nueva entrega desencadena otra invocación de Worker.');
+        } else {
+          ev('sqs.received', 'ESM recibe JOB-01', 'SQS Work / ESM', 'ReceiveMessage (simulado). La cola se sondea mediante ESM.');
+          ev('lambda.invoked', 'Worker recibe el evento SQS', 'Event Source Mapping', 'Invocación de Worker observada. Todavía no afirma DONE.');
+          if (scenario === 'fail') {
+            ev('worker.failed', 'Worker termina con error', 'Worker Lambda', 'Fallo impuesto en esta simulación antes del checkpoint.');
+            ev('checkpoint.absent', 'Sin checkpoint nuevo', 'DynamoDB', 'No se ejecutó UpdateItem de avance en este pulso.');
+            ev('job.not_done', 'JOB-01 no pasó a DONE', 'DynamoDB', 'La ejecución interrumpida no completó el Job.');
+            ev('message.not_deleted', 'Mensaje no confirmado', 'SQS / ESM', 'No se eliminó por éxito; puede volver a entregarse.');
+          } else {
+            ev('checkpoint.written', 'Checkpoint persistido', 'Worker / DynamoDB', 'Se observó UpdateItem del progreso.');
+            ev('job.done', 'JOB-01 llega a DONE', 'Worker / DynamoDB', 'El procesamiento y la actualización final terminaron correctamente.');
+          }
+        }
+        g5.runs.push({ id:runId, scenario, events });
+        if (scenario === 'retry' && !g5.credited.includes('redelivery')) g5.focus = 'redelivery';
+        l2UnseenTrace = true;
+        g5aCase().feedback = `Pulso ${runId} (${G5_SCENARIOS[scenario].tag}) registrado. Abre la lengüeta lateral de Traza para extraer observaciones.`;
+        g5Store(); g5Render();
+      }
+
+      function g5Extract(id) {
+        const ev = g5.runs.flatMap(r => r.events).find(e => e.id === id); if (!ev) return;
+        if (!g5.evidence.includes(id)) g5.evidence.push(id);
+        g5.selected = id;
+        g5aCase().feedback = `Referencia ${ev.runId} en tu mano derecha. Arrástrala o haz clic sobre un eslabón.`;
+        g5Store(); g5Render(); renderL2TraceDrawer();
+      }
+
+      function g5aInsert(id) {
+        g5aInit(); const def = G5A_MYSTERIES[g5.g5a.active], c = g5aCase();
+        if (!def.options.some(x => x.id === id) || c.pieces.length >= def.parts.length || c.pieces.includes(id)) return;
+        c.pieces.push(id); c.credited = []; c.done = false; g5.g5a.selectedPiece = null;
+        c.feedback = 'La relación se ha transformado. Colocar piezas no las acredita: vincula evidencias y contrasta.';
+        g5Store(); g5Render();
+      }
+      function g5aUndoPiece() {
+        const c = g5aCase(); if (!c.pieces.length) return;
+        c.pieces.pop(); c.credited = []; c.done = false;
+        c.feedback = 'Relación reabierta. Las evidencias originales permanecen disponibles.';
+        g5Store(); g5Render();
+      }
+      function g5aAttach(edge, id) {
+        const c = g5aCase(), ev = g5.runs.flatMap(r => r.events).find(x => x.id === id);
+        if (!ev || !g5.evidence.includes(id)) return;
+        const k = String(edge); c.links[k] ||= [];
+        if (!c.links[k].includes(id)) c.links[k].push(id);
+        c.credited = c.credited.filter(x => x !== Number(edge)); c.done = false; g5.selected = null;
+        c.feedback = `Referencia ${ev.runId} vinculada; pulsa «◈ Contrastar eslabones» para validar.`;
+        g5Store(); g5Render();
+      }
+      function g5aCheck() {
+        g5aInit(); const def = G5A_MYSTERIES[g5.g5a.active], c = g5aCase();
+        if (c.pieces.length !== def.parts.length) { c.feedback = 'Introduce todos los mecanismos intermedios.'; g5Render(); return; }
+        if (def.parts.some((x, i) => c.pieces[i] !== x.id)) { c.feedback = 'Esta estructura todavía no explica el mecanismo observado. Revisa las piezas intermedias.'; g5Render(); return; }
+        const all = g5.runs.flatMap(r => r.events), failed = [], passed = [];
+        def.edges.forEach((edge, i) => {
+          const ev = all.filter(x => (c.links[String(i)] || []).includes(x.id));
+          const facts = new Set(ev.map(x => x.fact));
+          let ok = edge.facts.every(f => facts.has(f));
+          const rel = ev.filter(x => edge.facts.includes(x.fact));
+          if (ok && edge.run === 'ok') ok = rel.every(x => x.scenario === 'ok') && new Set(rel.map(x => x.runId)).size === 1;
+          if (ok && edge.run === 'ok-or-fail') ok = rel.every(x => x.scenario === 'ok' || x.scenario === 'fail') && new Set(rel.map(x => x.runId)).size === 1;
+          if (ok && edge.run === 'fail') ok = rel.every(x => x.scenario === 'fail') && new Set(rel.map(x => x.runId)).size === 1;
+          if (ok && edge.run === 'retry') ok = rel.every(x => x.scenario === 'retry') && new Set(rel.map(x => x.runId)).size === 1;
+          if (ok && edge.run === 'cross') {
+            const f = ev.filter(x => x.fact === 'message.not_deleted' && x.scenario === 'fail');
+            const r = ev.filter(x => x.fact === 'visibility.eligible' && x.scenario === 'retry');
+            ok = f.some(x => r.some(y => Number(x.runId.slice(1)) < Number(y.runId.slice(1))));
+          }
+          if (ok) passed.push(i); else failed.push(i + 1);
+        });
+        c.credited = passed; c.done = failed.length === 0;
+        c.feedback = c.done ? '✓ Modelo causal acreditado bajo las condiciones observadas.' : `Eslabones ${failed.join(', ')} sin acreditar. Revisa la procedencia y el escenario de cada evidencia.`;
+        g5Store(); g5Render();
+      }
+
+      function g5Attach(claimId, evId) {
+        const ev = g5.runs.flatMap(r => r.events).find(e => e.id === evId);
+        if (!ev || !g5.evidence.includes(evId)) return;
+        g5.links[claimId] ||= [];
+        if (!g5.links[claimId].includes(evId)) g5.links[claimId].push(evId);
+        g5.selected = null; g5.feedback = 'Referencia asociada a la afirmación.';
+        g5Store(); renderL2NotebookDrawer(); g5Render();
+      }
+      function g5Accredit(claimId) {
+        const claim = G5_CLAIMS.find(c => c.id === claimId); if (!claim) return;
+        const ids = g5.links[claimId] || [], ev = g5.runs.flatMap(r => r.events).filter(e => ids.includes(e.id));
+        const facts = new Set(ev.map(e => e.fact)), missing = claim.requires.filter(f => !facts.has(f));
+        const failRunIds = new Set((claimId === 'redelivery' ? g5.runs.flatMap(r => r.events) : ev).filter(e => e.fact === 'worker.failed').map(e => e.runId));
+        const coherent = ev.filter(e => ['checkpoint.absent','job.not_done','message.not_deleted'].includes(e.fact)).every(e => failRunIds.has(e.runId));
+        const priorFailure = g5.runs.some(r => r.scenario === 'fail');
+        const newerDelivery = claimId !== 'redelivery' || ev.some(e => e.fact === 'sqs.redelivered' && g5.runs.find(r => r.id === e.runId)?.scenario === 'retry');
+        const invokeFromFailure = claimId !== 'invocation' || ev.some(e => e.fact === 'lambda.invoked' && failRunIds.has(e.runId));
+        if (missing.length || !coherent || !newerDelivery || !priorFailure || !invokeFromFailure) {
+          g5.feedback = missing.length ? 'Falta evidencia del mecanismo para justificar esta afirmación.' : 'Revisa la procedencia: requiere coherencia con una ejecución fallida.';
+        } else {
+          if (!g5.credited.includes(claimId)) g5.credited.push(claimId);
+          g5.feedback = '✓ Acreditada: ' + claim.feedback;
+          if (g5.credited.length === G5_CLAIMS.length) g5.finished = true;
+        }
+        g5Store(); renderL2NotebookDrawer();
+      }
+
+      function g5Render() {
+        g5aInit();
+        const scr = document.getElementById('level2Screen');
+        scr.dataset.theme = l2Theme;
+        document.getElementById('btnTheme2').textContent = l2Theme === 'nocturno' ? '◐ Nocturno' : '◐ Papel';
+
+        const active = g5.g5a.active, def = G5A_MYSTERIES[active], c = g5aCase();
+        const doneCount = Object.values(g5.g5a.cases).filter(x => x.done).length;
+        document.getElementById('g5Progress').textContent = `${doneCount} / 3 misterios`;
+        document.getElementById('runsCount2').textContent = g5.runs.length;
+        const latest = g5.runs[g5.runs.length - 1];
+        document.getElementById('traceCount2').textContent = latest ? latest.events.length : 0;
+
+        // Lengüeta lateral Nivel 2
+        const unextracted = latest ? latest.events.filter(e => !g5.evidence.includes(e.id)).length : 0;
+        const tab2 = document.getElementById('traceTab2');
+        tab2.classList.toggle('peek', l2UnseenTrace || unextracted > 0);
+        document.getElementById('traceTabText2').textContent = latest
+          ? (unextracted > 0 ? `↗ ${latest.id} · ${unextracted} por revisar` : `Traza (${latest.id})`)
+          : 'Traza (0)';
+
+        // Pestañas de misterios
+        const picker = document.getElementById('g5aMysteryPicker');
+        picker.innerHTML = Object.entries(G5A_MYSTERIES).map(([id, m]) => `
+          <button type="button" class="nav-tab mono ${id === active ? 'active' : ''} ${g5.g5a.cases[id].done ? 'done' : ''}" data-g5a-case="${id}">
+            ${g5.g5a.cases[id].done ? '✓' : ''} ${m.name}
+          </button>`).join('');
+        picker.querySelectorAll('[data-g5a-case]').forEach(b => b.onclick = () => { g5.g5a.active = b.dataset.g5aCase; g5.selected = null; g5Store(); g5Render(); });
+
+        document.getElementById('l2Kicker').textContent = def.name + (c.done ? ' · ✓ ACREDITADO' : '');
+        document.getElementById('l2Question').textContent = def.question;
+        document.getElementById('l2ArmedLabel').textContent = G5_SCENARIOS[g5.scenario].tag;
+
+        // Mesa central Nivel 2
+        const nodes = [
+          { kind:'ORIGEN', label:def.start, art:def.startArt },
+          ...c.pieces.map(id => ({ kind:'MECANISMO', label:def.options.find(x => x.id === id)?.label || id, art:'mechanism' })),
+          { kind:'CONSECUENCIA', label:def.end, art:def.endArt }
+        ];
+        const doneDepth = c.pieces.length === def.parts.length;
+        const lastRun = latest?.scenario;
+        const isCut = lastRun === 'fail';
+
+        const flowHtml = nodes.map((n, i) => {
+          const dimmed = isCut && i >= nodes.length - 1;
+          const card = `<article class="v-card ${c.done ? 'sealed' : ''} ${dimmed ? 'dimmed' : ''}" style="width:162px;height:224px;cursor:default">
+            <div class="punch-holes"><span class="punch-hole active"></span><span class="punch-hole ${c.credited.length ? 'active' : ''}"></span><span class="punch-hole ${c.done ? 'sealed' : ''}"></span></div>
+            <div class="card-art"><canvas data-art="${n.art}"></canvas></div>
+            <div class="card-body"><div class="card-kicker mono">${n.kind}</div><h3 class="card-title">${safe(n.label)}</h3></div>
+          </article>`;
+          if (i === nodes.length - 1) return card;
+          const wireClass = isCut && i === nodes.length - 2 ? 'cut' : (latest ? 'live' : '');
+          const pin = wireClass === 'cut' ? '✕ CORTE' : (lastRun === 'retry' && i === 0 ? '↺ ECO' : '—');
+          const conn = `<div class="connector ${wireClass}" style="width:76px;cursor:default"><svg class="conn-svg" viewBox="0 0 76 32"><path class="wire" d="M 2 16 L 74 16" /></svg><span class="conn-pin mono">${pin}</span></div>`;
+          if (i === nodes.length - 2 && !doneDepth) {
+            return card + conn + `<button type="button" class="drop-slot ${g5.g5a.selectedPiece ? 'highlight' : ''}" data-g5a-gap style="width:162px;height:224px"><div class="slot-title mono">＋ Mecanismo</div><div class="slot-sub">Arrastra o haz clic</div></button>` + conn;
+          }
+          return card + conn;
+        }).join('');
+
+        const opts = def.options.filter(x => !c.pieces.includes(x.id));
+        const allEvents = g5.runs.flatMap(r => r.events);
+        const board = document.getElementById('g5aBoard');
+        board.innerHTML = `
+          <div class="tabletop-scroll"><div class="flow-row">${flowHtml}</div></div>
+          ${!doneDepth ? `<div class="l2-pieces-row">${opts.map(x => `<button type="button" draggable="true" data-g5a-piece="${x.id}" class="mech-piece ${g5.g5a.selectedPiece === x.id ? 'selected' : ''}">◇ ${safe(x.label)}</button>`).join('')}</div>` : ''}
+          ${doneDepth ? `<div class="g5a-edges-grid">${def.edges.map((edge, i) => `
+            <div class="g5a-edge-card ${c.credited.includes(i) ? 'sealed' : ''}" tabindex="0" role="button" data-g5a-edge="${i}">
+              <div class="mono" style="font-size:10px;color:${c.credited.includes(i) ? 'var(--print-green)' : 'var(--vermilion)'};font-weight:700">${c.credited.includes(i) ? '✓ ACREDITADO' : `ESLABÓN ${i + 1}`}</div>
+              <div style="font-size:12.5px;font-weight:700;margin:3px 0">${safe(edge.label)}</div>
+              <div style="font-size:11px;color:var(--carbon-mid)">${safe(edge.detail)}</div>
+              <div>${(c.links[String(i)] || []).map(id => { const ev = allEvents.find(x => x.id === id); return ev ? `<span class="ref-tag mono">${safe(ev.runId)} · ${safe(ev.label)} <button type="button" data-g5a-unlink="${i}|${safe(id)}">×</button></span>` : ''; }).join('')}</div>
+            </div>`).join('')}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center">
+            ${c.pieces.length ? '<button type="button" class="ed-btn ghost mono" id="g5aUndo" style="font-size:11px;color:var(--table-muted);border-color:var(--table-line)">↶ Retirar última pieza</button>' : ''}
+            ${doneDepth ? `<button type="button" class="ed-btn ${c.done ? 'green' : 'primary'}" id="g5aCheck">${c.done ? '↻ Contrastar de nuevo' : '◈ Contrastar eslabones'}</button>` : ''}
+            <details style="font-size:11.5px;color:var(--table-muted)"><summary style="cursor:pointer" class="mono">◇ Pista conceptual</summary><p style="margin:6px 0 0;max-width:460px">${safe(def.help)}</p></details>
+          </div>
+          <div class="feedback-strip ${c.done ? 'ok' : ''}" style="justify-content:center;text-align:center">${safe(c.feedback)}</div>`;
+
+        board.querySelectorAll('[data-g5a-piece]').forEach(x => {
+          x.onclick = () => { g5.g5a.selectedPiece = x.dataset.g5aPiece; g5Render(); };
+          x.ondragstart = e => e.dataTransfer.setData('text/g5a-piece', x.dataset.g5aPiece);
+        });
+        const gap = board.querySelector('[data-g5a-gap]');
+        if (gap) {
+          gap.onclick = () => { if (g5.g5a.selectedPiece) g5aInsert(g5.g5a.selectedPiece); else { c.feedback = 'Selecciona una pieza causal y luego pulsa el hueco.'; g5Render(); } };
+          gap.ondragover = e => { e.preventDefault(); gap.classList.add('drag-over'); };
+          gap.ondragleave = () => gap.classList.remove('drag-over');
+          gap.ondrop = e => { e.preventDefault(); gap.classList.remove('drag-over'); const id = e.dataTransfer.getData('text/g5a-piece'); if (id) g5aInsert(id); };
+        }
+        const undo = board.querySelector('#g5aUndo'); if (undo) undo.onclick = g5aUndoPiece;
+        const chk = board.querySelector('#g5aCheck'); if (chk) chk.onclick = g5aCheck;
+        board.querySelectorAll('[data-g5a-edge]').forEach(x => {
+          x.onclick = e => { if (e.target.closest('[data-g5a-unlink]')) return; if (g5.selected) g5aAttach(x.dataset.g5aEdge, g5.selected); else { c.feedback = 'Selecciona una evidencia de tu mano derecha.'; g5Render(); } };
+          x.ondragover = e => { e.preventDefault(); x.classList.add('over'); };
+          x.ondragleave = () => x.classList.remove('over');
+          x.ondrop = e => { e.preventDefault(); x.classList.remove('over'); const id = e.dataTransfer.getData('text/g5-evidence'); if (id) g5aAttach(x.dataset.g5aEdge, id); };
+        });
+        board.querySelectorAll('[data-g5a-unlink]').forEach(x => x.onclick = e => {
+          e.stopPropagation(); const [edge, id] = x.dataset.g5aUnlink.split('|');
+          c.links[edge] = (c.links[edge] || []).filter(v => v !== id); c.credited = c.credited.filter(v => v !== Number(edge)); c.done = false;
+          g5Store(); g5Render();
+        });
+
+        // Mano izquierda: 3 Cartas de Condición en cartulina carbón
+        const canRetry = g5.runs.some(r => r.scenario === 'fail');
+        const cFan = document.getElementById('l2CondFan');
+        const tilts = [-2.5, 0, 2.5];
+        cFan.innerHTML = Object.entries(G5_SCENARIOS).map(([k, v], i) => `
+          <button type="button" class="cond-card ${g5.scenario === k ? 'armed' : ''}" data-g5-sc="${k}" ${k === 'retry' && !canRetry ? 'disabled title="Observa primero un fallo"' : ''} style="--tilt:${tilts[i]}deg;--z:${i + 1}">
+            <div class="cond-holes"><span class="cond-hole"></span><span class="cond-hole"></span><span class="cond-hole"></span></div>
+            <div class="cond-art"><canvas data-art="${v.art}" data-dark="1"></canvas></div>
+            <div class="cond-body">
+              <div class="cond-tag mono">${v.tag}</div>
+              <div class="cond-title">${v.label}</div>
+              <p class="cond-desc">${v.description}</p>
+            </div>
+          </button>`).join('');
+        cFan.querySelectorAll('[data-g5-sc]').forEach(b => b.onclick = () => { g5.scenario = b.dataset.g5Sc; g5Store(); g5Render(); });
+
+        // Mano derecha: Evidencias extraídas
+        const evs = allEvents.filter(e => g5.evidence.includes(e.id));
+        document.getElementById('l2EvCount').textContent = `${evs.length}`;
+        const eFan = document.getElementById('l2EvFan');
+        eFan.innerHTML = evs.length
+          ? evs.map((ev, i) => `<article class="ev-stub ${g5.selected === ev.id ? 'selected' : ''}" data-g5-evid="${ev.id}" draggable="true" tabindex="0" role="button" style="--tilt:${tilts[i % 3]}deg;--z:${i + 1}">
+              <div class="ev-top mono"><span>${safe(ev.runId)}</span><span>${safe(ev.source)}</span></div>
+              <div class="ev-name">${safe(ev.label)}</div>
+            </article>`).join('')
+          : '<div class="mono" style="font-size:11px;color:var(--table-muted);padding:12px">Extrae observaciones desde la lengüeta de Traza.</div>';
+        eFan.querySelectorAll('[data-g5-evid]').forEach(el => {
+          el.onclick = () => { g5.selected = (g5.selected === el.dataset.g5Evid) ? null : el.dataset.g5Evid; g5Render(); };
+          el.ondragstart = e => e.dataTransfer.setData('text/g5-evidence', el.dataset.g5Evid);
+        });
+
+        paintCanvases(scr);
+      }
+
+      // Drawers Nivel 2
+      function renderL2TraceDrawer() {
+        const latest = g5.runs[g5.runs.length - 1], body = document.getElementById('l2TraceBody');
+        if (!latest) { body.innerHTML = '<p style="font-size:12.5px;color:var(--carbon-mid)">Lanza tu primer pulso en la mesa para registrar acontecimientos.</p>'; return; }
+        body.innerHTML = `<div class="mono" style="font-size:11px;color:var(--vermilion);margin-bottom:10px">EJECUCIÓN ${safe(latest.id)} · ${safe(G5_SCENARIOS[latest.scenario].label)}</div>` +
+          latest.events.map(ev => `<div class="drawer-entry">
+            <strong style="font-size:13px">${safe(ev.label)}</strong>
+            <div class="mono" style="font-size:10px;color:var(--carbon-mid);margin:2px 0 6px">${safe(ev.source)}</div>
+            <p style="margin:0 0 8px;font-size:12px;color:var(--carbon-mid)">${safe(ev.detail)}</p>
+            <button type="button" class="ed-btn ${g5.evidence.includes(ev.id) ? 'ghost' : 'primary'}" style="padding:5px 10px;font-size:11px" data-g5-ex="${ev.id}">${g5.evidence.includes(ev.id) ? '✓ Extraída en tu mano' : '◇ Extraer observación'}</button>
+          </div>`).join('');
+        body.querySelectorAll('[data-g5-ex]').forEach(b => b.onclick = () => g5Extract(b.dataset.g5Ex));
+      }
+
+      function renderL2NotebookDrawer() {
+        const body = document.getElementById('l2NotebookBody');
+        const runs = l2NbFilter === 'ALL' ? g5.runs : g5.runs.filter(r => r.scenario === l2NbFilter);
+        const allEvents = g5.runs.flatMap(r => r.events);
+        const avail = g5.runs.some(r => r.scenario === 'fail') ? G5_CLAIMS.filter(c => c.id !== 'redelivery' || g5.runs.some(r => r.scenario === 'retry')) : G5_CLAIMS.slice(0, 1);
+        const claim = avail.find(c => c.id === g5.focus) || avail[0];
+
+        body.innerHTML = `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+            ${[['ALL','Todas'],['ok','Control'],['fail','Fallo'],['retry','Re-entrega']].map(([k, lbl]) => `<button type="button" class="ed-chip mono ${l2NbFilter === k ? 'chosen' : ''}" style="padding:4px 8px;font-size:10.5px" data-l2-flt="${k}">${lbl}</button>`).join('')}
+          </div>
+          ${runs.length ? runs.slice().reverse().map(r => `<div class="drawer-entry">
+            <div class="mono" style="font-size:10px;color:var(--vermilion)">${safe(r.id)} · ${safe(G5_SCENARIOS[r.scenario].tag)}</div>
+            <div style="font-size:12px;margin-top:4px">${r.events.map(e => safe(e.label)).join(' → ')}</div>
+          </div>`).join('') : '<p style="font-size:12px;color:var(--carbon-mid)">Sin ejecuciones bajo este filtro.</p>'}
+          <details style="margin-top:16px;border-top:1.5px dashed var(--vermilion);padding-top:12px">
+            <summary class="mono" style="cursor:pointer;font-size:11px;font-weight:700;color:var(--vermilion)">⚖ CONCLUSIONES DE CONTRASTE (OPCIONALES)</summary>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${avail.map((c, i) => `<button type="button" class="ed-chip mono ${c.id === claim.id ? 'chosen' : ''}" style="padding:4px 8px;font-size:10.5px" data-g5-f="${c.id}">${g5.credited.includes(c.id) ? '✓ ' : ''}Relación ${i + 1}</button>`).join('')}</div>
+            <div style="border:1px dashed rgba(22,22,22,.25);padding:12px;background:#FAF9F6">
+              <strong style="font-size:13px">${safe(claim.title)}</strong>
+              <p style="font-size:11.5px;color:var(--carbon-mid);margin:4px 0 8px">${safe(claim.scope)}</p>
+              <button type="button" class="ed-btn ghost" style="width:100%;font-size:11px;margin-bottom:8px" data-g5-drop="${claim.id}">${g5.selected ? '◇ Vincular evidencia seleccionada' : 'Selecciona una evidencia en tu mano y pulsa aquí'}</button>
+              <div style="margin-bottom:8px">${(g5.links[claim.id] || []).map(id => { const ev = allEvents.find(x => x.id === id); return ev ? `<span class="ref-tag mono">${safe(ev.runId)} · ${safe(ev.label)} <button type="button" data-g5-rm="${claim.id}|${id}">×</button></span>` : ''; }).join('')}</div>
+              <button type="button" class="ed-btn primary" style="font-size:11.5px" data-g5-chk="${claim.id}">◈ Justificar afirmación</button>
+              <p style="font-size:11.5px;color:var(--vermilion);margin:8px 0 0">${safe(g5.feedback)}</p>
+            </div>
+          </details>`;
+
+        body.querySelectorAll('[data-l2-flt]').forEach(b => b.onclick = () => { l2NbFilter = b.dataset.l2Flt; renderL2NotebookDrawer(); });
+        body.querySelectorAll('[data-g5-f]').forEach(b => b.onclick = () => { g5.focus = b.dataset.g5F; g5Store(); renderL2NotebookDrawer(); });
+        body.querySelectorAll('[data-g5-drop]').forEach(b => b.onclick = () => { if (g5.selected) g5Attach(b.dataset.g5Drop, g5.selected); });
+        body.querySelectorAll('[data-g5-rm]').forEach(b => b.onclick = () => { const [cl, id] = b.dataset.g5Rm.split('|'); g5.links[cl] = (g5.links[cl] || []).filter(x => x !== id); g5.credited = g5.credited.filter(x => x !== cl); g5Store(); renderL2NotebookDrawer(); });
+        body.querySelectorAll('[data-g5-chk]').forEach(b => b.onclick = () => g5Accredit(b.dataset.g5Chk));
+      }
+
+      // =========================================================
+      // 7. CONTROL DE DRAWERS, MODALES Y EVENTOS GLOBALES
+      // =========================================================
+      function parseDrag(e) { try { return JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return null; } }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      function openDrawer(id) {
+        if (id === 'drawerTrace1') { l1UnseenTrace = false; renderDeck(); renderTraceTab1(); }
+        if (id === 'drawerRepertoire1') renderRepertoireDrawer();
+        if (id === 'drawerTrace2') { l2UnseenTrace = false; renderL2TraceDrawer(); g5Render(); }
+        if (id === 'drawerNotebook2') renderL2NotebookDrawer();
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById(id).classList.add('open');
+      }
+      function closeDrawers() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.querySelectorAll('.drawer.open').forEach(d => d.classList.remove('open'));
+      }
+
+      document.getElementById('btnDirector').onclick = () => {
+        state.directorMode = !state.directorMode;
+        if (state.directorMode) {
+          setFeedback('gold', 'Director activo: acceso temporal a los 4 actos y al Nivel 2 sin modificar tu progreso real.');
+        } else {
+          if (!state.unlockedActs.includes(state.currentAct)) {
+            state.currentAct = state.unlockedActs.length ? Math.max(...state.unlockedActs) : 1;
+            state.selected = null;
+            state.hintLevel = 0;
+            l1UnseenTrace = false;
+          }
+          setFeedback('neutral', 'Director desactivado: se restauran los bloqueos según tu progreso real.');
+        }
+        saveState();
+        render();
+        if (document.getElementById('drawerRepertoire1').classList.contains('open')) {
+          renderRepertoireDrawer();
+        }
+      };
+      document.getElementById('btnRepertoire').onclick = () => openDrawer('drawerRepertoire1');
+      document.getElementById('btnTrace1').onclick = () => openDrawer('drawerTrace1');
+      document.getElementById('traceTab1').onclick = () => openDrawer('drawerTrace1');
+      document.getElementById('btnHint').onclick = () => { state.hintLevel = state.hintLevel > 0 ? 0 : 1; renderAnomaly(); paintCanvases(document.getElementById('anomalyCol')); };
+      document.getElementById('btnTheme1').onclick = () => { l1Theme = l1Theme === 'papel' ? 'nocturno' : 'papel'; render(); };
+      document.getElementById('btnReset').onclick = () => openModal('modalReset');
+
+      document.getElementById('btnTrace2').onclick = () => openDrawer('drawerTrace2');
+      document.getElementById('traceTab2').onclick = () => openDrawer('drawerTrace2');
+      document.getElementById('btnNotebook2').onclick = () => openDrawer('drawerNotebook2');
+      document.getElementById('btnTheme2').onclick = () => { l2Theme = l2Theme === 'nocturno' ? 'papel' : 'nocturno'; g5Render(); };
+      document.getElementById('g5Exit').onclick = g5Exit;
+      document.getElementById('g5Pulse').onclick = g5Run;
+
+      document.getElementById('confirmResetBtn').onclick = async () => {
+        const btn = document.getElementById('confirmResetBtn');
+        if (!storageReady || storageFailure) return;
+        btn.disabled = true;
+        try {
+          await pendingWrites;
+          await idbPut(SAVE_CAMPAIGN, createInitialState());
+          await idbPut(SAVE_INVESTIGATOR, g5Default());
+          try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(G5_KEY); } catch {}
+          g5 = g5Default(); state = createInitialState(); l1UnseenTrace = false; l2UnseenTrace = false;
+          closeModal('modalReset'); closeDrawers(); render();
+        } catch (err) {
+          saveNotice('No se pudo confirmar el reinicio en IndexedDB.');
+        } finally { btn.disabled = false; }
+      };
+
+      document.getElementById('drawerBackdrop').onclick = closeDrawers;
+      document.querySelectorAll('[data-close-drawer]').forEach(b => b.onclick = closeDrawers);
+      document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+      document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) closeModal(b.id); }));
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDrawers();
+          document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id));
+          if (state.selected) { state.selected = null; render(); }
+          if (g5.selected) { g5.selected = null; g5Render(); }
+        }
+      });
+
+      initializeStorage();
+    })();
+  </script>
+</body>
+</html>
