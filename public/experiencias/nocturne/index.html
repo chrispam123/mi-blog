@@ -212,6 +212,31 @@
       line-height: 1.55;
       color: var(--carbon-mid);
     }
+    .colophon-foot {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(22, 22, 22, 0.18);
+      display: flex;
+      justify-content: flex-start;
+    }
+    .colophon-link {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      text-decoration: none;
+      transition: opacity 0.16s;
+    }
+    .colophon-link:hover {
+      opacity: 0.72;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .colophon-link:focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 3px;
+    }
     .brand {
       font-size: 11px;
       font-weight: 700;
@@ -1344,6 +1369,16 @@
             <p class="colophon-body">
               Esta mesa nació para contar cómo funciona Nocturne —una extensión de YouTube para exportar e importar canales y playlists— sin quedarse en el típico diagrama estático. Aquí aprendes jugando: colocas piezas de AWS, sigues el rastro de cada evento y vas entendiendo, paso a paso, cómo respira una arquitectura serverless orientada a eventos (EDA).
             </p>
+            <div class="colophon-foot">
+              <a
+                class="colophon-link mono"
+                href="https://chromewebstore.google.com/detail/nocturne-youtube-extensio/gegaeadnamiaaeojgjciajdpdleaokge"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                NOCTURNE ↗
+              </a>
+            </div>
           </div>
         </div>
         <nav class="nav-tabs" id="campaignTabs" aria-label="Actos de campaña"></nav>
