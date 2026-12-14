@@ -3,7 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOCTURNE · Mesa Editorial Unificada</title>
+  <title>AWS BuilderCards</title>
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+  <link
+    rel="icon"
+    href="/brand/favicon-32.png"
+    sizes="32x32"
+    type="image/png"
+  />
+  <link
+    rel="icon"
+    href="/brand/favicon-16.png"
+    sizes="16x16"
+    type="image/png"
+  />
+  <link rel="shortcut icon" href="/brand/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -142,6 +156,61 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      position: relative;
+    }
+    .brand-info-btn {
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--table-line);
+      border-radius: 2px;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--table-muted);
+      background: var(--pill-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.16s, color 0.16s, background-color 0.16s;
+    }
+    .brand-info-btn:hover,
+    .brand-info-btn.is-open {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+    .colophon-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: min(350px, calc(100vw - 28px));
+      background: var(--paper);
+      color: var(--carbon);
+      border: 1px dashed rgba(22, 22, 22, 0.28);
+      border-top: 3px solid var(--vermilion);
+      border-radius: 2px;
+      padding: 13px 15px 14px;
+      box-shadow: var(--card-shadow);
+      z-index: 40;
+      text-align: left;
+    }
+    .colophon-popover[hidden] {
+      display: none !important;
+    }
+    .colophon-head {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: 6px;
+    }
+    .colophon-body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--carbon-mid);
     }
     .brand {
       font-size: 11px;
@@ -1198,9 +1267,9 @@
     }
     @media (min-width: 1041px) {
       .topbar { flex-wrap: nowrap; gap: 10px; }
-      .brand-group { flex-wrap: nowrap; gap: 8px; flex-shrink: 0; }
-      .brand { white-space: nowrap; font-size: 10.5px; letter-spacing: 0.1em; gap: 6px; }
-      .phase-pill { white-space: nowrap; font-size: 9.5px; padding: 2px 6px; }
+      .brand-group { flex-wrap: nowrap; gap: 7px; flex-shrink: 0; }
+      .brand { white-space: nowrap; font-size: 10px; letter-spacing: 0.08em; gap: 5px; }
+      .phase-pill { white-space: nowrap; font-size: 9px; padding: 2px 5px; }
       .nav-tabs { flex-wrap: nowrap; gap: 10px; min-width: 0; }
       .nav-tab { white-space: nowrap; font-size: 10.8px; gap: 4px; }
       .top-actions { flex-wrap: nowrap; gap: 10px; flex-shrink: 0; }
@@ -1208,9 +1277,10 @@
     }
     @media (min-width: 1041px) and (max-width: 1340px) {
       .topbar { gap: 8px; }
-      .brand-group { gap: 6px; }
-      .brand { font-size: 10px; letter-spacing: 0.07em; gap: 5px; }
-      .phase-pill { font-size: 9px; padding: 1px 5px; }
+      .brand-group { gap: 5px; }
+      .brand { font-size: 9.5px; letter-spacing: 0.05em; gap: 4px; }
+      .phase-pill { font-size: 8.5px; padding: 1px 4px; }
+      .brand-info-btn { width: 18px; height: 18px; font-size: 10px; }
       .nav-tabs { gap: 8px; }
       .nav-tab { font-size: 10px; gap: 3px; }
       .top-actions { gap: 8px; }
@@ -1219,9 +1289,10 @@
     @media (min-width: 1041px) and (max-width: 1180px) {
       .table-screen { padding: 0 16px 24px; }
       .topbar { gap: 6px; }
-      .brand-group { gap: 5px; }
-      .brand { font-size: 9px; letter-spacing: 0.04em; gap: 4px; }
-      .phase-pill { font-size: 8.5px; padding: 1px 4px; }
+      .brand-group { gap: 4px; }
+      .brand { font-size: 8.8px; letter-spacing: 0.03em; gap: 4px; }
+      .phase-pill { font-size: 8px; padding: 1px 4px; }
+      .brand-info-btn { width: 17px; height: 17px; font-size: 9.5px; }
       .nav-tabs { gap: 6px; }
       .nav-tab { font-size: 9px; gap: 2px; }
       .top-actions { gap: 6px; }
@@ -1234,11 +1305,8 @@
   </style>
 </head>
 <body>
-  <!-- BLOQUEO DE HIDRATACIÓN INDEXEDDB -->
-  <div id="storageGate" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:10000;background:#141517;color:#F2EFEA;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:24px;text-align:center">
-    <strong class="mono" style="letter-spacing:.12em">NOCTURNE · RECUPERANDO PARTIDA</strong>
-    <span style="font-size:12px;color:#9398A1">Verificando IndexedDB y los dos niveles de investigación…</span>
-  </div>
+  <!-- BLOQUEO SILENCIOSO DE HIDRATACIÓN INDEXEDDB -->
+  <div id="storageGate" aria-hidden="true" style="position:fixed;inset:0;z-index:10000;background:#F5F3EE;opacity:1;transition:opacity 0.18s ease;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:24px;text-align:center"></div>
   <div id="storageStatus" hidden role="alert" style="position:fixed;bottom:12px;left:12px;right:12px;z-index:9999;background:#FFFFFF;color:#161616;border:2px dashed #E5581C;border-radius:3px;padding:12px 14px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>
 
   <!-- =========================================================
@@ -1256,6 +1324,27 @@
         <div class="brand-group">
           <div class="brand"><span class="brand-dot"></span><span>CARTAS DE NOCTURNE - OPERADOR</span></div>
           <span class="phase-pill mono" id="phaseTag">ACTO 01</span>
+          <button
+            type="button"
+            class="brand-info-btn"
+            id="btnColophon"
+            aria-expanded="false"
+            aria-controls="colophonPopover"
+            aria-label="¿Qué es esto?"
+            title="¿Qué es esto?"
+          >ⓘ</button>
+          <div
+            class="colophon-popover"
+            id="colophonPopover"
+            role="dialog"
+            aria-label="¿Qué es esto?"
+            hidden
+          >
+            <div class="colophon-head">¿Qué es esto?</div>
+            <p class="colophon-body">
+              Esta mesa nació para contar cómo funciona Nocturne —una extensión de YouTube para exportar e importar canales y playlists— sin quedarse en el típico diagrama estático. Aquí aprendes jugando: colocas piezas de AWS, sigues el rastro de cada evento y vas entendiendo, paso a paso, cómo respira una arquitectura serverless orientada a eventos (EDA).
+            </p>
+          </div>
         </div>
         <nav class="nav-tabs" id="campaignTabs" aria-label="Actos de campaña"></nav>
         <div class="top-actions">
@@ -1792,11 +1881,20 @@
           state = { ...createInitialState(), ...campaign, selected:null, recentIds:[] };
           g5 = { ...g5Default(), ...investigator, selected:null };
           storageReady = true;
-          document.getElementById('storageGate').hidden = true;
           render();
+          const gate = document.getElementById('storageGate');
+          if (gate) {
+            gate.style.opacity = '0';
+            setTimeout(() => { gate.hidden = true; }, 190);
+          }
         } catch (error) {
           storageFailure = true;
           const gate = document.getElementById('storageGate');
+          gate.removeAttribute('aria-hidden');
+          gate.style.background = '#141517';
+          gate.style.color = '#F2EFEA';
+          gate.style.opacity = '1';
+          gate.style.pointerEvents = 'auto';
           gate.innerHTML = '<strong class="mono">PARTIDA PROTEGIDA</strong><p style="max-width:420px;font-size:13px;color:#A6ABB4">No se pudo abrir o validar IndexedDB. No se sobrescribirán tus datos.</p><p class="mono" style="font-size:11px;color:#E5581C" id="storageError"></p><button type="button" class="ed-btn primary" id="storageRetry">Reintentar</button>';
           gate.querySelector('#storageError').textContent = String(error?.message || error);
           gate.querySelector('#storageRetry').onclick = () => location.reload();
@@ -3271,12 +3369,34 @@
         } finally { btn.disabled = false; }
       };
 
+      const btnColophon = document.getElementById('btnColophon');
+      const colophonPopover = document.getElementById('colophonPopover');
+      function setColophonOpen(open) {
+        if (!btnColophon || !colophonPopover) return;
+        colophonPopover.hidden = !open;
+        btnColophon.classList.toggle('is-open', open);
+        btnColophon.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (btnColophon && colophonPopover) {
+        btnColophon.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setColophonOpen(colophonPopover.hidden);
+        });
+        document.addEventListener('click', (e) => {
+          if (colophonPopover.hidden) return;
+          if (!colophonPopover.contains(e.target) && e.target !== btnColophon) {
+            setColophonOpen(false);
+          }
+        });
+      }
+
       document.getElementById('drawerBackdrop').onclick = closeDrawers;
       document.querySelectorAll('[data-close-drawer]').forEach(b => b.onclick = closeDrawers);
       document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
       document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) closeModal(b.id); }));
       window.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+          setColophonOpen(false);
           closeDrawers();
           document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id));
           if (state.selected) { state.selected = null; render(); }
