@@ -1,0 +1,3552 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONUS // S-01</title>
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+  <link
+    rel="icon"
+    href="/brand/favicon-32.png"
+    sizes="32x32"
+    type="image/png"
+  />
+  <link
+    rel="icon"
+    href="/brand/favicon-16.png"
+    sizes="16x16"
+    type="image/png"
+  />
+  <link rel="shortcut icon" href="/brand/favicon.ico" />
+  <style>
+    /* ==========================================================================
+       SONUS // S-01 — INDUSTRIAL DESIGN TOKENS
+       Exterior: Matte warm cream, deep forest green, graphite & signal orange.
+       Interior OLED: True black + Electric Lime (#C8FA00) & Signal Orange.
+       ========================================================================== */
+    :root {
+      /* Exterior Hardware Palette */
+      --desk-bg: #b9b6aa;
+      --chassis-top: #e8e3d6;
+      --chassis-bot: #d5cfc0;
+      --chassis-edge: #f5f2e8;
+      --ink-dark: #202521;
+      --ink-forest: #0c4a3a;
+      --ink-mid: #4a534c;
+      --ink-soft: #6f776e;
+      --silk-line: rgba(32, 37, 33, 0.22);
+
+      --well-bg: #151816;
+      --key-chalk: #f4f1e6;
+      --key-stone: #ddd8c8;
+      --key-green: #0c4a3a;
+      --key-green-hi: #12614c;
+      --key-orange: #eb4d14;
+      --key-orange-hi: #ff6229;
+
+      --led-off: #252a26;
+      --led-green: #4ee38b;
+      --led-amber: #ff9d2e;
+      --led-orange: #ff5a1f;
+
+      /* Interior OLED Palette (90/10 Calibration) */
+      --bezel-rim: #171b18;
+      --oled-bg: #090c0a;
+      --oled-surface: #101511;
+      --oled-grid-fine: #131913;
+      --oled-grid-major: #1b2419;
+      --oled-ink: #dce4d6;
+      --oled-muted: #7a8675;
+      --sonus-lime: #c8fa00;
+      --sonus-orange: #ff5a1f;
+      --sonus-amber: #f59e0b;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--desk-bg);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.24), transparent 52%),
+        radial-gradient(circle at 86% 88%, rgba(0, 0, 0, 0.09), transparent 48%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.012) 0 1px, transparent 1px 3px);
+      color: var(--ink-dark);
+      font-family: var(--font-sans);
+      display: grid;
+      place-items: center;
+      padding: clamp(6px, 1.1vh, 14px) clamp(10px, 2vw, 20px);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--key-orange);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       MAIN MACHINED HARDWARE ENCLOSURE
+       ========================================================================== */
+    .chassis {
+      width: min(1060px, 100%);
+      background: linear-gradient(168deg, var(--chassis-top) 0%, var(--chassis-bot) 100%);
+      border-radius: 14px;
+      padding: 12px 18px 12px;
+      border: 1px solid var(--chassis-edge);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.08),
+        0 2px 0 #b3ae9e,
+        0 6px 0 #979282,
+        0 22px 42px -12px rgba(20, 23, 20, 0.4),
+        0 8px 16px -6px rgba(20, 23, 20, 0.22);
+      position: relative;
+    }
+
+    /* Machined Corner Screws */
+    .corner-screw {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #b5b0a1, #ded9ca);
+      border: 1px solid rgba(32, 37, 33, 0.28);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+    }
+    .corner-screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: rgba(32, 37, 33, 0.48);
+      transform: translateY(-50%) rotate(-32deg);
+    }
+    .cs-tl { top: 9px; left: 9px; }
+    .cs-tr { top: 9px; right: 9px; }
+    .cs-bl { bottom: 9px; left: 9px; }
+    .cs-br { bottom: 9px; right: 9px; }
+
+    /* ==========================================================================
+       HEADER STRIP + DOT-MATRIX SPEAKER GRILL
+       ========================================================================== */
+    .top-band {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 0 4px 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--silk-line);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      font-size: clamp(22px, 2.7vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+      color: var(--ink-forest);
+      margin: 0;
+    }
+
+    .wordmark .dot {
+      color: var(--key-orange);
+    }
+
+    .subtitle {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-mid);
+      text-transform: uppercase;
+    }
+
+    .top-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-key-well {
+      background: var(--well-bg);
+      padding: 2.5px;
+      border-radius: 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .info-hw-key {
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 3.5px;
+      background: linear-gradient(180deg, #f8f5ec 0%, var(--key-chalk) 100%);
+      color: var(--ink-forest);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 0 #b8b3a3,
+        0 3px 4px rgba(0, 0, 0, 0.42);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .info-hw-key:hover {
+      color: var(--key-orange);
+    }
+
+    .info-hw-key:active {
+      transform: translateY(1.5px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #a39e8e;
+    }
+
+    .info-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: var(--key-orange);
+      box-shadow: 0 0 5px rgba(235, 77, 20, 0.55);
+      flex-shrink: 0;
+    }
+
+    .speaker-grille {
+      width: 136px;
+      height: 34px;
+      border-radius: 5px;
+      background: rgba(32, 37, 33, 0.04);
+      border: 1px solid rgba(32, 37, 33, 0.12);
+      padding: 3px 4px;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.08s ease;
+    }
+    .speaker-grille svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       RECESSED OLED DISPLAY + SILKSCREEN GUIDE STRIP
+       ========================================================================== */
+    .display-wrap {
+      margin-bottom: 10px;
+    }
+
+    .display-bezel {
+      background: var(--bezel-rim);
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.82),
+        0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .oled {
+      background-color: var(--oled-bg);
+      background-image:
+        linear-gradient(to right, var(--oled-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--oled-grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--oled-grid-fine) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--oled-grid-fine) 1px, transparent 1px);
+      background-size: 52px 52px, 52px 52px, 10.4px 10.4px, 10.4px 10.4px;
+      border-radius: 4px;
+      border: 1px solid #161d14;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.92);
+      color: var(--oled-ink);
+      font-family: var(--font-mono);
+      position: relative;
+      overflow: hidden;
+      padding: 7px 10px 6px;
+    }
+
+    /* Crisp white corner framing brackets */
+    .oled::before,
+    .oled::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .oled::before {
+      background:
+        linear-gradient(#dce4d6, #dce4d6) 0 0 / 11px 1.25px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 0 0 / 1.25px 11px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 100% 0 / 11px 1.25px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 100% 0 / 1.25px 11px no-repeat;
+      opacity: 0.55;
+    }
+    .oled::after {
+      background:
+        linear-gradient(#dce4d6, #dce4d6) 0 100% / 11px 1.25px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 0 100% / 1.25px 11px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 100% 100% / 11px 1.25px no-repeat,
+        linear-gradient(#dce4d6, #dce4d6) 100% 100% / 1.25px 11px no-repeat;
+      opacity: 0.55;
+    }
+
+    /* Sleek single-line silkscreen strip directly beneath the OLED bezel */
+    .bezel-guide-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 5px 4px 0;
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      letter-spacing: 0.05em;
+      color: var(--ink-mid);
+    }
+
+    .bezel-guide-strip strong {
+      color: var(--ink-forest);
+      letter-spacing: 0.12em;
+    }
+
+    /* Top Telemetry Bar */
+    .telemetry-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 9.4px;
+      letter-spacing: 0.06em;
+      padding: 1px 4px 5px;
+      border-bottom: 1px solid #1b2418;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tel-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--oled-ink);
+    }
+
+    .oled-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3d4739;
+      transition: background 0.16s, box-shadow 0.16s;
+    }
+    .oled-dot.running {
+      background: var(--sonus-lime);
+      box-shadow: 0 0 8px var(--sonus-lime);
+    }
+
+    .track-tag {
+      color: var(--oled-ink);
+      font-weight: 700;
+    }
+
+    .mood-pill {
+      padding: 1px 6px;
+      border: 1px solid #2c3827;
+      border-radius: 2px;
+      font-size: 8.8px;
+      color: var(--oled-muted);
+      transition: all 0.25s ease;
+    }
+    .mood-pill.mood-on {
+      border-color: var(--sonus-lime);
+      color: var(--sonus-lime);
+      background: rgba(200, 250, 0, 0.1);
+    }
+
+    .meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--oled-muted);
+    }
+
+    .meter-blocks {
+      letter-spacing: 0.1em;
+      color: var(--sonus-lime);
+    }
+    .meter-blocks.orange { color: var(--sonus-orange); }
+    .meter-blocks .off { color: #242e20; }
+
+    .aws-tel {
+      color: var(--oled-muted);
+      transition: color 0.18s;
+    }
+    .aws-tel.active { color: var(--sonus-orange); }
+    .aws-tel.done { color: var(--sonus-lime); }
+    .aws-tel.fault { color: var(--sonus-orange); font-weight: 700; }
+    .aws-tel.offline { color: var(--sonus-orange); font-weight: 700; }
+
+    .bg-badge {
+      display: none;
+      padding: 1px 6px;
+      border: 1px solid var(--sonus-amber);
+      color: var(--sonus-amber);
+      background: rgba(245, 158, 11, 0.14);
+      font-size: 8.8px;
+      letter-spacing: 0.1em;
+      border-radius: 2px;
+    }
+    .oled.is-bg .bg-badge { display: inline-block; }
+
+    /* SVG Double-Stratum Field */
+    .field-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      z-index: 2;
+    }
+
+    svg#archField {
+      display: block;
+      width: 100%;
+      min-width: 700px;
+      height: auto;
+    }
+
+    .svg-stratum-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      fill: var(--oled-muted);
+    }
+    .svg-stratum-label.edge-live { fill: var(--sonus-lime); }
+
+    .svg-stratum-meta {
+      font-family: var(--font-mono);
+      font-size: 8.8px;
+      letter-spacing: 0.1em;
+      fill: #5f6c5a;
+    }
+
+    .svg-boundary-text {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      fill: #7d8977;
+    }
+
+    .glyph-node {
+      cursor: pointer;
+      outline: none;
+      transition: opacity 0.2s ease;
+    }
+    .glyph-node.is-dimmed { opacity: 0.2; }
+    .glyph-node.is-suspended { opacity: 0.28; }
+    .glyph-node .hit-area { fill: transparent; stroke: transparent; }
+    .glyph-node .hover-ring {
+      fill: none;
+      stroke: var(--oled-ink);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      opacity: 0;
+      transition: opacity 0.14s;
+    }
+    .glyph-node:hover .hover-ring,
+    .glyph-node:focus-visible .hover-ring { opacity: 0.85; }
+
+    .glyph-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      fill: var(--oled-ink);
+    }
+    .glyph-sub {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      fill: var(--oled-muted);
+    }
+
+    .base-trace {
+      fill: none;
+      stroke: #24301f;
+      stroke-width: 1.2;
+      transition: opacity 0.2s;
+    }
+    .base-trace.is-dimmed { opacity: 0.15; }
+
+    .lens-edge {
+      fill: none;
+      stroke-width: 1.5;
+      stroke-dasharray: 5 4;
+      animation: dashFlow 0.85s linear infinite;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -18; } }
+
+    .lens-pill-bg { fill: #090c0a; stroke-width: 1; }
+    .lens-pill-text { font-family: var(--font-mono); font-size: 8.4px; letter-spacing: 0.04em; }
+
+    .sat-chip { animation: chipPop 0.2s ease-out both; }
+    @keyframes chipPop {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hazard-flash {
+      animation: hazardBlink 0.36s ease-in-out 2;
+    }
+    @keyframes hazardBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .track-banner {
+      animation: bannerIn 0.22s ease-out both;
+    }
+    @keyframes bannerIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom 2-Line Technical Readout */
+    .readout-bar {
+      border-top: 1px solid #1b2418;
+      margin-top: 4px;
+      padding: 5px 6px 1px;
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      min-height: 30px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .readout-badge {
+      font-size: 9.6px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--sonus-lime);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .readout-badge.aws { color: var(--sonus-orange); }
+    .readout-badge.warn { color: var(--sonus-amber); }
+
+    .readout-desc {
+      font-size: 10.4px;
+      line-height: 1.32;
+      color: var(--oled-ink);
+    }
+
+    /* ==========================================================================
+       PHYSICAL CONTROL DECK — 68% LOCAL CORE / 32% AWS OFFLOAD
+       ========================================================================== */
+    .control-deck {
+      display: grid;
+      grid-template-columns: 68fr 32fr;
+      gap: 0;
+    }
+
+    .zone {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .zone-local {
+      padding-right: 16px;
+      border-right: 1px solid rgba(32, 37, 33, 0.18);
+      box-shadow: 1px 0 0 rgba(255, 255, 255, 0.58);
+    }
+
+    .zone-aws {
+      padding-left: 16px;
+    }
+
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-forest);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--silk-line);
+    }
+
+    .zone-badge {
+      font-size: 8px;
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    /* Recessed AWS Bay with Orthogonal Silkscreen Frame & Orange Corner Ticks */
+    .aws-bay {
+      position: relative;
+      border: 1px solid rgba(32, 37, 33, 0.24);
+      border-radius: 6px;
+      background: rgba(32, 37, 33, 0.032);
+      padding: 8px 11px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .aws-bay::before,
+    .aws-bay::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+    }
+    .aws-bay::before {
+      background:
+        linear-gradient(var(--key-orange), var(--key-orange)) 0 0 / 10px 2px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 0 0 / 2px 10px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 100% 0 / 10px 2px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 100% 0 / 2px 10px no-repeat;
+    }
+    .aws-bay::after {
+      background:
+        linear-gradient(var(--key-orange), var(--key-orange)) 0 100% / 10px 2px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 0 100% / 2px 10px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 100% 100% / 10px 2px no-repeat,
+        linear-gradient(var(--key-orange), var(--key-orange)) 100% 100% / 2px 10px no-repeat;
+    }
+    .aws-bay .zone-header {
+      color: var(--ink-dark);
+      border-bottom-color: rgba(235, 77, 20, 0.34);
+    }
+
+    /* Local Core Controls Layout */
+    .local-body {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 16px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .analog-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-right: 12px;
+      border-right: 1px solid var(--silk-line);
+      height: 100%;
+    }
+
+    /* Smooth Rotary Knobs */
+    .knob-module {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .silk-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      color: var(--ink-mid);
+      text-align: center;
+    }
+
+    .silk-val {
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .silk-legend {
+      font-family: var(--font-mono);
+      font-size: 8.2px;
+      line-height: 1.24;
+      color: #485249;
+      text-align: center;
+      letter-spacing: 0.01em;
+      max-width: 100%;
+    }
+
+    .knob-dial {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 32% 28%, #fcfaf4 0%, #eae5d8 70%, #d8d2c2 100%);
+      border: 1px solid rgba(32, 37, 33, 0.15);
+      box-shadow:
+        4px 6px 10px rgba(24, 28, 25, 0.26),
+        2px 2px 3px rgba(24, 28, 25, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    }
+
+    .knob-dial.orange {
+      background: radial-gradient(circle at 32% 28%, #ff6b38 0%, #eb4d14 68%, #c43909 100%);
+      border-color: rgba(120, 32, 6, 0.35);
+      box-shadow:
+        4px 6px 10px rgba(24, 28, 25, 0.3),
+        2px 2px 3px rgba(24, 28, 25, 0.22),
+        inset 0 1px 1px rgba(255, 200, 175, 0.55);
+    }
+
+    .knob-cap {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f8f5ec, #e2ddd0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      position: relative;
+      transform: rotate(var(--angle, 0deg));
+      pointer-events: none;
+    }
+
+    .knob-dial.orange .knob-cap {
+      background: linear-gradient(145deg, #ff642f, #df4411);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 190, 160, 0.45);
+    }
+
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.2px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--ink-dark);
+    }
+    .knob-dial.orange .knob-cap::after { background: #fff4ea; }
+
+    /* Recessed Vertical Mechanical Fader */
+    .fader-module {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .fader-housing {
+      position: relative;
+      width: 48px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .fader-ticks {
+      position: absolute;
+      inset: 6px 3px;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(to bottom, var(--ink-mid) 0 1px, transparent 1px 9px) left center / 7px 100% no-repeat,
+        repeating-linear-gradient(to bottom, var(--ink-mid) 0 1px, transparent 1px 9px) right center / 7px 100% no-repeat;
+      opacity: 0.45;
+    }
+
+    .fader-slot {
+      width: 5px;
+      height: 66px;
+      background: #141715;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.65);
+      position: relative;
+    }
+
+    .fader-thumb {
+      position: absolute;
+      left: 50%;
+      top: var(--pos, 24%);
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 13px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #f8f5ec 0%, #ded9ca 100%);
+      border: 1px solid rgba(32, 37, 33, 0.26);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.32), inset 0 1px 0 #fff;
+      pointer-events: none;
+    }
+
+    .fader-thumb::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--ink-dark);
+      transform: translateY(-50%);
+      opacity: 0.65;
+    }
+
+    /* Crisp 2x2 Tactile Key Grid */
+    .key-matrix-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      align-self: start;
+      align-content: start;
+    }
+
+    .key-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .led-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding-left: 3px;
+    }
+
+    .led-hole {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--led-off);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.68);
+      transition: background 0.14s, box-shadow 0.14s;
+      flex-shrink: 0;
+    }
+    .led-hole.on-green {
+      background: var(--led-green);
+      box-shadow: 0 0 7px rgba(78, 227, 139, 0.85), inset 0 0 2px #fff;
+    }
+    .led-hole.on-amber {
+      background: var(--led-amber);
+      box-shadow: 0 0 7px rgba(255, 157, 46, 0.85), inset 0 0 2px #fff;
+    }
+    .led-hole.on-orange {
+      background: var(--led-orange);
+      box-shadow: 0 0 7px rgba(255, 90, 31, 0.85), inset 0 0 2px #fff;
+    }
+
+    .led-tag {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-mid);
+      text-transform: uppercase;
+    }
+
+    .key-well {
+      width: 100%;
+      background: var(--well-bg);
+      padding: 3px;
+      border-radius: 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .hw-key {
+      width: 100%;
+      height: 50px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #f8f5ec 0%, var(--key-chalk) 100%);
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 0 #b8b3a3,
+        0 4px 5px rgba(0, 0, 0, 0.44);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    .hw-key:active {
+      transform: translateY(1.8px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #a39e8e;
+    }
+
+    .hw-key.is-active-green {
+      background: linear-gradient(180deg, var(--key-green-hi) 0%, var(--key-green) 100%);
+      color: #f4f1e6;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #042e23, 0 4px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .hw-key.is-active-amber {
+      background: linear-gradient(180deg, #3a342a 0%, #26221c 100%);
+      color: #ffbd59;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 #110f0c, 0 3px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .hw-key.orange {
+      background: linear-gradient(180deg, var(--key-orange-hi) 0%, var(--key-orange) 100%);
+      color: #fff6ee;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 #a33009, 0 4px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .hw-key .k-main {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+    }
+    .hw-key .k-sub {
+      font-family: var(--font-mono);
+      font-size: 7.8px;
+      letter-spacing: 0.06em;
+      opacity: 0.78;
+    }
+
+    .case-num {
+      padding: 0 2px;
+      opacity: 0.45;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .case-num.active {
+      opacity: 1;
+      color: var(--ink-forest);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* AWS Bay Controls */
+    .aws-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .breaker-unit {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .breaker-well {
+      display: inline-flex;
+      align-items: center;
+      background: var(--well-bg);
+      padding: 3px;
+      border-radius: 5px;
+      width: 86px;
+      height: 30px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.65);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .breaker-track {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+
+    .breaker-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 39px;
+      height: 24px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #f3f0e5 0%, #d4cfc0 100%);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 #fff;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .breaker-well[aria-checked="true"] .breaker-thumb {
+      transform: translateX(41px);
+      background: linear-gradient(180deg, var(--key-green-hi) 0%, var(--key-green) 100%);
+      color: #f3f0e5;
+    }
+
+    .scenario-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .scenario-head {
+      font-family: var(--font-mono);
+      font-size: 8.4px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-mid);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 1px;
+    }
+
+    .scenario-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--silk-line);
+    }
+
+    .scenario-leds {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 0 4px;
+    }
+    .scenario-led-cell { display: flex; justify-content: center; }
+
+    .scenario-well {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: var(--well-bg);
+      padding: 3px;
+      border-radius: 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .sc-key {
+      height: 34px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ebe7da 0%, var(--key-stone) 100%);
+      font-family: var(--font-mono);
+      font-size: 8.4px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #a8a394;
+      transition: transform 0.06s, color 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1.08;
+    }
+
+    .sc-key small {
+      font-size: 7px;
+      font-weight: 400;
+      opacity: 0.78;
+    }
+
+    .sc-key[aria-checked="true"] {
+      background: linear-gradient(180deg, #f8f5ec 0%, #ede9dc 100%);
+      color: var(--key-orange);
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 0 #9f9a8b;
+    }
+
+    .scenario-legends {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .aws-silk-link {
+      height: 13px;
+      margin: -4px 0 -6px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .aws-silk-link svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mood-trigger-wrap .hw-key {
+      height: 44px;
+    }
+
+    .aws-bay.is-offline .scenario-strip,
+    .aws-bay.is-offline .aws-silk-link,
+    .aws-bay.is-offline .mood-trigger-wrap { opacity: 0.45; }
+    .aws-bay.is-offline .hw-key.orange { filter: saturate(0.32); }
+
+    /* ==========================================================================
+       SERVICE MANUAL / TECHNICAL SPEC SHEET POPUP (BRAUN / TE INSPIRED)
+       ========================================================================== */
+    .spec-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(16, 20, 17, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .spec-backdrop.is-open {
+      display: grid;
+    }
+
+    .spec-sheet {
+      width: min(690px, 100%);
+      max-height: min(88vh, 660px);
+      overflow-y: auto;
+      background: linear-gradient(168deg, var(--chassis-top) 0%, var(--chassis-bot) 100%);
+      border: 2px solid var(--well-bg);
+      border-radius: 10px;
+      padding: 18px 20px 16px;
+      position: relative;
+      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      user-select: text;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 0 0 1px rgba(32, 37, 33, 0.14),
+        0 4px 0 #151816,
+        0 26px 56px rgba(0, 0, 0, 0.56);
+      animation: specPop 0.18s ease-out both;
+    }
+
+    @keyframes specPop {
+      from { opacity: 0; transform: translateY(6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .spec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--silk-line);
+    }
+
+    .spec-kicker {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--key-orange);
+      margin-bottom: 4px;
+    }
+
+    .spec-title {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(19px, 2.6vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ink-forest);
+      line-height: 1.05;
+    }
+
+    .spec-title .dot { color: var(--key-orange); }
+
+    .spec-subtitle {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--ink-mid);
+      margin-top: 4px;
+    }
+
+    .spec-close-well {
+      background: var(--well-bg);
+      padding: 2.5px;
+      border-radius: 5px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .spec-close-key {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ebe7da 0%, var(--key-stone) 100%);
+      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 #a8a394;
+      transition: transform 0.06s ease;
+    }
+
+    .spec-close-key:active {
+      transform: translateY(1.5px);
+    }
+
+    .spec-thesis {
+      margin: 12px 0;
+      padding: 10px 12px;
+      background: rgba(12, 74, 58, 0.055);
+      border: 1px solid rgba(12, 74, 58, 0.24);
+      border-left: 3px solid var(--ink-forest);
+      border-radius: 4px;
+    }
+
+    .spec-sec-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-forest);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(32, 37, 33, 0.18);
+      padding-bottom: 3px;
+    }
+
+    .spec-sec-label.aws-accent {
+      color: var(--key-orange);
+      border-bottom-color: rgba(235, 77, 20, 0.28);
+    }
+
+    .spec-thesis p {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 12.6px;
+      line-height: 1.48;
+      color: var(--ink-dark);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0 14px;
+    }
+
+    .spec-col {
+      padding: 10px 11px;
+      border: 1px solid rgba(32, 37, 33, 0.18);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .spec-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 10.2px;
+      line-height: 1.42;
+      color: #2c332d;
+    }
+
+    .spec-list strong {
+      color: var(--ink-forest);
+      font-weight: 700;
+    }
+
+    .spec-col.is-aws .spec-list strong {
+      color: #b8370b;
+    }
+
+    .spec-note {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid rgba(32, 37, 33, 0.14);
+      font-size: 9.2px;
+      line-height: 1.38;
+      color: var(--ink-mid);
+    }
+
+    .spec-footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--silk-line);
+    }
+
+    .spec-foot-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spec-author-tag {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-forest);
+    }
+
+    .spec-author-copy {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      line-height: 1.46;
+      color: #2f3630;
+    }
+
+    .spec-cta-well {
+      background: var(--well-bg);
+      padding: 3px;
+      border-radius: 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.72);
+      justify-self: end;
+    }
+
+    .spec-foot-meta {
+      font-size: 8.6px;
+      letter-spacing: 0.08em;
+      color: var(--ink-mid);
+      line-height: 1.45;
+    }
+
+    .spec-cta-well {
+      background: var(--well-bg);
+      padding: 3px;
+      border-radius: 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .spec-cta-key {
+      text-decoration: none;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--key-orange-hi) 0%, var(--key-orange) 100%);
+      color: #fff6ee;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 0 #a33009, 0 4px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.14s ease;
+    }
+
+    .spec-cta-key:hover {
+      filter: brightness(1.05);
+    }
+
+    .spec-cta-key:active {
+      transform: translateY(1.8px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #8a2706;
+    }
+
+    .spec-cta-key .k-main {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+    }
+
+    .spec-cta-key .k-sub {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.08em;
+      opacity: 0.86;
+    }
+
+    @media (max-width: 920px) {
+      .control-deck { grid-template-columns: 1fr; gap: 16px; }
+      .zone-local {
+        padding-right: 0;
+        border-right: 0;
+        box-shadow: none;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(32, 37, 33, 0.18);
+      }
+      .zone-aws { padding-left: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .spec-grid { grid-template-columns: 1fr; }
+      .spec-footer { grid-template-columns: 1fr; gap: 12px; }
+      .spec-cta-well { justify-self: start; }
+      .spec-sheet { padding: 14px 14px 13px; }
+    }
+
+    @media (max-width: 560px) {
+      .chassis { padding: 14px 12px 12px; }
+      .top-band { grid-template-columns: 1fr; gap: 10px; }
+      .top-right-tools { justify-content: space-between; }
+      .local-body { grid-template-columns: 1fr; gap: 14px; }
+      .analog-strip {
+        flex-direction: row;
+        justify-content: space-around;
+        padding-right: 0;
+        padding-bottom: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--silk-line);
+      }
+      .readout-bar { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="chassis" aria-label="SONUS S-01 Instrumento de Arquitectura">
+    <i class="corner-screw cs-tl" aria-hidden="true"></i>
+    <i class="corner-screw cs-tr" aria-hidden="true"></i>
+    <i class="corner-screw cs-bl" aria-hidden="true"></i>
+    <i class="corner-screw cs-br" aria-hidden="true"></i>
+
+    <!-- HEADER STRIP -->
+    <header class="top-band">
+      <div class="brand-block">
+        <div class="brand-row">
+          <h1 class="wordmark">SONUS<span class="dot">.</span></h1>
+          <span class="subtitle">INSTRUMENTO DE ARQUITECTURA · LOCAL-FIRST + AWS OFFLOAD</span>
+        </div>
+      </div>
+      <div class="top-right-tools">
+        <div class="info-key-well">
+          <button class="info-hw-key" id="btnOpenSpec" aria-haspopup="dialog" aria-controls="specModal" aria-expanded="false">
+            <i class="info-dot" aria-hidden="true"></i>
+            <span>FICHA / INFO</span>
+          </button>
+        </div>
+        <div class="speaker-grille" id="speakerGrille" aria-hidden="true">
+          <svg id="speakerSvg" viewBox="0 0 144 42"></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- RECESSED OLED DISPLAY + SILKSCREEN GUIDE STRIP -->
+    <section class="display-wrap" aria-label="Pantalla OLED de arquitectura en doble estrato">
+      <div class="display-bezel">
+        <div class="oled" id="oled">
+          <!-- Top Telemetry Bar -->
+          <div class="telemetry-bar">
+            <div class="tel-group">
+              <span class="status-pill">
+                <i class="oled-dot" id="edgeDot"></i>
+                <span id="edgeStatus">BORDE: EN ESPERA</span>
+              </span>
+              <span class="track-tag" id="trackTag">CASO 01 · NOCTURNE IN D [CACHÉ ROOM]</span>
+            </div>
+
+            <div class="tel-group">
+              <span class="meter">FFT <span class="meter-blocks" id="fftMeter">■■■■<span class="off">□</span></span></span>
+              <span class="meter">LAT <span class="meter-blocks orange" id="latMeter">■■■<span class="off">□□</span></span></span>
+              <span class="mood-pill" id="moodPill">MOOD: BASE LOCAL</span>
+            </div>
+
+            <div class="tel-group">
+              <span class="aws-tel" id="awsTel">AWS: LISTO</span>
+              <span class="bg-badge">[2.º PLANO]</span>
+            </div>
+          </div>
+
+          <!-- Dual-Stratum Micro-Glyph SVG Coordinate Field -->
+          <div class="field-wrap">
+            <svg id="archField" viewBox="0 0 1040 318" role="group" aria-label="Diagrama interactivo de arquitectura Sonus"></svg>
+          </div>
+
+          <!-- Bottom 2-Line Technical Readout -->
+          <div class="readout-bar" aria-live="polite">
+            <span class="readout-badge" id="readoutBadge">SONUS // LISTO</span>
+            <span class="readout-desc" id="readoutDesc">Estado inicial en reposo. Pulsa PLAY para arrancar en local, o elige un escenario de AWS (HIT 200 / MISS 202 / FALLO) para armar una ruta.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleek single-line silkscreen guide strip directly beneath OLED bezel -->
+      <div class="bezel-guide-strip">
+        <span><strong>INSPECCIÓN EN VIVO</strong> · Pulsa cualquier nodo en pantalla para revelar payloads y conexiones sin detener la música.</span>
+      </div>
+    </section>
+
+    <!-- PHYSICAL CONTROL DECK: 68% LOCAL CORE / 32% AWS OFFLOAD -->
+    <div class="control-deck">
+      <!-- ZONE 01: NÚCLEO LOCAL · ANDROID (68%) -->
+      <section class="zone zone-local" aria-label="Núcleo Local Android">
+        <div class="zone-header">
+          <span>01 // NÚCLEO LOCAL · ANDROID</span>
+          <span class="zone-badge">AUTÓNOMO EN EL BORDE</span>
+        </div>
+
+        <div class="local-body">
+          <!-- Left Analog Strip: VOLUMEN Knob + SEÑAL FFT Fader -->
+          <div class="analog-strip">
+            <div class="knob-module">
+              <span class="silk-label">VOLUMEN</span>
+              <div class="knob-dial" id="volKnob" role="slider" tabindex="0" aria-label="Volumen maestro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78">
+                <div class="knob-cap" id="volCap"></div>
+              </div>
+              <span class="silk-val" id="volVal">78%</span>
+              <span class="silk-legend">Nivel de salida</span>
+            </div>
+
+            <div class="fader-module">
+              <span class="silk-label">SEÑAL FFT</span>
+              <div class="fader-housing" id="sigFader" role="slider" tabindex="0" aria-label="Empuja energía al Visualizer y GLSL" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76">
+                <div class="fader-ticks" aria-hidden="true"></div>
+                <div class="fader-slot"><div class="fader-thumb" id="sigThumb"></div></div>
+              </div>
+              <span class="silk-val" id="sigVal">76%</span>
+              <span class="silk-legend">Empuja energía al Visualizer y GLSL</span>
+            </div>
+          </div>
+
+          <!-- Right Area: Crisp 2x2 Grid of 4 Machined Keys -->
+          <div class="key-matrix-2x2">
+            <!-- 1. Top-Left: PLAY -->
+            <div class="key-unit">
+              <div class="led-row"><i class="led-hole" id="ledPlay"></i><span class="led-tag">MOTOR</span></div>
+              <div class="key-well">
+                <button class="hw-key" id="btnPlay" aria-pressed="false">
+                  <span class="k-main" id="playMain">PLAY</span>
+                  <span class="k-sub" id="playSub">MEDIA3 · BORDE</span>
+                </button>
+              </div>
+              <span class="silk-legend">Arranca audio, FFT y shader sin usar AWS</span>
+            </div>
+
+            <!-- 2. Top-Right: 2.º PLANO -->
+            <div class="key-unit">
+              <div class="led-row"><i class="led-hole" id="ledBg"></i><span class="led-tag">DESACOPLE</span></div>
+              <div class="key-well">
+                <button class="hw-key" id="btnBg" aria-pressed="false">
+                  <span class="k-main">2.º PLANO</span>
+                  <span class="k-sub">SIN COMPOSE</span>
+                </button>
+              </div>
+              <span class="silk-legend">Apaga UI y shader; PlaybackService sigue</span>
+            </div>
+
+            <!-- 3. Bottom-Left: OTRA PISTA -->
+            <div class="key-unit">
+              <div class="led-row"><i class="led-hole" id="ledTrack"></i><span class="led-tag">ESCENARIO</span></div>
+              <div class="key-well">
+                <button class="hw-key" id="btnTrack">
+                  <span class="k-main">OTRA PISTA</span>
+                  <span class="k-sub">CASO <span class="case-num active" id="cNum0">01</span> · <span class="case-num" id="cNum1">02</span> · <span class="case-num" id="cNum2">03</span></span>
+                </button>
+              </div>
+              <span class="silk-legend">Cambia de canción y de dificultad para hallar su letra</span>
+            </div>
+
+            <!-- 4. Bottom-Right: CASCADA -->
+            <div class="key-unit">
+              <div class="led-row"><i class="led-hole" id="ledCascade"></i><span class="led-tag">REPOSITORY</span></div>
+              <div class="key-well">
+                <button class="hw-key" id="btnCascade">
+                  <span class="k-main">CASCADA</span>
+                  <span class="k-sub">ROOM → API → JSOUP</span>
+                </button>
+              </div>
+              <span class="silk-legend">Busca la letra en orden antes de tocar AWS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONE 02: BAHÍA AUXILIAR · AWS OFFLOAD (32%) -->
+      <section class="zone zone-aws" aria-label="Bahía Auxiliar AWS Offload">
+        <div class="aws-bay" id="awsBay">
+          <div class="zone-header">
+            <span>02 // BAHÍA AUXILIAR · AWS OFFLOAD</span>
+            <span class="zone-badge">COPROCESADOR IA</span>
+          </div>
+
+          <!-- Top Row: AWS LINK Toggle + LATENCIA IA Knob -->
+          <div class="aws-top-row">
+            <div class="breaker-unit">
+              <div class="led-row"><i class="led-hole on-green" id="ledAws"></i><span class="led-tag">AWS LINK</span></div>
+              <button class="breaker-well" id="btnAwsLink" role="switch" aria-checked="true" aria-label="Interruptor AWS LINK">
+                <span class="breaker-track"><span>OFF</span><span>ON</span></span>
+                <span class="breaker-thumb" id="awsThumb">ON</span>
+              </button>
+              <span class="silk-legend" style="text-align:left">Corta la nube: la música no se detiene</span>
+            </div>
+
+            <div class="knob-module">
+              <span class="silk-label">LATENCIA IA</span>
+              <div class="knob-dial orange" id="latKnob" role="slider" tabindex="0" aria-label="Latencia de DeepSeek" aria-valuemin="2" aria-valuemax="6" aria-valuenow="3.5">
+                <div class="knob-cap" id="latCap"></div>
+              </div>
+              <span class="silk-val" id="latVal">3.5s</span>
+              <span class="silk-legend">Simula la demora real de DeepSeek</span>
+            </div>
+          </div>
+
+          <!-- Middle Row: 3-Way Scenario Selector -->
+          <div class="scenario-strip" role="radiogroup" aria-label="Escenario de respuesta AWS">
+            <div class="scenario-head">SIMULAR RESPUESTA DE AWS</div>
+            <div class="scenario-leds">
+              <div class="scenario-led-cell"><i class="led-hole" id="ledHit"></i></div>
+              <div class="scenario-led-cell"><i class="led-hole" id="ledMiss"></i></div>
+              <div class="scenario-led-cell"><i class="led-hole" id="ledFault"></i></div>
+            </div>
+            <div class="scenario-well">
+              <button class="sc-key" role="radio" aria-checked="false" data-scenario="hit"><span>HIT 200</span><small>DYNAMODB</small></button>
+              <button class="sc-key" role="radio" aria-checked="false" data-scenario="miss"><span>MISS 202</span><small>SQS + POLL</small></button>
+              <button class="sc-key" role="radio" aria-checked="false" data-scenario="fault"><span>FALLO</span><small>COLA DLQ</small></button>
+            </div>
+            <div class="scenario-legends">
+              <span class="silk-legend">Caché lista: vuelve al instante</span>
+              <span class="silk-legend">Encola en SQS y consulta sin trabar</span>
+              <span class="silk-legend">Error de IA aislado en cola muerta</span>
+            </div>
+          </div>
+
+          <!-- Fine silkscreen bus linking the 3-way selector to ANALIZAR MOOD -->
+          <div class="aws-silk-link" aria-hidden="true">
+            <svg viewBox="0 0 260 20" preserveAspectRatio="none">
+              <path d="M43 1 V8 H217 V1 M130 1 V17" fill="none" stroke="rgba(235, 77, 20, 0.52)" stroke-width="1.25"/>
+              <path d="M126 13.5 L130 18.5 L134 13.5" fill="none" stroke="rgba(235, 77, 20, 0.78)" stroke-width="1.35"/>
+            </svg>
+          </div>
+
+          <!-- Bottom Row: Signal-Orange ANALIZAR MOOD Trigger -->
+          <div class="mood-trigger-wrap">
+            <div class="key-unit">
+              <div class="led-row"><i class="led-hole" id="ledMood"></i><span class="led-tag">DISPARADOR</span></div>
+              <div class="key-well">
+                <button class="hw-key orange" id="btnMood">
+                  <span class="k-main">ANALIZAR MOOD</span>
+                  <span class="k-sub" id="moodSub">ELIGE ESCENARIO</span>
+                </button>
+              </div>
+              <span class="silk-legend">Envía metadatos a AWS para mutar el audio</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SERVICE MANUAL / TECHNICAL SPEC SHEET POPUP -->
+  <div class="spec-backdrop" id="specModal" role="dialog" aria-modal="true" aria-labelledby="specModalTitle" aria-hidden="true">
+    <article class="spec-sheet">
+      <header class="spec-header">
+        <div>
+          <div class="spec-kicker">MANUAL DE SERVICIO // FICHA TÉCNICA</div>
+          <h2 class="spec-title" id="specModalTitle">SONUS<span class="dot">.</span> — ARQUITECTURA DEL PROYECTO</h2>
+          <div class="spec-subtitle">ANDROID FULL-STACK (KOTLIN) + AWS SERVERLESS OFFLOAD</div>
+        </div>
+        <div class="spec-close-well">
+          <button class="spec-close-key" id="btnCloseSpec" aria-label="Cerrar ficha técnica">
+            <span>CERRAR [ESC]</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="spec-thesis" aria-label="Contexto y tesis de ingeniería">
+        <div class="spec-sec-label">
+          <span>01 // TESIS: LOCAL-FIRST + CLOUD OFFLOADING SELECTIVO</span>
+          <span>DEUDA DE FALLO MÍNIMA</span>
+        </div>
+        <p>
+          <strong>Sonus</strong> no sigue el modelo cliente-servidor clásico. Es un <em>Rich Client</em> autónomo en Android donde el audio, el análisis FFT, los shaders y las letras viven en el borde; AWS actúa solo como coprocesador auxiliar para cargas de IA. Si la nube cae, el reproductor sigue funcionando sin cortes.
+        </p>
+      </section>
+
+      <div class="spec-grid">
+        <section class="spec-col" aria-label="Estructura del cliente Android">
+          <div class="spec-sec-label">
+            <span>02 // FRONTEND FUERTE · KOTLIN</span>
+            <span>MULTI-MÓDULO</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>:app</strong> — Jetpack Compose UI, ViewModels (<code>StateFlow</code>), <code>Media3 PlaybackService</code> y OpenGL/GLSL Shaders.</li>
+            <li><strong>:domain</strong> — Módulo Kotlin JVM puro con modelos, interfaces de repositorio/controller y casos de uso sin dependencias Android.</li>
+            <li><strong>:data</strong> — Room, DataStore, Retrofit, Jsoup, implementación Media3 e inyección Hilt DI.</li>
+            <li><strong>Resolución directa</strong> — Repository + <em>Chain of Responsibility</em> contra caché local y APIs directas: <strong>LRCLIB, Genius, Last.fm, MusicBrainz y ccMixter</strong>.</li>
+          </ul>
+          <div class="spec-note">
+            Nota real de código: Clean Architecture pragmática (existen fugas puntuales de <code>:data</code> hacia <code>:app</code>).
+          </div>
+        </section>
+
+        <section class="spec-col is-aws" aria-label="Arquitectura del backend AWS">
+          <div class="spec-sec-label aws-accent">
+            <span>03 // BACKEND AUXILIAR · AWS</span>
+            <span>$0 EN REPOSO</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>Entrada</strong> — API Gateway HTTP v2 con <code>x-api-key</code> hacia <strong>Lambda Receptor (JVM 17)</strong>.</li>
+            <li><strong>Cache-Aside</strong> — DynamoDB devuelve <code>200 OK</code> al instante en Cache HIT; en MISS guarda <code>PENDING</code> y responde <code>202 Accepted</code>.</li>
+            <li><strong>Load Leveling</strong> — <strong>SQS + DLQ</strong> absorbe los 3–8 s de latencia del LLM sin bloquear al cliente móvil.</li>
+            <li><strong>Workers IA</strong> — <strong>Lambda Mood</strong> (estado de ánimo) y <strong>Lambda Lyrics</strong> (análisis de letras) consultan <strong>DeepSeek API</strong> con metadatos textuales.</li>
+          </ul>
+          <div class="spec-note">
+            Solo viajan metadatos y texto; nunca se envía audio ni señal FFT a la nube.
+          </div>
+        </section>
+      </div>
+
+      <footer class="spec-footer">
+        <div class="spec-foot-meta">
+          <div class="spec-author-tag">NOTA DE AUTOR</div>
+          <p class="spec-author-copy">
+            Quise deconstruir cómo pienso la ingeniería usando el lenguaje del diseño industrial y los equipos de sonido y mezcla: tactilidad, jerarquía y cero adornos. Aquí invertí la regla: la función sigue a la forma, lo que me obligó a inventar mecánicas nuevas para explicar el software. Como en el proyecto, la música es algo personal que transmite y actúa como testigo real: si apagas AWS y el pulso sigue vivo, entendiste Sonus.
+          </p>
+        </div>
+        <div class="spec-cta-well">
+          <a class="spec-cta-key" href="https://sonus.uptodown.com/android" target="_blank" rel="noopener noreferrer">
+            <span class="k-main">VER PROYECTO ↗</span>
+            <span class="k-sub">SONUS · UPTODOWN ANDROID</span>
+          </a>
+        </div>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SONUS // S-01 — ARCHITECTURAL INSTRUMENT ENGINE
+       ========================================================================== */
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      /* ---------- 1. Three Concrete Architectural Test Tracks ---------- */
+      const TRACKS = [
+        {
+          id: 0,
+          caseCode: "CASO 01",
+          name: "NOCTURNE IN D",
+          styleTag: "LENTA · PROFUNDA",
+          caseBadge: "CACHÉ ROOM",
+          humanSource: "Letra guardada en el teléfono",
+          readyChainText: "LETRA EN TELÉFONO · ROOM",
+          bpm: 68,
+          moodName: "NOCTURNE",
+          moodColor: "#8be9fd",
+          resolveStop: 0, // 0 = ROOM, 1 = LRCLIB, 2 = JSOUP
+          resolveMs: "4 ms",
+          resolveDetail: "Encontrada al instante en el teléfono (Room SQLite, 4 ms). Cero tráfico de red y sin tocar AWS.",
+          chords: [
+            { bass: 73.42, pad: [146.83, 174.61, 220.00, 261.63], mood: [329.63, 392.00, 523.25, 659.25] },
+            { bass: 58.27, pad: [116.54, 174.61, 220.00, 293.66], mood: [349.23, 440.00, 523.25, 659.25] },
+            { bass: 98.00, pad: [196.00, 233.08, 293.66, 349.23], mood: [392.00, 440.00, 587.33, 698.46] },
+            { bass: 65.41, pad: [130.81, 196.00, 220.00, 293.66], mood: [329.63, 392.00, 493.88, 659.25] }
+          ],
+          scale: [293.66, 329.63, 349.23, 392.00, 440.00, 523.25, 587.33]
+        },
+        {
+          id: 1,
+          caseCode: "CASO 02",
+          name: "AMBER DRIFT",
+          styleTag: "RÍTMICA · GROOVE",
+          caseBadge: "API LRCLIB",
+          humanSource: "Letra en buscador de internet",
+          readyChainText: "LETRA EN INTERNET · LRCLIB",
+          bpm: 96,
+          moodName: "DRIFT",
+          moodColor: "#fbbf24",
+          resolveStop: 1,
+          resolveMs: "180 ms",
+          resolveDetail: "No estaba en el teléfono → encontrada en internet vía LRCLIB (180 ms), sin rastreo web ni backend AWS.",
+          chords: [
+            { bass: 87.31, pad: [174.61, 220.00, 261.63, 329.63], mood: [392.00, 440.00, 523.25, 659.25] },
+            { bass: 98.00, pad: [196.00, 246.94, 293.66, 329.63], mood: [392.00, 493.88, 587.33, 739.99] },
+            { bass: 82.41, pad: [164.81, 196.00, 246.94, 293.66], mood: [329.63, 440.00, 493.88, 659.25] },
+            { bass: 110.00, pad: [164.81, 196.00, 246.94, 261.63], mood: [392.00, 493.88, 523.25, 659.25] }
+          ],
+          scale: [349.23, 392.00, 440.00, 493.88, 523.25, 659.25, 698.46]
+        },
+        {
+          id: 2,
+          caseCode: "CASO 03",
+          name: "SOLAR VELVET",
+          styleTag: "BRILLANTE · ÁGIL",
+          caseBadge: "SCRAPING JSOUP",
+          humanSource: "Canción difícil (rastreo web)",
+          readyChainText: "RASTREO WEB · JSOUP",
+          bpm: 118,
+          moodName: "LUMINOUS",
+          moodColor: "#c8fa00",
+          resolveStop: 2,
+          resolveMs: "640 ms",
+          resolveDetail: "No estaba en el teléfono ni en LRCLIB → el móvil rastrea la página web con Jsoup (640 ms) sin tocar AWS.",
+          chords: [
+            { bass: 110.00, pad: [220.00, 277.18, 329.63, 415.30], arp: [220.00, 329.63, 415.30, 493.88], mood: [554.37, 659.25, 830.61, 987.77] },
+            { bass: 92.50, pad: [185.00, 220.00, 277.18, 329.63], arp: [185.00, 277.18, 329.63, 440.00], mood: [554.37, 659.25, 739.99, 880.00] },
+            { bass: 146.83, pad: [293.66, 369.99, 440.00, 554.37], arp: [293.66, 369.99, 440.00, 554.37], mood: [659.25, 739.99, 880.00, 1108.73] },
+            { bass: 164.81, pad: [246.94, 329.63, 415.30, 493.88], arp: [246.94, 329.63, 415.30, 554.37], mood: [659.25, 830.61, 987.77, 1318.51] }
+          ],
+          scale: [440.00, 493.88, 554.37, 587.33, 659.25, 739.99, 830.61]
+        }
+      ];
+
+      /* ---------- 2. Architecture Nodes & Causal Edges ---------- */
+      const NODES = [
+        {
+          id: "compose", stratum: "edge", name: "COMPOSE / VM", sub: "StateFlow UI", x: 96, y: 62,
+          chips: [":domain JVM puro", "StateFlow", "Fuga :data→:app"],
+          desc: "Clean Architecture pragmática con MVVM unidireccional. :domain es Kotlin JVM puro, aunque existen fugas reales de :data hacia :app que rompen parcialmente la regla de dependencia."
+        },
+        {
+          id: "media3", stratum: "edge", name: "MEDIA3", sub: "PlaybackSvc", x: 266, y: 62,
+          chips: ["PlaybackService", "ExoPlayer", "AudioSessionID"],
+          desc: "Motor autónomo de reproducción desacoplado de Compose. Sigue sonando en 2.º plano aunque la UI se destruya o AWS esté caído."
+        },
+        {
+          id: "fft", stratum: "edge", name: "VISUALIZER FFT", sub: "AudioSession", x: 444, y: 62,
+          chips: ["BASS / MID / HIGH", "AnalyserNode", "60 fps"],
+          desc: "Observa la sesión de audio local mediante FFT en tiempo real. Agrupa bins espectrales en bandas energéticas que alimentan los uniforms del shader."
+        },
+        {
+          id: "shader", stratum: "edge", name: "GLSL SHADER", sub: "OpenGL ES", x: 626, y: 62,
+          chips: ["OpenGL ES", "uTime / uEnergy", "Preset Mode"],
+          desc: "Renderiza geometría reactiva en GPU local. La IA de AWS solo selecciona un preset visual (NOCTURNE / DRIFT / LUMINOUS), nunca genera código GLSL."
+        },
+        {
+          id: "room", stratum: "edge", name: "ROOM", sub: "Caché local", x: 798, y: 62,
+          chips: ["SQLite Local", "Track History", "Lyrics Cache"],
+          desc: "Primer eslabón de la Chain of Responsibility. Resuelve letras e historial desde disco en ~4 ms sin usar red ni backend."
+        },
+        {
+          id: "datastore", stratum: "edge", name: "DATASTORE", sub: "Checkpoint", x: 944, y: 62,
+          chips: ["Preferences", "Checkpoint ms", "Async I/O"],
+          desc: "Persiste checkpoints de reproducción de forma asíncrona para restaurar la sesión exacta al reabrir Sonus."
+        },
+        // LOWER STRATUM — AWS SERVERLESS ORBIT
+        {
+          id: "apigw", stratum: "aws", name: "API GW v2", sub: "HTTP + Key", x: 96, y: 262,
+          chips: ["HTTP API v2", "x-api-key", "POST /mood"],
+          desc: "Puerta HTTPS autenticada con x-api-key. Recibe solo metadatos textuales (título, artista, género); nunca audio ni FFT."
+        },
+        {
+          id: "receptor", stratum: "aws", name: "RECEPTOR", sub: "Lambda JVM17", x: 266, y: 262,
+          chips: ["JVM 17", "Cache-Aside", "HTTP 200 / 202"],
+          desc: "Lambda receptora: en Cache HIT en DynamoDB devuelve 200 OK al instante; en MISS registra PENDING, encola en SQS y responde 202 Accepted + requestId."
+        },
+        {
+          id: "sqs", stratum: "aws", name: "SQS + DLQ", sub: "Cola async", x: 444, y: 262,
+          chips: ["Load Leveling", "Async Queue", "DLQ Fallback"],
+          desc: "Desacopla la latencia del LLM (2–6 s) del cliente móvil. Si el worker falla tras reintentos, el mensaje se aísla en la Dead Letter Queue."
+        },
+        {
+          id: "worker", stratum: "aws", name: "LAMBDA MOOD", sub: "Worker IA", x: 626, y: 262,
+          chips: ["Event Source Map", "Prompt + JSON", "Async Worker"],
+          desc: "Worker asíncrono disparado por SQS. Consulta DeepSeek con metadatos, parsea la respuesta y actualiza DynamoDB a COMPLETED."
+        },
+        {
+          id: "deepseek", stratum: "aws", name: "DEEPSEEK", sub: "LLM Metadatos", x: 798, y: 262,
+          chips: ["Solo Metadatos", "2–6 s Latencia", "Sin Audio/FFT"],
+          desc: "Inferencia semántica y emocional sobre letras y metadatos. Su demora variable justifica el patrón 202 Accepted + SQS."
+        },
+        {
+          id: "dynamodb", stratum: "aws", name: "DYNAMODB", sub: "Cache / Estado", x: 944, y: 262,
+          chips: ["PENDING / DONE", "Cache TTL", "Mood History"],
+          desc: "Almacena caché de resultados, estado de solicitudes asíncronas e historial de Mood con costo cero en reposo."
+        }
+      ];
+
+      const EDGES = [
+        { from: "compose", to: "media3", label: "PlayerController", kind: "edge" },
+        { from: "media3", to: "fft", label: "AudioSessionID", kind: "edge" },
+        { from: "fft", to: "shader", label: "magnitudes → uniforms", kind: "edge" },
+        { from: "media3", to: "room", label: "historial / caché", kind: "edge" },
+        { from: "media3", to: "datastore", label: "checkpoint ms", kind: "edge" },
+        { from: "compose", to: "apigw", label: "POST /mood (metadatos)", kind: "cross" },
+        { from: "dynamodb", to: "shader", label: "COMPLETED → Preset Mode", kind: "cross" },
+        { from: "apigw", to: "receptor", label: "HTTP v2", kind: "aws" },
+        { from: "receptor", to: "dynamodb", label: "Cache-Aside / PENDING", kind: "aws" },
+        { from: "receptor", to: "sqs", label: "enqueue 202", kind: "aws" },
+        { from: "sqs", to: "worker", label: "Event Source Mapping", kind: "aws" },
+        { from: "worker", to: "deepseek", label: "prompt metadatos", kind: "aws" },
+        { from: "worker", to: "dynamodb", label: "write COMPLETED", kind: "aws" }
+      ];
+
+      const CHAIN_STAGES = [
+        { id: 0, label: "1. ROOM · SQLITE", x: 295 },
+        { id: 1, label: "2. LRCLIB / API", x: 500 },
+        { id: 2, label: "3. JSOUP SCRAPER", x: 705 }
+      ];
+
+      /* ---------- 3. Global State ---------- */
+      const state = {
+        playing: false,
+        backgroundMode: false, // 2.º PLANO (UI/Compose suspended, Media3 keeps playing)
+        awsLinked: true,
+        scenario: null,        // null (Estado 0 limpio) | 'hit' | 'miss' | 'fault'
+        trackIndex: 0,
+        vol: 78,
+        signal: 76,
+        latency: 3.5,
+        selectedId: null,
+        activeMood: null,
+        awsPhase: "IDLE",      // 'IDLE' | 'HIT' | 'POLLING' | 'COMPLETED' | 'DLQ' | 'OFFLINE'
+        awsLitNodes: new Set(),
+        awsFaultDlq: false,
+        awsHazardFlash: false,
+        packet: null,
+        chainHintVisible: false, // Clean State 0 until user switches track or runs cascade
+        chainStates: ["idle", "idle", "idle"], // 'idle' | 'miss' | 'hit'
+        chainResultText: "EN ESPERA",
+        trackBanner: null,
+        roomFlash: false,
+        datastoreFlash: false,
+        beatPulse: 0
+      };
+
+      let cascadeTimers = [];
+      let awsTimers = [];
+      let pollingInterval = null;
+      let trackBannerTimer = null;
+      let animTime = 0;
+      let lastFrame = performance.now();
+
+      /* ========================================================================
+         4. WARM POLYPHONIC WEB AUDIO ENGINE + REAL ANALYSERNODE
+         ======================================================================== */
+      const AudioEngine = {
+        ctx: null,
+        localBus: null,
+        moodBus: null,
+        voiceBus: null,
+        moodVoiceBus: null,
+        liveLensLP: null,
+        signalLP: null,
+        delayNode: null,
+        delayFeedback: null,
+        delayLP: null,
+        delayWet: null,
+        compressor: null,
+        analyser: null,
+        masterGain: null,
+        freqData: null,
+        schedulerTimer: null,
+        nextNoteTime: 0,
+        stepIndex: 0,
+        noiseBuffer: null,
+
+        init() {
+          if (this.ctx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+
+          this.localBus = this.ctx.createGain();
+          this.localBus.gain.value = 0.85;
+
+          this.moodBus = this.ctx.createGain();
+          this.moodBus.gain.value = 0.0001;
+
+          this.voiceBus = this.ctx.createGain();
+          this.voiceBus.gain.value = 1;
+          this.voiceBus.connect(this.localBus);
+
+          this.moodVoiceBus = this.ctx.createGain();
+          this.moodVoiceBus.gain.value = 1;
+          this.moodVoiceBus.connect(this.moodBus);
+
+          this.liveLensLP = this.ctx.createBiquadFilter();
+          this.liveLensLP.type = "lowpass";
+          this.liveLensLP.frequency.value = 14000;
+          this.liveLensLP.Q.value = 0.8;
+
+          this.signalLP = this.ctx.createBiquadFilter();
+          this.signalLP.type = "lowpass";
+          this.signalLP.frequency.value = this.signalToFreq(state.signal);
+          this.signalLP.Q.value = 1.1;
+
+          this.delayNode = this.ctx.createDelay(1.2);
+          this.delayNode.delayTime.value = 0.36;
+          this.delayLP = this.ctx.createBiquadFilter();
+          this.delayLP.type = "lowpass";
+          this.delayLP.frequency.value = 2100;
+          this.delayFeedback = this.ctx.createGain();
+          this.delayFeedback.gain.value = 0.34;
+          this.delayWet = this.ctx.createGain();
+          this.delayWet.gain.value = 0.28;
+
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -16;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 4;
+          this.compressor.attack.value = 0.01;
+          this.compressor.release.value = 0.22;
+
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 256;
+          this.analyser.smoothingTimeConstant = 0.78;
+          this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = (state.vol / 100) * 0.72;
+
+          this.localBus.connect(this.liveLensLP);
+          this.moodBus.connect(this.liveLensLP);
+          this.liveLensLP.connect(this.signalLP);
+
+          this.signalLP.connect(this.compressor);
+          this.signalLP.connect(this.delayNode);
+          this.delayNode.connect(this.delayLP);
+          this.delayLP.connect(this.delayFeedback);
+          this.delayFeedback.connect(this.delayNode);
+          this.delayLP.connect(this.delayWet);
+          this.delayWet.connect(this.compressor);
+
+          this.compressor.connect(this.analyser);
+          this.analyser.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+
+          const len = this.ctx.sampleRate * 0.12;
+          this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        },
+
+        async ensureReady() {
+          this.init();
+          if (this.ctx.state === "suspended") await this.ctx.resume();
+        },
+
+        signalToFreq(sig) {
+          return 340 * Math.pow(42.6, sig / 100);
+        },
+
+        setVolume(v) {
+          if (!this.ctx) return;
+          this.masterGain.gain.setTargetAtTime((v / 100) * 0.72, this.ctx.currentTime, 0.03);
+        },
+
+        setSignal(sig) {
+          if (!this.ctx) return;
+          this.signalLP.frequency.setTargetAtTime(this.signalToFreq(sig), this.ctx.currentTime, 0.04);
+          this.localBus.gain.setTargetAtTime(0.45 + (sig / 100) * 0.52, this.ctx.currentTime, 0.04);
+        },
+
+        setLiveLens(isOpen) {
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          this.liveLensLP.frequency.cancelScheduledValues(t);
+          this.liveLensLP.frequency.setValueAtTime(this.liveLensLP.frequency.value, t);
+          this.liveLensLP.frequency.exponentialRampToValueAtTime(isOpen ? 1350 : 14000, t + 0.35);
+        },
+
+        setMoodLayer(active) {
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          this.moodBus.gain.cancelScheduledValues(t);
+          this.moodBus.gain.setValueAtTime(Math.max(0.0001, this.moodBus.gain.value), t);
+          if (active) {
+            this.moodBus.gain.exponentialRampToValueAtTime(0.68, t + 1.2);
+          } else {
+            this.moodBus.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+          }
+        },
+
+        cutTrackCleanly() {
+          this.stepIndex = 0;
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+
+          // Fade out previous song's lingering voices cleanly in 35 ms
+          const oldVoice = this.voiceBus;
+          const oldMood = this.moodVoiceBus;
+          if (oldVoice) {
+            oldVoice.gain.cancelScheduledValues(t);
+            oldVoice.gain.setValueAtTime(oldVoice.gain.value, t);
+            oldVoice.gain.linearRampToValueAtTime(0.0001, t + 0.035);
+            setTimeout(() => { try { oldVoice.disconnect(); } catch (e) {} }, 70);
+          }
+          if (oldMood) {
+            oldMood.gain.cancelScheduledValues(t);
+            oldMood.gain.setValueAtTime(oldMood.gain.value, t);
+            oldMood.gain.linearRampToValueAtTime(0.0001, t + 0.035);
+            setTimeout(() => { try { oldMood.disconnect(); } catch (e) {} }, 70);
+          }
+
+          // Briefly dip delay wet/feedback so previous key tail never clashes
+          if (this.delayWet && this.delayFeedback) {
+            this.delayWet.gain.cancelScheduledValues(t);
+            this.delayWet.gain.setValueAtTime(this.delayWet.gain.value, t);
+            this.delayWet.gain.linearRampToValueAtTime(0.0001, t + 0.03);
+            this.delayWet.gain.linearRampToValueAtTime(0.28, t + 0.22);
+
+            this.delayFeedback.gain.cancelScheduledValues(t);
+            this.delayFeedback.gain.setValueAtTime(this.delayFeedback.gain.value, t);
+            this.delayFeedback.gain.linearRampToValueAtTime(0.02, t + 0.03);
+            this.delayFeedback.gain.linearRampToValueAtTime(0.34, t + 0.24);
+          }
+
+          // Fresh isolated buses for the new track
+          this.voiceBus = this.ctx.createGain();
+          this.voiceBus.gain.setValueAtTime(0.0001, t);
+          this.voiceBus.gain.linearRampToValueAtTime(1, t + 0.04);
+          this.voiceBus.connect(this.localBus);
+
+          this.moodVoiceBus = this.ctx.createGain();
+          this.moodVoiceBus.gain.setValueAtTime(1, t);
+          this.moodVoiceBus.connect(this.moodBus);
+
+          // Kick off the new song immediately without waiting for the old bar
+          this.nextNoteTime = t + 0.045;
+        },
+
+        start() {
+          this.ensureReady().then(() => {
+            if (this.schedulerTimer) return;
+            this.nextNoteTime = this.ctx.currentTime + 0.06;
+            this.schedulerTimer = setInterval(() => this.schedule(), 40);
+          });
+        },
+
+        stop() {
+          if (this.schedulerTimer) {
+            clearInterval(this.schedulerTimer);
+            this.schedulerTimer = null;
+          }
+        },
+
+        schedule() {
+          if (!this.ctx || !state.playing) return;
+          const track = TRACKS[state.trackIndex];
+          const secPer16 = 60 / track.bpm / 4;
+          this.delayNode.delayTime.setTargetAtTime((60 / track.bpm) * 0.75, this.ctx.currentTime, 0.15);
+
+          while (this.nextNoteTime < this.ctx.currentTime + 0.16) {
+            this.triggerStep(this.stepIndex, this.nextNoteTime, track, secPer16);
+            this.nextNoteTime += secPer16;
+            this.stepIndex = (this.stepIndex + 1) % 64;
+          }
+        },
+
+        triggerStep(step, time, track, dur16) {
+          const chordIdx = Math.floor(step / 16) % track.chords.length;
+          const chord = track.chords[chordIdx];
+          const stepInBar = step % 16;
+
+          if (stepInBar === 0 && step % 32 === 0) {
+            setTimeout(() => {
+              state.datastoreFlash = true;
+              setTimeout(() => { state.datastoreFlash = false; }, 260);
+            }, Math.max(0, (time - this.ctx.currentTime) * 1000));
+          }
+
+          /* --- 3 DISTINCT MUSICAL IDENTITIES --- */
+          if (track.id === 0) {
+            // CASO 01 — NOCTURNE IN D (68 BPM): Lenta, profunda, aterciopelada
+            if (stepInBar === 0) {
+              this.playPadChord(chord.pad, time, dur16 * 15.8);
+              this.playBass(chord.bass, time, dur16 * 14.5, 0.26);
+              this.playSoftKick(time, 0.34);
+              setTimeout(() => { state.beatPulse = 1.0; }, Math.max(0, (time - this.ctx.currentTime) * 1000));
+            }
+            if (stepInBar === 8) {
+              this.playSoftKick(time, 0.16);
+              setTimeout(() => { state.beatPulse = 0.7; }, Math.max(0, (time - this.ctx.currentTime) * 1000));
+            }
+          } else if (track.id === 1) {
+            // CASO 02 — AMBER DRIFT (96 BPM): Pulso rítmico groove, Rhodes cálido y bajo sincopado
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              this.playElectricChord(chord.pad, time, dur16 * (stepInBar === 0 ? 5.2 : 3.4));
+            }
+            if (stepInBar === 0 || stepInBar === 3 || stepInBar === 8 || stepInBar === 11) {
+              this.playBass(chord.bass * (stepInBar === 11 ? 1.5 : 1), time, dur16 * 2.6, 0.25);
+            }
+            if (stepInBar % 4 === 0) {
+              this.playSoftKick(time, stepInBar === 0 ? 0.36 : 0.26);
+              setTimeout(() => { state.beatPulse = 1.0; }, Math.max(0, (time - this.ctx.currentTime) * 1000));
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              this.playRimShot(time, 0.11);
+            }
+            if (stepInBar % 2 === 1) {
+              this.playBrushHat(time, 0.065);
+            }
+          } else {
+            // CASO 03 — SOLAR VELVET (118 BPM): Brillante, ágil y arpegiada en modo mayor
+            if (stepInBar === 0) {
+              this.playPadChord(chord.pad, time, dur16 * 15.2, 0.048, 1850);
+            }
+            if (stepInBar % 2 === 0 && chord.arp) {
+              const arpNote = chord.arp[(stepInBar / 2) % chord.arp.length];
+              this.playPluckArp(arpNote, time, dur16 * 2.4);
+            }
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 8 || stepInBar === 14) {
+              this.playBass(chord.bass * (stepInBar === 14 ? 1.25 : 1), time, dur16 * 2.2, 0.23);
+            }
+            if (stepInBar === 0 || stepInBar === 4 || stepInBar === 8 || stepInBar === 12) {
+              this.playSoftKick(time, stepInBar === 0 ? 0.34 : 0.24);
+              setTimeout(() => { state.beatPulse = 1.0; }, Math.max(0, (time - this.ctx.currentTime) * 1000));
+            }
+            if (stepInBar % 2 === 0) {
+              this.playBrushHat(time, stepInBar % 4 === 2 ? 0.08 : 0.04);
+            }
+          }
+
+          /* --- COGNITIVE AWS MOOD OVERLAY --- */
+          if (track.moodName === "NOCTURNE") {
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 12) {
+              const note = chord.mood[(stepInBar / 6) % chord.mood.length];
+              this.playMoodBell(note, time, dur16 * 8, true);
+            }
+          } else if (track.moodName === "DRIFT") {
+            if (stepInBar % 4 === 0) {
+              const note = chord.mood[(stepInBar / 4) % chord.mood.length];
+              this.playMoodArp(note, time, dur16 * 5.2, "triangle");
+            }
+          } else {
+            if (stepInBar % 2 === 0) {
+              const note = chord.mood[(stepInBar / 2) % chord.mood.length];
+              this.playMoodArp(note, time, dur16 * 3.2, "sine");
+            }
+          }
+        },
+
+        playPadChord(freqs, time, dur, amp = 0.068, peakFreq = 1450) {
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const lp = this.ctx.createBiquadFilter();
+            osc.type = idx % 2 === 0 ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(f, time);
+            osc.detune.setValueAtTime((idx - 1.5) * 4.5, time);
+
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(620, time);
+            lp.frequency.exponentialRampToValueAtTime(peakFreq, time + dur * 0.45);
+            lp.frequency.exponentialRampToValueAtTime(700, time + dur);
+
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(amp, time + 0.35);
+            g.gain.setValueAtTime(amp * 0.88, time + dur - 0.45);
+            g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+            osc.connect(lp);
+            lp.connect(g);
+            g.connect(this.voiceBus);
+            osc.start(time);
+            osc.stop(time + dur + 0.05);
+          });
+        },
+
+        playElectricChord(freqs, time, dur) {
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const lp = this.ctx.createBiquadFilter();
+            osc.type = idx % 2 === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(f, time);
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(2200, time);
+            lp.frequency.exponentialRampToValueAtTime(720, time + dur);
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(0.075, time + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+            osc.connect(lp);
+            lp.connect(g);
+            g.connect(this.voiceBus);
+            osc.start(time);
+            osc.stop(time + dur + 0.04);
+          });
+        },
+
+        playPluckArp(freq, time, dur) {
+          const osc = this.ctx.createOscillator();
+          const lp = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, time);
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(3200, time);
+          lp.frequency.exponentialRampToValueAtTime(680, time + dur);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(0.085, time + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.voiceBus);
+          osc.start(time);
+          osc.stop(time + dur + 0.04);
+        },
+
+        playRimShot(time, gainAmt) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(480, time);
+          osc.frequency.exponentialRampToValueAtTime(190, time + 0.04);
+          g.gain.setValueAtTime(gainAmt, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+          osc.connect(g);
+          g.connect(this.voiceBus);
+          osc.start(time);
+          osc.stop(time + 0.07);
+        },
+
+        playBass(freq, time, dur, gainAmt = 0.24) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainAmt, time + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(g);
+          g.connect(this.voiceBus);
+          osc.start(time);
+          osc.stop(time + dur + 0.04);
+        },
+
+        playSoftKick(time, gainAmt) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+          g.gain.setValueAtTime(gainAmt, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+          osc.connect(g);
+          g.connect(this.voiceBus);
+          osc.start(time);
+          osc.stop(time + 0.26);
+        },
+
+        playBrushHat(time, gainAmt) {
+          if (!this.noiseBuffer) return;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 5400;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(gainAmt, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.voiceBus);
+          src.start(time);
+        },
+
+        playMoodBell(freq, time, dur, withVibrato) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, time);
+          if (withVibrato) {
+            const lfo = this.ctx.createOscillator();
+            const lfoG = this.ctx.createGain();
+            lfo.frequency.value = 4.6;
+            lfoG.gain.value = 3.2;
+            lfo.connect(lfoG);
+            lfoG.connect(osc.frequency);
+            lfo.start(time);
+            lfo.stop(time + dur + 0.05);
+          }
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(0.11, time + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(g);
+          g.connect(this.moodVoiceBus);
+          osc.start(time);
+          osc.stop(time + dur + 0.05);
+        },
+
+        playMoodArp(freq, time, dur, type) {
+          const osc = this.ctx.createOscillator();
+          const lp = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, time);
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(2800, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(0.095, time + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.moodVoiceBus);
+          osc.start(time);
+          osc.stop(time + dur + 0.04);
+        },
+
+        playKeyClick() {
+          this.ensureReady().then(() => {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(920, t);
+            osc.frequency.exponentialRampToValueAtTime(240, t + 0.024);
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.032);
+          });
+        },
+
+        playBreakerClunk(isOn) {
+          this.ensureReady().then(() => {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(isOn ? 185 : 135, t);
+            osc.frequency.exponentialRampToValueAtTime(isOn ? 88 : 50, t + 0.085);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.11);
+          });
+        },
+
+        playTelemetryPing(degreeIdx, dur = 0.16, gainAmt = 0.075, type = "sine") {
+          this.ensureReady().then(() => {
+            const scale = TRACKS[state.trackIndex].scale;
+            const freq = scale[Math.abs(degreeIdx) % scale.length];
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(gainAmt, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          });
+        }
+      };
+
+      /* ---------- 5. Dot-Matrix Speaker Grille ---------- */
+      function buildSpeakerGrille() {
+        const svg = $("speakerSvg");
+        let dots = "";
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 18; c++) {
+            if ((r === 0 || r === 4) && (c === 0 || c === 17)) continue;
+            dots += `<circle cx="${(8 + c * 7.5).toFixed(1)}" cy="${(6.5 + r * 7.2).toFixed(1)}" r="1.65" fill="#1d221e"/>`;
+          }
+        }
+        svg.innerHTML = dots;
+      }
+
+      /* ---------- 6. Readout & Telemetry Helpers ---------- */
+      function setReadout(badge, desc, tone = "edge") {
+        const el = $("readoutBadge");
+        el.textContent = badge;
+        el.className = "readout-badge" + (tone === "aws" ? " aws" : tone === "warn" ? " warn" : "");
+        $("readoutDesc").textContent = desc;
+      }
+
+      function renderBlocks(el, filled, total = 5) {
+        let html = "";
+        for (let i = 0; i < total; i++) html += i < filled ? "■" : '<span class="off">□</span>';
+        el.innerHTML = html;
+      }
+
+      function flashLed(el, cls, ms = 260) {
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), ms);
+      }
+
+      /* ---------- 7. SVG Micro-Glyph Motifs ---------- */
+      function shaderGlyphMarkup() {
+        if (state.activeMood === "NOCTURNE") {
+          return `<g id="shaderMorph">
+            <path d="M-12 -5 Q-6 -12 0 -5 T12 -5 M-12 2 Q-6 -5 0 2 T12 2 M-12 9 Q-6 2 0 9 T12 9" fill="none" stroke="#090c0a" stroke-width="2.2"/>
+          </g>`;
+        }
+        if (state.activeMood === "DRIFT") {
+          return `<g id="shaderMorph">
+            <circle cx="0" cy="0" r="11" fill="none" stroke="#090c0a" stroke-width="2.2"/>
+            <circle cx="0" cy="0" r="6" fill="none" stroke="#090c0a" stroke-width="2"/>
+            <circle cx="0" cy="0" r="2.2" fill="#090c0a"/>
+          </g>`;
+        }
+        if (state.activeMood === "LUMINOUS") {
+          return `<g id="shaderMorph">
+            <path d="M0 -13 L3 -3 L13 0 L3 3 L0 13 L-3 3 L-13 0 L-3 -3 Z" fill="#090c0a"/>
+          </g>`;
+        }
+        return `<g id="shaderMorph">
+          <path d="M0 -11 L11 0 L0 11 L-11 0 Z" fill="none" stroke="#090c0a" stroke-width="2.6"/>
+          <rect x="-3.5" y="-3.5" width="7" height="7" fill="#090c0a"/>
+        </g>`;
+      }
+
+      function motifMarkup(node, fillColor) {
+        const bg = `<rect x="-16" y="-16" width="32" height="32" rx="2" fill="${fillColor}"/>`;
+        switch (node.id) {
+          case "compose":
+            return bg + `<rect x="-10" y="-10" width="20" height="20" fill="none" stroke="#090c0a" stroke-width="2.4"/><circle cx="0" cy="0" r="4" fill="#090c0a"/>`;
+          case "media3":
+            return bg + `<g id="media3Icon"><path d="M-6 -8 L9 0 L-6 8 Z" fill="#090c0a"/></g>`;
+          case "fft":
+            return bg + Array.from({ length: 8 }, (_, i) => {
+              const x = -13.2 + i * 3.45;
+              return `<rect id="fftBar${i}" x="${x.toFixed(1)}" y="7" width="2.3" height="5" fill="#090c0a"/>`;
+            }).join("") + `
+              <g transform="translate(21, -12)">
+                <rect x="0" y="0" width="3.2" height="9" fill="#1c2419"/>
+                <rect id="miniB" x="0" y="7" width="3.2" height="2" fill="#c8fa00"/>
+                <rect x="4.5" y="0" width="3.2" height="9" fill="#1c2419"/>
+                <rect id="miniM" x="4.5" y="7" width="3.2" height="2" fill="#c8fa00"/>
+                <rect x="9" y="0" width="3.2" height="9" fill="#1c2419"/>
+                <rect id="miniH" x="9" y="7" width="3.2" height="2" fill="#c8fa00"/>
+              </g>
+            `;
+          case "shader":
+            return bg + shaderGlyphMarkup();
+          case "room":
+            return bg + `<path d="M-10 -7 H10 M-10 0 H10 M-10 7 H10" stroke="#090c0a" stroke-width="3.2"/>`;
+          case "datastore":
+            return bg + `<rect x="-9" y="-9" width="18" height="18" fill="none" stroke="#090c0a" stroke-width="2.4"/><rect x="2" y="2" width="4.5" height="4.5" fill="#090c0a"/>`;
+          case "apigw":
+            return bg + `<path d="M-10 -3 H2 V-8.5 L11 0 L2 8.5 V3 H-10 Z" fill="#090c0a"/>`;
+          case "receptor":
+            return bg + `<path d="M0 -10 L10 0 L0 10 L-10 0 Z" fill="none" stroke="#090c0a" stroke-width="2.8"/><circle cx="0" cy="0" r="2.4" fill="#090c0a"/>`;
+          case "sqs":
+            return bg + `<path d="M-8 -9 V9 M0 -9 V9 M8 -9 V9" stroke="#090c0a" stroke-width="3.6"/>`;
+          case "worker":
+            return bg + Array.from({ length: 16 }, (_, i) => {
+              const x = -10 + (i % 4) * 5.6;
+              const y = -10 + Math.floor(i / 4) * 5.6;
+              return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="3.4" height="3.4" fill="#090c0a"/>`;
+            }).join("");
+          case "deepseek":
+            return bg + `<path d="M-10 -10 H-2 V-2 H-10 Z M2 -10 H10 V-2 H2 Z M-10 2 H-2 V10 H-10 Z M2 2 H10 V10 H2 Z" fill="#090c0a"/>`;
+          case "dynamodb":
+            return bg + `<rect x="-10" y="-9" width="8" height="18" fill="#090c0a"/><rect x="2" y="-9" width="8" height="7" fill="#090c0a"/><rect x="2" y="2" width="8" height="7" fill="#090c0a"/>`;
+          default:
+            return bg;
+        }
+      }
+
+      /* ---------- 8. Render Double-Stratum SVG Field ---------- */
+      function renderField() {
+        const svg = $("archField");
+        const sel = state.selectedId ? NODES.find((n) => n.id === state.selectedId) : null;
+        const activeEdges = sel ? EDGES.filter((e) => e.from === sel.id || e.to === sel.id) : [];
+        const relatedIds = new Set(sel ? [sel.id] : []);
+        activeEdges.forEach((e) => { relatedIds.add(e.from); relatedIds.add(e.to); });
+
+        const track = TRACKS[state.trackIndex];
+        const armedLabelMap = { hit: "HIT 200", miss: "MISS 202", fault: "FALLO DLQ" };
+        let html = `
+          <defs>
+            <pattern id="offlineHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="12" height="12" fill="rgba(9,12,10,0.82)"/>
+              <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(255,90,31,0.24)" stroke-width="3"/>
+            </pattern>
+            <marker id="arrLime" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0 0.5 L6 3.5 L0 6.5" fill="none" stroke="#c8fa00" stroke-width="1.3"/>
+            </marker>
+            <marker id="arrOrange" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0 0.5 L6 3.5 L0 6.5" fill="none" stroke="#ff5a1f" stroke-width="1.3"/>
+            </marker>
+            <marker id="arrArmed" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0 0.5 L5 3 L0 5.5" fill="none" stroke="rgba(255,90,31,0.68)" stroke-width="1.2"/>
+            </marker>
+            <marker id="arrArmedWarn" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0 0.5 L5 3 L0 5.5" fill="none" stroke="rgba(245,158,11,0.78)" stroke-width="1.2"/>
+            </marker>
+          </defs>
+        `;
+
+        // Stratum Headers
+        html += `
+          <text x="16" y="16" class="svg-stratum-label ${state.playing ? "edge-live" : ""}">01 // BORDE · ANDROID LOCAL-FIRST [SÍNCRONO / TIEMPO REAL]</text>
+          <text x="1024" y="16" text-anchor="end" class="svg-stratum-meta">${state.backgroundMode ? "UI SUSPENDIDA · MEDIA3 EN 2.º PLANO" : state.activeMood ? "MODO SHADER: " + state.activeMood : "MEDIA3 · ANALYSERNODE FFT · GLSL SHADER"}</text>
+
+          <line x1="16" y1="178" x2="356" y2="178" stroke="rgba(255,90,31,0.42)" stroke-dasharray="4 4"/>
+          <text x="520" y="181" text-anchor="middle" class="svg-boundary-text">HTTPS + x-api-key · FRONTERA ASÍNCRONA</text>
+          <line x1="684" y1="178" x2="1024" y2="178" stroke="rgba(255,90,31,0.42)" stroke-dasharray="4 4"/>
+
+          <text x="16" y="198" class="svg-stratum-label">02 // ÓRBITA · AWS SERVERLESS [EVENTUAL / COSTO $0 EN REPOSO]</text>
+          <text x="1024" y="198" text-anchor="end" class="svg-stratum-meta" fill="${!state.awsLinked || state.awsPhase === "DLQ" ? "#ff5a1f" : state.awsLitNodes.size ? "#ff5a1f" : state.scenario ? "#b07458" : "#5f6c5a"}">${!state.awsLinked ? "DESCONECTADO" : state.awsPhase === "IDLE" ? (state.scenario ? "REPOSO · $0 · ARMADO: " + armedLabelMap[state.scenario] : "REPOSO · $0") : "AWS · " + state.awsPhase}</text>
+        `;
+
+        // Baseline Signal Traces
+        const dimBase = sel ? "is-dimmed" : "";
+        html += `
+          <path class="base-trace ${dimBase}" d="M112 62 H250 M282 62 H428 M460 62 H610"/>
+          <path class="base-trace ${dimBase}" d="M266 46 V34 H798 V46 M798 34 H944 V46"/>
+          <path class="base-trace ${dimBase}" d="M112 262 H250 M282 262 H428 M460 262 H610 M642 262 H782 M814 262 H928" stroke-dasharray="3 4"/>
+        `;
+
+        // Armed Route Preview on AWS Stratum (ONLY shown after user picks HIT 200 / MISS 202 / FALLO)
+        const showArmedRoute = state.awsLinked && !sel && state.awsPhase === "IDLE" && Boolean(state.scenario);
+        const armedNodes = new Set();
+        if (showArmedRoute) {
+          if (state.scenario === "hit") {
+            ["apigw", "receptor", "dynamodb"].forEach((id) => armedNodes.add(id));
+            html += `
+              <g pointer-events="none">
+                <path d="M114 262 H246" fill="none" stroke="rgba(255,90,31,0.58)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrArmed)"/>
+                <path d="M266 242 V215 H944 V240" fill="none" stroke="rgba(255,90,31,0.62)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrArmed)"/>
+                <rect x="492" y="207" width="226" height="15" rx="2" fill="#090c0a" stroke="rgba(255,90,31,0.58)" stroke-width="1"/>
+                <text x="605" y="217.5" text-anchor="middle" font-family="monospace" font-size="8" letter-spacing="0.6" fill="rgba(255,140,95,0.95)">RUTA ARMADA · ATAJO CACHÉ 200 OK</text>
+              </g>
+            `;
+          } else if (state.scenario === "miss") {
+            ["apigw", "receptor", "sqs", "worker", "deepseek", "dynamodb"].forEach((id) => armedNodes.add(id));
+            html += `
+              <g pointer-events="none">
+                <path d="M114 262 H246 M284 262 H424 M462 262 H606 M644 262 H778 M816 262 H924" fill="none" stroke="rgba(255,90,31,0.56)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrArmed)"/>
+                <path d="M266 242 V215 H944 V240" fill="none" stroke="rgba(255,90,31,0.38)" stroke-width="1.15" stroke-dasharray="3 5" marker-end="url(#arrArmed)"/>
+                <rect x="462" y="207" width="286" height="15" rx="2" fill="#090c0a" stroke="rgba(255,90,31,0.55)" stroke-width="1"/>
+                <text x="605" y="217.5" text-anchor="middle" font-family="monospace" font-size="8" letter-spacing="0.6" fill="rgba(255,140,95,0.95)">RUTA ARMADA · 202 + SQS → DEEPSEEK (${state.latency.toFixed(1)}s)</text>
+              </g>
+            `;
+          } else {
+            ["apigw", "receptor", "sqs", "worker"].forEach((id) => armedNodes.add(id));
+            html += `
+              <g pointer-events="none">
+                <path d="M114 262 H246 M284 262 H424 M462 262 H606" fill="none" stroke="rgba(245,158,11,0.58)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrArmedWarn)"/>
+                <path d="M626 242 V215 H444 V240" fill="none" stroke="rgba(245,158,11,0.78)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrArmedWarn)"/>
+                <rect x="406" y="207" width="258" height="15" rx="2" fill="#090c0a" stroke="rgba(245,158,11,0.72)" stroke-width="1"/>
+                <text x="535" y="217.5" text-anchor="middle" font-family="monospace" font-size="8" letter-spacing="0.6" fill="#f59e0b">RUTA ARMADA · FALLO → AISLADO EN SQS DLQ</text>
+              </g>
+            `;
+          }
+        }
+
+        // 3-Stage Chain of Responsibility Strip
+        const chainOpacity = sel && sel.stratum === "aws" ? 0.2 : 1;
+        const chainIdleAll = state.chainStates.every((s) => s === "idle");
+        html += `<g opacity="${chainOpacity}">
+          <rect x="16" y="130" width="1008" height="30" rx="2" fill="#101511" stroke="#1b2419"/>
+          <text x="28" y="148" font-family="monospace" font-size="8.4" letter-spacing="1.1" fill="#7a8675">CHAIN OF RESPONSIBILITY</text>
+        `;
+        CHAIN_STAGES.forEach((st, idx) => {
+          const stState = state.chainStates[idx];
+          const isHit = stState === "hit";
+          const isMiss = stState === "miss";
+          const isTarget = state.chainHintVisible && chainIdleAll && idx === track.resolveStop;
+          const fill = isHit ? "#c8fa00" : isMiss ? "rgba(245,158,11,0.12)" : isTarget ? "rgba(200,250,0,0.08)" : "#172016";
+          const stroke = isHit ? "#c8fa00" : isMiss ? "#b47816" : isTarget ? "rgba(200,250,0,0.65)" : "#263322";
+          const txtFill = isHit ? "#090c0a" : isMiss ? "#e5a948" : isTarget ? "#d8f566" : "#899683";
+          const tag = isHit ? " ✓ HIT" : isMiss ? " × MISS" : "";
+          if (idx > 0) {
+            const prev = CHAIN_STAGES[idx - 1];
+            html += `<line x1="${prev.x + 84}" y1="145" x2="${st.x - 84}" y2="145" stroke="${isHit || isMiss ? "#c8fa00" : "#2a3724"}" stroke-width="1.2"/>`;
+          }
+          html += `
+            <rect x="${st.x - 82}" y="136" width="164" height="18" rx="2" fill="${fill}" stroke="${stroke}" ${isTarget ? 'stroke-dasharray="3 2"' : ""}/>
+            <text x="${st.x}" y="148" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="${isHit || isTarget ? "700" : "400"}" fill="${txtFill}">${st.label}${tag}</text>
+          `;
+        });
+        // Right status badge on Chain strip
+        const resHit = state.chainStates.includes("hit");
+        html += `
+          <rect x="810" y="136" width="202" height="18" rx="2" fill="#090c0a" stroke="${resHit ? "#c8fa00" : state.chainHintVisible ? "rgba(200,250,0,0.35)" : "#24301f"}"/>
+          <text x="911" y="148" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="${resHit ? "#c8fa00" : state.chainHintVisible ? "#b8cc82" : "#7a8675"}">${state.chainResultText}</text>
+        </g>`;
+
+        // Animated Async Packet across Boundary
+        if (state.packet) {
+          const p = state.packet;
+          let px, py, col;
+          if (p.type === "down") {
+            px = 96;
+            py = 88 + p.progress * 148;
+            col = "#ff5a1f";
+          } else if (p.type === "poll") {
+            px = 266 + (944 - 266) * p.progress;
+            py = 178;
+            col = "#ff5a1f";
+          } else {
+            px = 944 - (944 - 626) * p.progress;
+            py = 236 - p.progress * 148;
+            col = "#c8fa00";
+          }
+          html += `
+            <g pointer-events="none">
+              <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${col}"/>
+              <rect x="${(px - 46).toFixed(1)}" y="${(py - 19).toFixed(1)}" width="92" height="13" rx="2" fill="#090c0a" stroke="${col}" stroke-width="1"/>
+              <text x="${px.toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="7.8" fill="${col}">${p.label}</text>
+            </g>
+          `;
+        }
+
+        // Live Lens Causal Trace Arrows
+        if (sel) {
+          activeEdges.forEach((e) => {
+            const u = NODES.find((n) => n.id === e.from);
+            const v = NODES.find((n) => n.id === e.to);
+            const isOrange = e.kind === "aws" || e.kind === "cross";
+            const stroke = isOrange ? "#ff5a1f" : "#c8fa00";
+            const marker = isOrange ? "url(#arrOrange)" : "url(#arrLime)";
+
+            let d, lx, ly;
+            if (u.y === v.y) {
+              const dir = v.x > u.x ? 1 : -1;
+              const arch = Math.abs(v.x - u.x) > 220 ? (u.y < 160 ? -32 : -36) : 0;
+              if (arch === 0) {
+                d = `M${u.x + dir * 21} ${u.y} L${v.x - dir * 23} ${v.y}`;
+                lx = (u.x + v.x) / 2;
+                ly = u.y - 12;
+              } else {
+                const mx = (u.x + v.x) / 2;
+                const my = u.y + arch;
+                d = `M${u.x} ${u.y - 20} Q${mx} ${my} ${v.x} ${v.y - 20}`;
+                lx = mx;
+                ly = my - 2;
+              }
+            } else {
+              const mx = (u.x + v.x) / 2;
+              const my = (u.y + v.y) / 2;
+              const y1 = u.y + (v.y > u.y ? 20 : -20);
+              const y2 = v.y + (v.y > u.y ? -20 : 20);
+              d = `M${u.x} ${y1} Q${mx} ${my} ${v.x} ${y2}`;
+              lx = mx;
+              ly = my;
+            }
+
+            const pillW = Math.max(88, e.label.length * 5.6 + 14);
+            html += `
+              <path class="lens-edge" d="${d}" stroke="${stroke}" marker-end="${marker}"/>
+              <rect class="lens-pill-bg" x="${lx - pillW / 2}" y="${ly - 8.5}" width="${pillW}" height="14" rx="2" stroke="${stroke}"/>
+              <text class="lens-pill-text" x="${lx}" y="${ly + 1.5}" text-anchor="middle" fill="${stroke}">${e.label}</text>
+            `;
+          });
+        }
+
+        // Render 12 Micro-Glyph Nodes
+        const suspendedIds = new Set(["compose", "fft", "shader"]);
+        NODES.forEach((n) => {
+          const isSelected = sel && sel.id === n.id;
+          const isDimmed = sel && !relatedIds.has(n.id);
+          const isSuspended = state.backgroundMode && suspendedIds.has(n.id) && !isSelected;
+          const isAwsLit = state.awsLitNodes.has(n.id);
+          const isArmedNode = showArmedRoute && armedNodes.has(n.id);
+
+          let fillColor;
+          if (n.stratum === "edge") {
+            if (isSuspended) {
+              fillColor = "#343d33";
+            } else if (n.id === "shader" && state.activeMood) {
+              fillColor = track.moodColor;
+            } else if ((n.id === "room" && state.roomFlash) || (n.id === "datastore" && state.datastoreFlash)) {
+              fillColor = "#ffffff";
+            } else {
+              fillColor = state.playing || isSelected ? "#c8fa00" : "#5e7054";
+            }
+          } else {
+            if (!state.awsLinked) {
+              fillColor = "#3c342e";
+            } else if (state.awsFaultDlq && n.id === "sqs") {
+              fillColor = "#ff5a1f";
+            } else if (isSelected || isAwsLit) {
+              fillColor = "#ff5a1f";
+            } else if (isArmedNode) {
+              fillColor = state.scenario === "fault" && n.id === "sqs" ? "#b46c18" : "#8f5b43";
+            } else {
+              fillColor = "#685042";
+            }
+          }
+
+          const baseOpacity = isDimmed ? 0.2 : isSuspended ? 0.28 : (!sel && n.stratum === "aws" && !isAwsLit && state.awsLinked ? (isArmedNode ? 0.86 : 0.42) : 1);
+
+          html += `
+            <g class="glyph-node ${isDimmed ? "is-dimmed" : ""} ${isSuspended ? "is-suspended" : ""}" data-id="${n.id}" transform="translate(${n.x} ${n.y})"
+               opacity="${baseOpacity}" role="button" tabindex="0"
+               aria-label="Inspeccionar ${n.name}" aria-pressed="${Boolean(isSelected)}">
+              <rect class="hit-area" x="-30" y="-22" width="60" height="62"/>
+              <rect class="hover-ring" x="-20" y="-20" width="40" height="40" rx="2"/>
+              ${isArmedNode ? `
+                <rect x="-20" y="-20" width="40" height="40" rx="2" fill="none" stroke="${state.scenario === "fault" && n.id === "sqs" ? "#f59e0b" : "rgba(255,90,31,0.58)"}" stroke-width="${state.scenario === "fault" && n.id === "sqs" ? "1.4" : "1"}" stroke-dasharray="3 3"/>
+              ` : ""}
+              ${isSelected ? `
+                <path d="M-22 -12 V-22 H-12 M12 -22 H22 V-12 M-22 12 V22 H-12 M12 22 H22 V12"
+                      fill="none" stroke="${n.stratum === "edge" ? "#c8fa00" : "#ff5a1f"}" stroke-width="1.8"/>
+              ` : ""}
+              ${n.id === "media3" && state.backgroundMode && state.playing ? `
+                <circle id="media3Ring" cx="0" cy="0" r="22" fill="none" stroke="#c8fa00" stroke-width="1.4" stroke-opacity="0.7"/>
+              ` : ""}
+              ${motifMarkup(n, fillColor)}
+              <text class="glyph-label" y="28" text-anchor="middle">${n.name}</text>
+              <text class="glyph-sub" y="38" text-anchor="middle">${n.sub}</text>
+            </g>
+          `;
+        });
+
+        // 2.º PLANO Crisp Floating Badge on Edge Stratum
+        if (state.backgroundMode && !sel) {
+          html += `
+            <g pointer-events="none">
+              <rect x="405" y="104" width="265" height="19" rx="2" fill="#090c0a" stroke="#f59e0b" stroke-width="1"/>
+              <text x="537" y="116.5" text-anchor="middle" font-family="monospace" font-size="8.4" font-weight="700" letter-spacing="0.9" fill="#f59e0b">
+                UI SUSPENDIDA · MEDIA3 EN 2.º PLANO
+              </text>
+            </g>
+          `;
+        }
+
+        // Track Switch Immediate OLED Banner
+        if (state.trackBanner && !sel) {
+          html += `
+            <g class="track-banner" pointer-events="none">
+              <rect x="260" y="102" width="520" height="23" rx="2" fill="#090c0a" stroke="#c8fa00" stroke-width="1.2"/>
+              <text x="520" y="116.5" text-anchor="middle" font-family="monospace" font-size="8.8" font-weight="700" letter-spacing="0.7" fill="#c8fa00">
+                ${state.trackBanner}
+              </text>
+            </g>
+          `;
+        }
+
+        // Unfolded Satellite Payload Chips for Live Lens
+        if (sel) {
+          const accent = sel.stratum === "edge" ? "#c8fa00" : "#ff5a1f";
+          const chipY = sel.stratum === "edge" ? sel.y + 52 : sel.y - 44;
+          const spacing = 112;
+          const totalW = (sel.chips.length - 1) * spacing;
+          const startX = Math.max(75, Math.min(965 - totalW, sel.x - totalW / 2));
+
+          sel.chips.forEach((chipText, idx) => {
+            const cx = startX + idx * spacing;
+            const chipW = Math.max(86, chipText.length * 5.6 + 14);
+            const anchorY = sel.stratum === "edge" ? sel.y + 40 : sel.y - 20;
+            html += `
+              <g class="sat-chip" style="animation-delay:${idx * 40}ms" pointer-events="none">
+                <line x1="${sel.x}" y1="${anchorY}" x2="${cx}" y2="${chipY}" stroke="${accent}" stroke-width="0.9" stroke-opacity="0.55"/>
+                <rect x="${cx - chipW / 2}" y="${chipY - 8.5}" width="${chipW}" height="17" rx="2" fill="#090c0a" stroke="${accent}" stroke-width="1"/>
+                <text x="${cx}" y="${chipY + 3}" text-anchor="middle" font-family="monospace" font-size="8.2" fill="${accent}">${chipText}</text>
+              </g>
+            `;
+          });
+        }
+
+        // AWS OFFLINE Diagonal Translucent Orange Hazard Overlay
+        if (!state.awsLinked) {
+          html += `
+            <g class="${state.awsHazardFlash ? "hazard-flash" : ""}" pointer-events="none">
+              <rect x="14" y="188" width="1012" height="122" rx="2" fill="url(#offlineHatch)" stroke="rgba(255,90,31,0.58)"/>
+              <rect x="305" y="236" width="430" height="28" rx="2" fill="#090c0a" stroke="#ff5a1f" stroke-width="1.4"/>
+              <text x="520" y="253.5" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" letter-spacing="1.4" fill="#ff5a1f">
+                AWS OFFLINE · DEGRADACIÓN LOCAL MÍNIMA
+              </text>
+            </g>
+          `;
+        }
+
+        svg.innerHTML = html;
+
+        svg.querySelectorAll(".glyph-node").forEach((el) => {
+          const trigger = (e) => {
+            e.stopPropagation();
+            toggleSelectNode(el.dataset.id);
+          };
+          el.addEventListener("click", trigger);
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              trigger(e);
+            }
+          });
+        });
+      }
+
+      function toggleSelectNode(id) {
+        AudioEngine.playKeyClick();
+        if (state.selectedId === id) {
+          state.selectedId = null;
+          AudioEngine.setLiveLens(false);
+          renderField();
+          setReadout("INSPECCIÓN · CERRADA", "Filtro de inspección abierto a máxima claridad. El motor local sigue operando en tiempo real.", "edge");
+          return;
+        }
+        state.selectedId = id;
+        AudioEngine.setLiveLens(true);
+        const n = NODES.find((item) => item.id === id);
+        renderField();
+        setReadout(`${n.name} · INSPECCIÓN`, n.desc, n.stratum === "edge" ? "edge" : "aws");
+      }
+
+      /* ---------- 9. Sync Hardware LEDs & Telemetry ---------- */
+      function syncHardware() {
+        const oled = $("oled");
+        const track = TRACKS[state.trackIndex];
+        oled.classList.toggle("is-running", state.playing);
+        oled.classList.toggle("is-bg", state.backgroundMode);
+
+        $("edgeDot").className = "oled-dot" + (state.playing ? " running" : "");
+        $("edgeStatus").textContent = state.playing ? "BORDE: ACTIVO" : "BORDE: EN ESPERA";
+        $("trackTag").textContent = `${track.caseCode} · ${track.name} [${track.caseBadge}]`;
+
+        const mp = $("moodPill");
+        if (state.activeMood) {
+          mp.textContent = "MOOD: " + state.activeMood;
+          mp.classList.add("mood-on");
+        } else {
+          mp.textContent = "MOOD: BASE LOCAL";
+          mp.classList.remove("mood-on");
+        }
+
+        renderBlocks($("fftMeter"), Math.round((state.signal / 100) * 5));
+        renderBlocks($("latMeter"), Math.round(((state.latency - 2) / 4) * 4) + 1);
+
+        const awsTel = $("awsTel");
+        if (!state.awsLinked) {
+          awsTel.textContent = "AWS: OFFLINE";
+          awsTel.className = "aws-tel offline";
+        } else if (state.awsPhase === "POLLING") {
+          awsTel.textContent = "AWS: PROCESANDO";
+          awsTel.className = "aws-tel active";
+        } else if (state.awsPhase === "HIT" || state.awsPhase === "COMPLETED") {
+          awsTel.textContent = "AWS: 200 OK";
+          awsTel.className = "aws-tel done";
+        } else if (state.awsPhase === "DLQ") {
+          awsTel.textContent = "AWS: DLQ";
+          awsTel.className = "aws-tel fault";
+        } else {
+          awsTel.textContent = "AWS: LISTO";
+          awsTel.className = "aws-tel";
+        }
+
+        // 2x2 Key LEDs & States
+        $("ledPlay").classList.toggle("on-green", state.playing);
+        $("btnPlay").classList.toggle("is-active-green", state.playing);
+        $("btnPlay").setAttribute("aria-pressed", String(state.playing));
+        $("playMain").textContent = state.playing ? "PAUSE" : "PLAY";
+        $("playSub").textContent = state.playing ? "MEDIA3 · ACTIVO" : "MEDIA3 · BORDE";
+
+        $("ledBg").classList.toggle("on-amber", state.backgroundMode);
+        $("btnBg").classList.toggle("is-active-amber", state.backgroundMode);
+        $("btnBg").setAttribute("aria-pressed", String(state.backgroundMode));
+
+        for (let i = 0; i < 3; i++) {
+          $("cNum" + i).classList.toggle("active", state.trackIndex === i);
+        }
+
+        // AWS Bay
+        $("ledAws").className = "led-hole " + (state.awsLinked ? "on-green" : "on-amber");
+        $("btnAwsLink").setAttribute("aria-checked", String(state.awsLinked));
+        $("awsThumb").textContent = state.awsLinked ? "ON" : "OFF";
+        $("awsBay").classList.toggle("is-offline", !state.awsLinked);
+
+        const scMap = { hit: "ledHit", miss: "ledMiss", fault: "ledFault" };
+        Object.entries(scMap).forEach(([k, id]) => {
+          const active = state.awsLinked && state.scenario === k;
+          $(id).className = "led-hole" + (active ? (k === "fault" ? " on-amber" : " on-orange") : "");
+        });
+
+        const moodSubMap = { hit: "MODO: HIT 200", miss: "MODO: MISS 202", fault: "MODO: FALLO DLQ" };
+        $("moodSub").textContent = state.scenario ? moodSubMap[state.scenario] : "ELIGE ESCENARIO";
+      }
+
+      /* ---------- 10. 60fps Real AnalyserNode FFT + Shader + Media3 Heartbeat ---------- */
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+        animTime += dt;
+        state.beatPulse = Math.max(0, state.beatPulse - dt * 3.8);
+
+        let bass = 0, mid = 0, high = 0, amp = 0;
+
+        if (state.playing && AudioEngine.analyser && AudioEngine.freqData) {
+          AudioEngine.analyser.getByteFrequencyData(AudioEngine.freqData);
+          const fd = AudioEngine.freqData;
+          const binGroups = [
+            [1, 3], [3, 6], [6, 10], [10, 16],
+            [16, 24], [24, 38], [38, 58], [58, 92]
+          ];
+
+          for (let i = 0; i < 8; i++) {
+            const [s, e] = binGroups[i];
+            let sum = 0;
+            for (let b = s; b < e; b++) sum += fd[b];
+            const avg = sum / ((e - s) * 255);
+            if (!state.backgroundMode) {
+              const bar = $("fftBar" + i);
+              if (bar) {
+                const h = Math.max(2.5, Math.min(23, 2.5 + avg * 26));
+                bar.setAttribute("y", (12 - h).toFixed(1));
+                bar.setAttribute("height", h.toFixed(1));
+              }
+            }
+            if (i < 2) bass += avg;
+            else if (i < 5) mid += avg;
+            else high += avg;
+          }
+          bass = Math.min(1, (bass / 2) * 1.35);
+          mid = Math.min(1, (mid / 3) * 1.55);
+          high = Math.min(1, (high / 3) * 2.1);
+          amp = Math.min(1, (bass + mid + high) / 2.4);
+        }
+
+        // Update tiny B/M/H meters inside FFT glyph & shader only when UI is NOT suspended
+        if (!state.backgroundMode) {
+          const mb = $("miniB"), mm = $("miniM"), mh = $("miniH");
+          if (mb && mm && mh) {
+            const hb = Math.max(1.5, bass * 9), hm = Math.max(1.5, mid * 9), hh = Math.max(1.5, high * 9);
+            mb.setAttribute("y", (9 - hb).toFixed(1)); mb.setAttribute("height", hb.toFixed(1));
+            mm.setAttribute("y", (9 - hm).toFixed(1)); mm.setAttribute("height", hm.toFixed(1));
+            mh.setAttribute("y", (9 - hh).toFixed(1)); mh.setAttribute("height", hh.toFixed(1));
+          }
+
+          const sh = $("shaderMorph");
+          if (sh && state.playing) {
+            const sc = 0.78 + bass * 0.42 + amp * 0.16;
+            const rot = (animTime * (16 + mid * 90 + (state.activeMood ? 22 : 0))) % 360;
+            sh.setAttribute("transform", `rotate(${rot.toFixed(1)}) scale(${sc.toFixed(2)})`);
+          }
+        }
+
+        // Media3 heartbeat ALWAYS runs when playing (even in 2.º PLANO!)
+        const m3 = $("media3Icon");
+        if (m3) {
+          const ms = 1 + state.beatPulse * 0.28;
+          m3.setAttribute("transform", `scale(${ms.toFixed(2)})`);
+        }
+        const m3Ring = $("media3Ring");
+        if (m3Ring) {
+          const r = 21 + state.beatPulse * 7;
+          m3Ring.setAttribute("r", r.toFixed(1));
+          m3Ring.setAttribute("stroke-opacity", (0.25 + state.beatPulse * 0.7).toFixed(2));
+        }
+
+        const sg = $("speakerGrille");
+        if (sg) {
+          sg.style.borderColor = state.playing
+            ? `rgba(12, 74, 58, ${(0.14 + bass * 0.4).toFixed(2)})`
+            : "rgba(32, 37, 33, 0.12)";
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* ---------- 11. Chain of Responsibility Cascade (CASCADA) ---------- */
+      function clearCascade() {
+        cascadeTimers.forEach(clearTimeout);
+        cascadeTimers = [];
+        state.chainStates = ["idle", "idle", "idle"];
+        state.chainResultText = state.chainHintVisible ? TRACKS[state.trackIndex].readyChainText : "EN ESPERA";
+        state.roomFlash = false;
+      }
+
+      function showTrackBanner(track) {
+        clearTimeout(trackBannerTimer);
+        state.trackBanner = `${track.caseCode} · ${track.name} (${track.styleTag}) — ${track.humanSource.toUpperCase()}`;
+        trackBannerTimer = setTimeout(() => {
+          state.trackBanner = null;
+          renderField();
+        }, 2600);
+      }
+
+      function triggerCascade() {
+        state.chainHintVisible = true;
+        clearCascade();
+        flashLed($("ledCascade"), "on-green", 760);
+        const track = TRACKS[state.trackIndex];
+        state.chainResultText = "BUSCANDO...";
+        renderField();
+
+        for (let step = 0; step <= track.resolveStop; step++) {
+          cascadeTimers.push(setTimeout(() => {
+            const isFinal = step === track.resolveStop;
+            state.chainStates[step] = isFinal ? "hit" : "miss";
+            state.roomFlash = step === 0;
+            AudioEngine.playTelemetryPing(isFinal ? step + 3 : step, 0.12, 0.06, isFinal ? "triangle" : "sine");
+            if (isFinal) {
+              state.chainResultText = `HIT · ${track.caseBadge} (${track.resolveMs})`;
+              setReadout(`CASCADA · ${track.caseCode}`, track.resolveDetail, "edge");
+            }
+            renderField();
+          }, step * 240));
+        }
+      }
+
+      /* ---------- 12. AWS MOOD Async State Machine ---------- */
+      function clearAwsTimers() {
+        awsTimers.forEach(clearTimeout);
+        awsTimers = [];
+        if (pollingInterval) {
+          clearInterval(pollingInterval);
+          pollingInterval = null;
+        }
+        state.packet = null;
+      }
+
+      function animatePacket(type, label, durationMs, onDone) {
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - start) / durationMs);
+          state.packet = { type, label, progress: p };
+          renderField();
+          if (p < 1) {
+            awsTimers.push(setTimeout(() => requestAnimationFrame(step), 16));
+          } else {
+            state.packet = null;
+            renderField();
+            if (onDone) onDone();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function triggerAwsMood() {
+        if (!state.awsLinked) {
+          AudioEngine.playBreakerClunk(false);
+          flashLed($("ledMood"), "on-amber", 340);
+          state.awsHazardFlash = true;
+          renderField();
+          setTimeout(() => { state.awsHazardFlash = false; renderField(); }, 760);
+          setReadout("AWS OFFLINE · BLOQUEADO", "AWS LINK está en OFF. POST /mood no se envía, pero la reproducción local en Android sigue sin interrupciones.", "aws");
+          return;
+        }
+
+        if (!state.scenario) {
+          AudioEngine.playKeyClick();
+          ["ledHit", "ledMiss", "ledFault"].forEach((id) => {
+            flashLed($(id), "on-orange", 220);
+            setTimeout(() => flashLed($(id), "on-orange", 260), 300);
+          });
+          setReadout("ELIGE ESCENARIO AWS", "Primero pulsa HIT 200, MISS 202 o FALLO arriba para armar la ruta de AWS y luego dispara ANALIZAR MOOD.", "aws");
+          return;
+        }
+
+        clearAwsTimers();
+        state.awsLitNodes.clear();
+        state.awsFaultDlq = false;
+        flashLed($("ledMood"), "on-orange", 450);
+        AudioEngine.playTelemetryPing(0, 0.15, 0.075, "sine");
+
+        const track = TRACKS[state.trackIndex];
+        const reqId = "req_" + Math.floor(1000 + Math.random() * 8999);
+
+        if (state.scenario === "hit") {
+          state.awsPhase = "HIT";
+          setReadout("HIT 200 · DYNAMODB", `POST /mood (${reqId}): Receptor encuentra el resultado en caché DynamoDB y responde 200 OK al instante sin invocar a DeepSeek.`, "aws");
+          syncHardware();
+
+          animatePacket("down", "POST /mood", 180, () => {
+            state.awsLitNodes = new Set(["apigw", "receptor", "dynamodb"]);
+            renderField();
+            awsTimers.push(setTimeout(() => {
+              AudioEngine.playTelemetryPing(4, 0.25, 0.09, "triangle");
+              animatePacket("up", "200 OK · MOOD", 260, () => {
+                state.activeMood = track.moodName;
+                AudioEngine.setMoodLayer(true);
+                syncHardware();
+                renderField();
+                setReadout("200 OK · " + track.moodName, `Capa armónica ${track.moodName} y preset GLSL activados desde caché DynamoDB.`, "edge");
+                awsTimers.push(setTimeout(() => {
+                  state.awsLitNodes.clear();
+                  state.awsPhase = "IDLE";
+                  syncHardware();
+                  renderField();
+                }, 1600));
+              });
+            }, 180));
+          });
+          return;
+        }
+
+        const latMs = state.latency * 1000;
+        state.awsPhase = "POLLING";
+        setReadout(
+          "202 ACCEPTED · SQS + POLL",
+          `Receptor registra PENDING (${reqId}), encola en SQS y libera al móvil. Polling GET /result/${reqId} mientras DeepSeek procesa (${state.latency.toFixed(1)} s).`,
+          "aws"
+        );
+        syncHardware();
+
+        animatePacket("down", "POST /mood", 220, () => {
+          state.awsLitNodes = new Set(["apigw", "receptor", "dynamodb", "sqs"]);
+          AudioEngine.playTelemetryPing(2, 0.14, 0.065, "sine");
+          renderField();
+
+          pollingInterval = setInterval(() => {
+            if (!state.awsLinked) { clearAwsTimers(); return; }
+            AudioEngine.playTelemetryPing(5, 0.09, 0.045, "sine");
+            animatePacket("poll", `GET /result/${reqId}`, 380);
+          }, 900);
+
+          awsTimers.push(setTimeout(() => {
+            state.awsLitNodes.add("worker");
+            state.awsLitNodes.add("deepseek");
+            renderField();
+          }, Math.min(700, latMs * 0.25)));
+
+          awsTimers.push(setTimeout(() => {
+            if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
+            if (!state.awsLinked) return;
+
+            if (state.scenario === "fault") {
+              state.awsPhase = "DLQ";
+              state.awsFaultDlq = true;
+              state.awsLitNodes = new Set(["sqs", "worker"]);
+              AudioEngine.playTelemetryPing(1, 0.3, 0.08, "sawtooth");
+              syncHardware();
+              renderField();
+              setReadout(
+                "FALLO · COLA DLQ",
+                `Lambda Mood falló al inferir (${reqId}) y aisló el mensaje en SQS DLQ. El núcleo Android y el audio local no perdieron ni un golpe.`,
+                "aws"
+              );
+              return;
+            }
+
+            state.awsPhase = "COMPLETED";
+            state.awsLitNodes = new Set(["dynamodb", "worker"]);
+            AudioEngine.playTelemetryPing(6, 0.32, 0.095, "triangle");
+            syncHardware();
+            renderField();
+
+            animatePacket("up", "COMPLETED · MOOD", 340, () => {
+              state.activeMood = track.moodName;
+              AudioEngine.setMoodLayer(true);
+              syncHardware();
+              renderField();
+              setReadout(
+                "COMPLETED · " + track.moodName,
+                `Inferencia completada: entra la capa armónica ${track.moodName} y el GLSL Shader cambia a su preset geométrico.`,
+                "edge"
+              );
+              awsTimers.push(setTimeout(() => {
+                state.awsLitNodes.clear();
+                state.awsPhase = "IDLE";
+                syncHardware();
+                renderField();
+              }, 2000));
+            });
+          }, latMs));
+        });
+      }
+
+      /* ---------- 13. Rotary Knobs & Vertical Fader Physics ---------- */
+      function bindKnob({ el, cap, min, max, step, get, set, format, badge, tone, desc, onChange }) {
+        const update = () => {
+          const v = get();
+          const angle = -135 + ((v - min) / (max - min)) * 270;
+          cap.style.setProperty("--angle", angle.toFixed(1) + "deg");
+          el.setAttribute("aria-valuenow", String(v));
+          format(v);
+        };
+        let dragging = false, startY = 0, startX = 0, startVal = 0;
+
+        el.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          startY = e.clientY;
+          startX = e.clientX;
+          startVal = get();
+          el.setPointerCapture(e.pointerId);
+          setReadout(badge, desc(get()), tone);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const delta = ((startY - e.clientY) + (e.clientX - startX) * 0.6) / 110;
+          const raw = startVal + delta * (max - min);
+          const clamped = Math.max(min, Math.min(max, Number((Math.round(raw / step) * step).toFixed(2))));
+          if (clamped !== get()) {
+            set(clamped);
+            update();
+            if (onChange) onChange(clamped);
+            syncHardware();
+            setReadout(badge, desc(clamped), tone);
+          }
+        });
+        el.addEventListener("pointerup", () => { dragging = false; });
+        el.addEventListener("pointercancel", () => { dragging = false; });
+        el.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const dir = e.deltaY < 0 ? 1 : -1;
+          const next = Math.max(min, Math.min(max, Number((get() + dir * step).toFixed(2))));
+          set(next);
+          update();
+          if (onChange) onChange(next);
+          syncHardware();
+          setReadout(badge, desc(next), tone);
+        }, { passive: false });
+        el.addEventListener("keydown", (e) => {
+          const dir = (e.key === "ArrowUp" || e.key === "ArrowRight") ? 1 : (e.key === "ArrowDown" || e.key === "ArrowLeft") ? -1 : 0;
+          if (!dir) return;
+          e.preventDefault();
+          const next = Math.max(min, Math.min(max, Number((get() + dir * step).toFixed(2))));
+          set(next);
+          update();
+          if (onChange) onChange(next);
+          syncHardware();
+          setReadout(badge, desc(next), tone);
+        });
+        update();
+      }
+
+      function bindFader() {
+        const housing = $("sigFader"), thumb = $("sigThumb");
+        const update = () => {
+          thumb.style.setProperty("--pos", (8 + (100 - state.signal) * 0.84).toFixed(1) + "%");
+          housing.setAttribute("aria-valuenow", String(state.signal));
+          $("sigVal").textContent = state.signal + "%";
+        };
+        let dragging = false;
+        const apply = (y) => {
+          const rect = housing.getBoundingClientRect();
+          state.signal = Math.max(0, Math.min(100, Math.round((1 - (y - rect.top) / rect.height) * 100)));
+          update();
+          AudioEngine.setSignal(state.signal);
+          syncHardware();
+          setReadout("SEÑAL FFT · BORDE", `Energía acústica al ${state.signal}%. Modula en vivo el filtro del audio, las 8 barras FFT y la amplitud del GLSL Shader.`, "edge");
+        };
+        housing.addEventListener("pointerdown", (e) => { dragging = true; housing.setPointerCapture(e.pointerId); apply(e.clientY); });
+        housing.addEventListener("pointermove", (e) => { if (dragging) apply(e.clientY); });
+        housing.addEventListener("pointerup", () => { dragging = false; });
+        housing.addEventListener("pointercancel", () => { dragging = false; });
+        housing.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowRight") state.signal = Math.min(100, state.signal + 5);
+          else if (e.key === "ArrowDown" || e.key === "ArrowLeft") state.signal = Math.max(0, state.signal - 5);
+          else return;
+          e.preventDefault();
+          update();
+          AudioEngine.setSignal(state.signal);
+          syncHardware();
+        });
+        update();
+      }
+
+      /* ---------- 14. Hardware Button & Global Event Bindings ---------- */
+      const specModal = $("specModal");
+      const btnOpenSpec = $("btnOpenSpec");
+      const btnCloseSpec = $("btnCloseSpec");
+
+      function openSpecModal() {
+        AudioEngine.playKeyClick();
+        specModal.classList.add("is-open");
+        specModal.setAttribute("aria-hidden", "false");
+        btnOpenSpec.setAttribute("aria-expanded", "true");
+        btnCloseSpec.focus();
+      }
+
+      function closeSpecModal() {
+        if (!specModal.classList.contains("is-open")) return;
+        AudioEngine.playKeyClick();
+        specModal.classList.remove("is-open");
+        specModal.setAttribute("aria-hidden", "true");
+        btnOpenSpec.setAttribute("aria-expanded", "false");
+        btnOpenSpec.focus();
+      }
+
+      btnOpenSpec.addEventListener("click", openSpecModal);
+      btnCloseSpec.addEventListener("click", closeSpecModal);
+      specModal.addEventListener("click", (e) => {
+        if (e.target === specModal) closeSpecModal();
+      });
+
+      $("archField").addEventListener("click", () => {
+        if (state.selectedId) {
+          state.selectedId = null;
+          AudioEngine.setLiveLens(false);
+          renderField();
+          setReadout("INSPECCIÓN · CERRADA", "Filtro de inspección abierto a máxima claridad.", "edge");
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (specModal.classList.contains("is-open")) {
+            closeSpecModal();
+            return;
+          }
+          if (state.selectedId) {
+            state.selectedId = null;
+            AudioEngine.setLiveLens(false);
+            renderField();
+            setReadout("INSPECCIÓN · CERRADA", "Inspección cerrada con ESC.", "edge");
+          }
+        }
+      });
+
+      $("btnPlay").addEventListener("click", () => {
+        state.playing = !state.playing;
+        AudioEngine.playKeyClick();
+        const track = TRACKS[state.trackIndex];
+        if (state.playing) {
+          AudioEngine.start();
+          setReadout("PLAY · MEDIA3 ACTIVO", `Reproduciendo ${track.caseCode} (${track.name}) en el borde local. Audio, FFT y GLSL funcionan sin depender de AWS.`, "edge");
+        } else {
+          AudioEngine.stop();
+          setReadout("MEDIA3 · EN PAUSA", "Motor local en pausa.", "edge");
+        }
+        syncHardware();
+        renderField();
+      });
+
+      $("btnBg").addEventListener("click", () => {
+        AudioEngine.playKeyClick();
+        state.backgroundMode = !state.backgroundMode;
+        syncHardware();
+        renderField();
+        setReadout(
+          state.backgroundMode ? "2.º PLANO · SIN COMPOSE" : "1.º PLANO · UI ACTIVA",
+          state.backgroundMode
+            ? "Compose UI, Visualizer FFT y GLSL Shader suspendidos. Media3 PlaybackService sigue reproduciendo audio intacto en segundo plano."
+            : "Interfaz Compose, FFT y GLSL Shader reconectados a la sesión activa de Media3.",
+          state.backgroundMode ? "warn" : "edge"
+        );
+      });
+
+      $("btnTrack").addEventListener("click", () => {
+        AudioEngine.playKeyClick();
+        flashLed($("ledTrack"), "on-green", 240);
+        clearAwsTimers();
+        state.trackIndex = (state.trackIndex + 1) % TRACKS.length;
+        state.chainHintVisible = true;
+        clearCascade();
+        state.activeMood = null;
+        state.awsPhase = state.awsLinked ? "IDLE" : "OFFLINE";
+        state.awsLitNodes.clear();
+        state.awsFaultDlq = false;
+        AudioEngine.setMoodLayer(false);
+        AudioEngine.cutTrackCleanly();
+        const track = TRACKS[state.trackIndex];
+        showTrackBanner(track);
+        syncHardware();
+        renderField();
+        setReadout(
+          `${track.caseCode} · ${track.name}`,
+          `Nueva canción (${track.styleTag}, ${track.bpm} BPM) sin efecto IA previo. ${track.humanSource}: pulsa CASCADA para comprobar cómo la encuentra.`,
+          "edge"
+        );
+      });
+
+      $("btnCascade").addEventListener("click", () => {
+        AudioEngine.playKeyClick();
+        triggerCascade();
+      });
+
+      $("btnAwsLink").addEventListener("click", () => {
+        state.awsLinked = !state.awsLinked;
+        AudioEngine.playBreakerClunk(state.awsLinked);
+        if (!state.awsLinked) {
+          clearAwsTimers();
+          state.awsPhase = "OFFLINE";
+          state.awsLitNodes.clear();
+          state.awsFaultDlq = false;
+        } else {
+          state.awsPhase = "IDLE";
+        }
+        syncHardware();
+        renderField();
+        setReadout(
+          state.awsLinked ? "AWS LINK · ON" : "AWS LINK · OFF",
+          state.awsLinked
+            ? "Coprocesador AWS reconectado en reposo (costo $0 en inactividad)."
+            : "Nube desconectada: solo la bahía AWS queda aislada; la música local, el FFT y el Shader siguen intactos.",
+          "aws"
+        );
+      });
+
+      document.querySelectorAll(".sc-key").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioEngine.playKeyClick();
+          state.scenario = btn.dataset.scenario;
+          document.querySelectorAll(".sc-key").forEach((b) => b.setAttribute("aria-checked", String(b === btn)));
+          if (state.awsLinked && state.awsPhase !== "POLLING") {
+            clearAwsTimers();
+            state.awsPhase = "IDLE";
+            state.awsLitNodes.clear();
+            state.awsFaultDlq = false;
+          }
+          syncHardware();
+          renderField();
+          if (state.awsLinked) {
+            const ledCls = state.scenario === "fault" ? "on-amber" : "on-orange";
+            flashLed($("ledMood"), ledCls, 220);
+            setTimeout(() => flashLed($("ledMood"), ledCls, 260), 300);
+          }
+          const map = {
+            hit: "Ruta HIT 200 armada en pantalla. Pulsa ANALIZAR MOOD para comprobar el atajo inmediato en caché DynamoDB.",
+            miss: "Ruta MISS 202 armada en pantalla. Pulsa ANALIZAR MOOD para encolar en SQS y ver el polling mientras DeepSeek infiere.",
+            fault: "Ruta FALLO DLQ armada en pantalla. Pulsa ANALIZAR MOOD para comprobar cómo el error queda aislado en la cola muerta."
+          };
+          setReadout("ARMADO · " + btn.querySelector("span").textContent, map[state.scenario], "aws");
+        });
+      });
+
+      $("btnMood").addEventListener("click", triggerAwsMood);
+
+      /* ---------- 15. Boot ---------- */
+      buildSpeakerGrille();
+      bindKnob({
+        el: $("volKnob"), cap: $("volCap"), min: 0, max: 100, step: 2,
+        get: () => state.vol, set: (v) => { state.vol = v; },
+        format: (v) => { $("volVal").textContent = v + "%"; },
+        badge: "VOLUMEN · SALIDA", tone: "edge",
+        desc: (v) => `Nivel maestro de salida al ${v}%.`,
+        onChange: (v) => AudioEngine.setVolume(v)
+      });
+      bindKnob({
+        el: $("latKnob"), cap: $("latCap"), min: 2, max: 6, step: 0.5,
+        get: () => state.latency, set: (v) => { state.latency = v; },
+        format: (v) => { $("latVal").textContent = v.toFixed(1) + "s"; },
+        badge: "LATENCIA IA · AWS", tone: "aws",
+        desc: (v) => `Demora de DeepSeek ajustada a ${v.toFixed(1)} s. Muestra por qué Sonus desacopla la IA con 202 Accepted + SQS.`,
+        onChange: () => renderField()
+      });
+      bindFader();
+      syncHardware();
+      renderField();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
