@@ -1,6 +1,6 @@
 ---
 title: 'Arquitectura de lo Invisible'
-date: 2026-12-09
+date: 2026-11-23
 description: 'Un puente entre la complejidad técnica y la búsqueda de algo más personal .'
 image: '/images/posts/TRexastronauta.webp'
 imagePosition: '10% 10%'
