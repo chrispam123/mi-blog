@@ -1,6 +1,6 @@
 ---
 title: 'Pensar en el margen, construir con intención'
-date: 2026-11-11
+date: 2026-08-28
 description: 'El camino desde los bloques dispersos en papel hasta darle forma y tacto a una idea.'
 image: '/images/posts/T-RexAETHER.webp'
 imagePosition: '50% 50%'

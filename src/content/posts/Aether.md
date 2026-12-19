@@ -1,6 +1,6 @@
 ---
 title: 'Aether — El Santuario Digital donde las Ideas se Cristalizan'
-date: 2026-11-09
+date: 2026-08-10
 description: 'Presentación oficial de Aether, un editor y santuario digital introspectivo diseñado para estructurar el pensamiento y cristalizar ideas.'
 image: '/images/posts/aether1.webp'
 imagePosition: '50% 50%'
