@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CI/CD consola juegos</title>
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+  <link
+    rel="icon"
+    href="/brand/favicon-32.png"
+    sizes="32x32"
+    type="image/png"
+  />
+  <link
+    rel="icon"
+    href="/brand/favicon-16.png"
+    sizes="16x16"
+    type="image/png"
+  />
+  <link rel="shortcut icon" href="/brand/favicon.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .pixel-font {
+      font-family: 'Consolas', 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.02em;
+    }
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @keyframes foilSweep {
+      0% { transform: translateX(-150%) skewX(-24deg); }
+      100% { transform: translateX(270%) skewX(-24deg); }
+    }
+    .foil-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 44%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      animation: foilSweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes packBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+    .pack-bob {
+      animation: packBob 1.7s ease-in-out infinite;
+    }
+    html, body {
+      background-color: #0b0714;
+      background-image: radial-gradient(circle at 50% 0%, #170e28 0%, #0b0714 70%);
+      color: #f4f7f6;
+      min-height: 100%;
+    }
+    pre {
+      scrollbar-width: thin;
+    }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+    <!-- =================================================================== -->
+    <!-- ZONA A: CONSOLA ÚNICA DEL JUEGO (IZQUIERDA · 8/12 EN 14"-15")       -->
+    <!-- HUD + Arena + Modales + Bandeja Sandbox viven en el mismo marco     -->
+    <!-- =================================================================== -->
+    <section id="gameCabinet" class="lg:col-span-8 min-w-0 rounded-2xl overflow-hidden border-2 shadow-xl" style="background:#091313; border-color:#c59f38; color:#f4f7f6;">
+
+      <!-- 1. INTEGRATED TOP GAME HUD (Inside the dark pixel cabinet) -->
+      <div class="px-3 sm:px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2.5" style="background:#0f1822; border-color:#2c3947;">
+
+        <!-- Left: Game Title + Wave Progress + Tower HP -->
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="pixel-font px-2 py-0.5 rounded text-xs font-bold" style="background:#facc15; color:#0f172a;">
+              AMADÍS CI/CD
+            </span>
+            <span id="hudWaveText" class="pixel-font text-xs font-bold" style="color:#e2e8f0;">
+              OLEADA 0/5
+            </span>
+          </div>
+
+          <!-- Slim Gold Wave Bar -->
+          <div class="w-24 sm:w-28 h-2.5 rounded-sm overflow-hidden border" style="background:#060c10; border-color:#b89230;">
+            <div id="hudWaveFill" class="h-full transition-all duration-200" style="width:0%; background:#facc15;"></div>
+          </div>
+
+          <!-- Compact Tower HP -->
+          <span id="hudHpBadge" class="pixel-font text-xs font-bold px-2 py-0.5 rounded border" style="background:#081615; border-color:#1e3a38; color:#4ade80;">
+            AWS 100%
+          </span>
+        </div>
+
+        <!-- Center: Score Pill -->
+        <div class="pixel-font text-xs font-bold flex items-center gap-3 px-2.5 py-1 rounded border" style="background:#070e14; border-color:#263445;">
+          <span style="color:#4ade80;">🛡️ <span id="hudBlocked">0</span></span>
+          <span style="color:#475569;">|</span>
+          <span style="color:#f87171;">💥 <span id="hudBreached">0</span></span>
+        </div>
+
+        <!-- Right: Integrated Retro Controls (Contextual & Minimal) -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnHudPause" type="button" title="Pausar / Reanudar (Espacio)" class="hidden pixel-font px-2.5 py-1 rounded text-xs font-bold border transition-colors" style="background:#172230; border-color:#475569; color:#f8fafc;">
+            ⏸ PAUSA
+          </button>
+          <button id="btnHudSpeed" type="button" title="Cambiar velocidad de oleada" class="hidden pixel-font px-2 py-1 rounded text-xs font-bold border transition-colors" style="background:#172230; border-color:#475569; color:#fde047;">
+            1.0x
+          </button>
+          <button id="btnHudTutorial" type="button" title="Probar oleada con 0 defensas" class="pixel-font px-2.5 py-1 rounded text-xs font-bold border transition-colors" style="background:#261015; border-color:#ef4444; color:#fca5a5;">
+            💥 0 CARTAS
+          </button>
+          <button id="btnHudPack" type="button" title="Abrir Booster Pack de Amadís" class="pixel-font px-2.5 py-1 rounded text-xs font-bold border transition-colors" style="background:#23180c; border-color:#d4af37; color:#fde047;">
+            🎁 SOBRE
+          </button>
+          <button id="btnHudDeck" type="button" title="Abrir/cerrar bandeja de cartas Sandbox" class="pixel-font px-2.5 py-1 rounded text-xs font-bold border transition-colors" style="background:#1c1230; border-color:#a855f7; color:#e9d5ff;">
+            🧪 BARAJA
+          </button>
+          <button id="btnHudMute" type="button" title="Silenciar / Activar sonido" aria-label="Silenciar sonido" class="pixel-font px-2 py-1 rounded text-xs font-bold border transition-colors" style="background:#172230; border-color:#475569; color:#f8fafc;">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. PIXEL-ART BATTLE ARENA + OVERLAYS -->
+      <div class="relative w-full overflow-hidden" style="background:#081514;">
+        <canvas id="gameCanvas" width="820" height="490" class="w-full h-auto block cursor-pointer"></canvas>
+
+        <!-- Intro / Outcome Overlay -->
+        <div id="arenaOverlay" class="absolute inset-0 flex items-center justify-center p-4" style="background: rgba(5, 11, 11, 0.74);">
+          <div id="overlayBox" class="w-full max-w-md rounded-xl p-5 text-center space-y-3 border-2" style="background:#101a1c; border-color:#d4af37; color:#f4f7f6;">
+            <div id="overlayKicker" class="pixel-font text-xs font-bold uppercase tracking-widest" style="color:#38bdf8;">
+              ACTO 1 · REPO PÚBLICO SIN DEFENSAS
+            </div>
+            <h1 id="overlayTitle" class="pixel-font text-lg sm:text-xl font-bold uppercase" style="color:#fde047;">
+              ¿SOBREINGENIERÍA O SUPERVIVENCIA?
+            </h1>
+            <p id="overlayText" class="text-xs sm:text-sm leading-relaxed" style="color:#cbd5e1;">
+              En el centro está tu <strong>Torre AWS</strong> (S3, Lambda y tus GPUs <code>g6.xlarge</code>). Lanza primero la oleada con <strong>0 cartas</strong> para ver caer un CI/CD típico en 8 segundos… y luego abre el <strong>Booster Pack de Amadís</strong>.
+            </p>
+            <div id="overlayActions" class="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
+              <button id="ovBtnTutorial" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold transition-transform hover:scale-105" style="background:#ef4444; color:#ffffff;">
+                ▶ PROBAR SIN DEFENSAS (8s)
+              </button>
+              <button id="ovBtnPack" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold border transition-transform hover:scale-105" style="background:#1e162e; border-color:#facc15; color:#fde047;">
+                🎁 ABRIR BOOSTER PACK
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booster Pack Reveal Modal (Sunburst + Dithered Aura) -->
+        <div id="packModal" class="hidden absolute inset-0 flex items-center justify-center p-4" style="background: rgba(5, 7, 13, 0.92);">
+          <div class="w-full max-w-lg rounded-xl p-4 sm:p-5 text-center space-y-2.5 border-2 relative overflow-hidden" style="background:#140c22; border-color:#facc15; color:#f8fafc;">
+            <div class="flex items-center justify-between text-xs pixel-font" style="color:#94a3b8;">
+              <span id="packStepLabel">AMADÍS SEC PACK · CARTA 1/5</span>
+              <button id="btnSkipPack" type="button" class="hover:underline" style="color:#cbd5e1;">Esc · Equipar todas</button>
+            </div>
+
+            <div class="flex flex-col items-center justify-center">
+              <canvas id="revealCanvas" width="210" height="136" class="w-[210px] h-[136px] block"></canvas>
+              <span id="revealRarity" class="pixel-font mt-1 px-2.5 py-0.5 rounded text-xs font-bold uppercase">MÍTICA FOIL</span>
+            </div>
+
+            <div class="space-y-1">
+              <h2 id="revealName" class="pixel-font text-lg font-bold uppercase tracking-wide" style="color:#fde047;">—</h2>
+              <p id="revealTagline" class="pixel-font text-xs font-bold uppercase" style="color:#e2e8f0;">—</p>
+              <p id="revealDesc" class="text-xs leading-relaxed" style="color:#94a3b8;">—</p>
+            </div>
+
+            <pre id="revealCode" class="text-left rounded-lg p-2.5 text-xs pixel-font overflow-x-auto border whitespace-pre-wrap break-words" style="background:#080c14; border-color:#334155; color:#7dd3fc;"></pre>
+
+            <div class="pt-1">
+              <button id="btnRevealNext" type="button" class="pixel-font px-5 py-2 rounded-lg text-xs font-bold transition-transform hover:scale-105" style="background:#facc15; color:#111827;">
+                SIGUIENTE CARTA &gt;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Code & Bestiary Modal -->
+        <div id="codeModal" class="hidden absolute inset-0 flex items-center justify-center p-3 sm:p-5" style="background: rgba(5, 9, 14, 0.90);">
+          <div class="w-full max-w-xl rounded-xl p-4 sm:p-5 space-y-3 border-2 max-h-full overflow-y-auto" style="background:#101827; border-color:#38bdf8; color:#f8fafc;">
+            <div class="flex items-start justify-between gap-3 border-b pb-2.5" style="border-color:#1e293b;">
+              <div class="flex items-center gap-3 min-w-0">
+                <canvas id="modalSprite" width="56" height="56" class="w-[56px] h-[56px] rounded-lg border shrink-0" style="background:#081514; border-color:#334155;"></canvas>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="modalRarity" class="pixel-font px-2 py-0.5 rounded text-xs font-bold uppercase">RARA</span>
+                    <span id="modalFile" class="pixel-font text-xs truncate" style="color:#38bdf8;"></span>
+                  </div>
+                  <h3 id="modalTitle" class="pixel-font text-base font-bold uppercase mt-0.5">—</h3>
+                  <p id="modalCounter" class="text-xs" style="color:#94a3b8;"></p>
+                </div>
+              </div>
+              <button id="btnCloseCode" type="button" class="pixel-font px-2.5 py-1 rounded border text-xs font-bold shrink-0" style="border-color:#475569; color:#e2e8f0;">
+                ✕ CERRAR
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-lg p-2.5 border" style="background:#0a1f1a; border-color:#10b981;">
+                <div class="pixel-font font-bold mb-1" style="color:#34d399;">🛡️ QUÉ HACE EN AMADÍS</div>
+                <p id="modalDefense" class="leading-relaxed" style="color:#e2e8f0;"></p>
+              </div>
+              <div class="rounded-lg p-2.5 border" style="background:#261015; border-color:#ef4444;">
+                <div class="pixel-font font-bold mb-1" style="color:#f87171;">💥 SI LA DESACTIVAS</div>
+                <p id="modalWithout" class="leading-relaxed" style="color:#e2e8f0;"></p>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="pixel-font text-xs font-bold" style="color:#cbd5e1;">CÓDIGO REAL EN TU REPOSITORIO</div>
+              <pre id="modalCode" class="rounded-lg p-3 text-xs pixel-font overflow-x-auto leading-relaxed border whitespace-pre-wrap break-words" style="background:#060a12; border-color:#334155; color:#a5f3fc;"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. INTEGRATED BOTTOM DECK / SANDBOX DRAWER (Inside the SAME dark cabinet!) -->
+      <!-- State A: Slim Relic Strip (visible during active combat when cards exist) -->
+      <div id="combatStrip" class="hidden px-3 sm:px-4 py-2 border-t flex flex-wrap items-center justify-between gap-2" style="background:#110b1c; border-color:#2e2246;">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="pixel-font text-xs font-bold" style="color:#94a3b8;">DEFENSAS EN ÓRBITA:</span>
+          <div id="miniRelics" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <span class="pixel-font text-xs" style="color:#94a3b8;">Clic en cualquier héroe o icono → Ver código</span>
+      </div>
+
+      <!-- State B: Full Sandbox Deck Drawer (Booster Pack Heroes dark plum Shop/Deck style) -->
+      <div id="sandboxDrawer" class="hidden px-3 sm:px-4 py-3 border-t-2 space-y-2.5" style="background:#140c22; border-color:#c59f38;">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="pixel-font font-bold uppercase" style="color:#fde047;">🧪 MODO SANDBOX · BARAJA CI/CD</span>
+            <span id="deckCountBadge" class="pixel-font px-2 py-0.5 rounded font-bold" style="background:#23173a; color:#e9d5ff;">5 / 5 ACTIVAS</span>
+            <span class="hidden md:inline" style="color:#94a3b8;">Haz clic en cualquier carta para activarla o apagarla y probar qué brecha se abre.</span>
+          </div>
+          <div class="flex items-center gap-2 pixel-font">
+            <button id="btnEquipAll" type="button" class="px-2 py-0.5 rounded border hover:opacity-90" style="background:#1c1330; border-color:#4c3870; color:#e2e8f0;">Todas ON</button>
+            <button id="btnClearAll" type="button" class="px-2 py-0.5 rounded border hover:opacity-90" style="background:#1c1330; border-color:#4c3870; color:#94a3b8;">Todas OFF</button>
+          </div>
+        </div>
+
+        <!-- 5 Clickable Cards + Chunky Gold BATTLE Button (BPH Layout!) -->
+        <div class="flex flex-col xl:flex-row items-stretch gap-2">
+          <div id="deckGrid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+
+          <!-- Big Chunky BATTLE CTA on bottom-right like Booster Pack Heroes -->
+          <button id="btnSandboxBattle" type="button" class="xl:w-32 shrink-0 rounded-xl border-2 px-3 py-2.5 flex flex-row xl:flex-col items-center justify-center gap-1.5 pixel-font font-bold transition-transform hover:scale-[1.02]" style="background:#facc15; border-color:#fef08a; color:#0f172a;">
+            <span class="text-base leading-none">⚔️</span>
+            <span class="text-sm tracking-wider">BATTLE</span>
+            <span id="battleBtnSub" class="text-xs font-normal opacity-80">Lanzar oleada</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ZONA B: CÓDICE DE AUDITORÍA + PIE INTEGRADO (DERECHA · 4/12)        -->
+    <!-- Mismo borde dorado + inspección in-place + pie ¿Por qué existe?     -->
+    <!-- =================================================================== -->
+    <aside id="auditPanel" class="lg:col-span-4 min-w-0 rounded-2xl overflow-hidden border-2 shadow-xl flex flex-col" style="background:#0a1216; border-color:#c59f38; color:#f4f7f6;">
+      <div class="px-3.5 py-2.5 border-b space-y-1.5" style="background:#140c22; border-color:#2e2246;">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="pixel-font px-2 py-0.5 rounded text-xs font-bold shrink-0" style="background:#38bdf8; color:#081514;">
+              CÓDICE CI/CD
+            </span>
+            <h2 class="pixel-font text-xs font-bold uppercase truncate" style="color:#fde047;">
+              Auditoría en vivo
+            </h2>
+          </div>
+          <span id="auditSummaryBadge" class="pixel-font text-xs font-bold px-2 py-0.5 rounded border shrink-0" style="background:#081312; border-color:#334155; color:#94a3b8;">
+            LISTO
+          </span>
+        </div>
+        <p class="text-xs leading-snug" style="color:#94a3b8;">
+          Clic en cualquier fila para desplegar su código aquí mismo.
+        </p>
+      </div>
+
+      <div id="auditLogRows" class="p-2.5 space-y-1.5"></div>
+
+      <!-- Pie integrado dentro del mismo borde dorado del Códice -->
+      <button id="btnWhyOpen" type="button" class="w-full text-left border-t px-3.5 py-2.5 cursor-pointer transition-all hover:brightness-125 space-y-0.5" style="background:#140c22; border-color:#2e2246; color:#f4f7f6;">
+        <div class="pixel-font text-xs sm:text-sm font-bold uppercase" style="color:#fde047;">
+          ¿Por qué existe este juego?
+        </div>
+        <div class="text-xs leading-snug" style="color:#94a3b8;">
+          La historia real de Amadís, AWS y su repo público
+        </div>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Modal Centrado en Viewport: Nota del Autor (ℹ️ POR QUÉ) -->
+  <div id="whyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(4, 8, 12, 0.84);">
+    <div id="whyModalCard" role="dialog" aria-modal="true" aria-labelledby="whyModalTitle" class="w-full max-w-xl rounded-2xl border-2 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col" style="background:#0f1722; border-color:#c59f38; color:#f4f7f6;">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b flex items-center justify-between gap-3" style="background:#140c22; border-color:#2e2246;">
+        <div class="flex items-center gap-3 min-w-0">
+          <canvas id="whyTowerSprite" width="44" height="52" class="w-[44px] h-[52px] rounded-lg border shrink-0" style="background:#081514; border-color:#c59f38;"></canvas>
+          <div class="min-w-0">
+            <h2 id="whyModalTitle" class="pixel-font text-sm sm:text-base font-bold uppercase" style="color:#fde047;">
+              La historia real detrás de Amadís
+            </h2>
+          </div>
+        </div>
+        <button id="btnWhyClose" type="button" class="pixel-font px-2.5 py-1 rounded border text-xs font-bold shrink-0 hover:opacity-90" style="background:#172230; border-color:#475569; color:#e2e8f0;">
+          ✕ CERRAR
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm leading-relaxed overflow-y-auto" style="color:#e2e8f0;">
+        <p>
+          <strong style="color:#fde047;">Amadís</strong> es una aplicación web con una identidad visual inspirada en el <strong>esqueumorfismo</strong> que está funcionando hoy en producción sobre AWS (CloudFront, Lambda, DynamoDB y GPUs <code class="pixel-font px-1 py-0.5 rounded" style="background:#081514; color:#7dd3fc;">g6.xlarge</code> con ProPainter), y cuyo código vive en un <strong>repositorio público de GitHub</strong>.
+        </p>
+        <p>
+          Cuando lo creé, tuve muchas dudas sobre montar un pipeline CI/CD tan seguro por la típica idea de <em>«parece sobreingeniería»</em>. Pero hoy en día la seguridad importa más que nunca. Así que estas decisiones de despliegue —OIDC sin claves estáticas, IDs numéricos contra <em>Repo-Jacking</em>, S3 privado versionado para <code class="pixel-font px-1 py-0.5 rounded" style="background:#081514; color:#c084fc;">tfplan</code> y verificación triple de <code class="pixel-font px-1 py-0.5 rounded" style="background:#081514; color:#fde047;">SHA-256</code>— han nacido de muchas iteraciones e investigación frente a problemas reales actuales.
+        </p>
+        <p class="rounded-xl p-3 border" style="background:#0a1816; border-color:#1e3a38; color:#f8fafc;">
+          Hice este mini-juego por dos motivos: porque un diagrama clásico de cajas y flechas nunca muestra el peligro real, y porque <strong style="color:#4ade80;">la seguridad solo se entiende cuando apagas una capa y ves exactamente qué entra por el hueco y qué rompe</strong>.
+        </p>
+      </div>
+
+      <!-- Modal Footer Links -->
+      <div class="px-5 py-3.5 border-t flex flex-wrap items-center gap-2" style="background:#0b121a; border-color:#263445;">
+        <a href="https://d3l1j0qlbyug52.cloudfront.net/" target="_blank" rel="noopener noreferrer" class="pixel-font inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-transform hover:scale-[1.02]" style="background:#38bdf8; color:#081514;">
+          🌐 Probar Amadís en vivo ↗
+        </a>
+        <a href="https://github.com/chrispam123/Amadis" target="_blank" rel="noopener noreferrer" class="pixel-font inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition-transform hover:scale-[1.02]" style="background:#172230; border-color:#64748b; color:#f8fafc;">
+          💻 Ver el repositorio en GitHub ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PIXEL-ART SPRITE MATRICES (16-bit dark fantasy / tech palette)
+    // =========================================================================
+    const PALETTE = {
+      '.': null,
+      'k': '#060a0d',
+      'w': '#f8fafc',
+      'g': '#64748b',
+      'd': '#334155',
+      'l': '#94a3b8',
+      'c': '#38bdf8',
+      'b': '#0284c7',
+      'y': '#facc15',
+      'o': '#f97316',
+      'r': '#ef4444',
+      'm': '#c084fc',
+      'p': '#7e22ce',
+      'e': '#22c55e',
+      's': '#fda4af',
+      't': '#14b8a6'
+    };
+
+    const SPRITES = {
+      tower: [
+        '.....cc.......',
+        '....cwwc......',
+        '.....cc.......',
+        '.kk..kk..kk...',
+        '.kdk.kdk.kdk..',
+        '.kdddkdddkdk..',
+        '..kgggggggk...',
+        '..kgdddddgk...',
+        '..kgdckcdgk...',
+        '..kgdcwcdgk...',
+        '..kgdckcdgk...',
+        '..kgdddddgk...',
+        '..kgggggggk...',
+        '.kdddddddddk..',
+        '.kddkccckddk..',
+        '.kddkcwckddk..',
+        '.kddkccckddk..',
+        '.kkkkkkkkkkk..'
+      ],
+      vaultBuilding: [
+        '..kkkkkk..',
+        '.kppppppk.',
+        'kppmmmmppk',
+        'kpmyyyykpk',
+        'kpmykkykpk',
+        'kppmmmmppk',
+        'kppddddppk',
+        'kppkcckppk',
+        'kppppppppk',
+        '.kkkkkkkk.'
+      ],
+      gateBuilding: [
+        '..kkkkkk..',
+        '.kyyyyyyk.',
+        'kykddddkyk',
+        'kykdccdkky',
+        'kykdwwdkky',
+        'kykdccdkky',
+        'kykddddkyk',
+        'kykggggkyk',
+        'kykggggkyk',
+        'kkk....kkk'
+      ],
+      hero_dispatch: [
+        '....kkkk....',
+        '...kllllk...',
+        '..klcccckl..',
+        '..kllllllk..',
+        '.kkggggggkk.',
+        'kcckggggkggk',
+        'kcwkggggkggk',
+        'kcckggggkggk',
+        '.kkdggggdkk.',
+        '...kddddk...',
+        '...kd..dk...',
+        '...kk..kk...'
+      ],
+      hero_sha: [
+        '....kkkk..kk',
+        '...koooookck',
+        '..ksssssskcw',
+        '..kskkkskkck',
+        '..kggggggkkk',
+        '.kggccccggk.',
+        '.kggcwwcggk.',
+        '.kggggggggk.',
+        '..kddddddk..',
+        '...kd..dk...',
+        '...kd..dk...',
+        '...kk..kk...'
+      ],
+      hero_logs: [
+        '....kkkk....',
+        '...kttttk...',
+        '..ktkkkktk..',
+        '..ktkccktk..',
+        '..kttttttk..',
+        '.kttddddttk.',
+        '.ktdccccdtk.',
+        '.kttddddttk.',
+        '..kttttttk..',
+        '..ktt..ttk..',
+        '..kt....tk..',
+        '..kk....kk..'
+      ],
+      hero_s3: [
+        '..kkkkkkkk..',
+        '.kppppppppk.',
+        'kppmmmmmmppk',
+        'kpmkyyyykmpk',
+        'kpmkywwykmpk',
+        'kpmkyyyykmpk',
+        'kppmmmmmmppk',
+        'kpppddddpppk',
+        '.kppddddppk.',
+        '..kpp..ppk..',
+        '..kp....pk..',
+        '..kk....kk..'
+      ],
+      hero_oidc: [
+        '...kkyykk...',
+        '..kyyyyyyk..',
+        '..kykcckyk..',
+        '..kyyyyyyk..',
+        '.kkywwwwykk.',
+        'kyykcccckyyk',
+        'kywkcwwckwyk',
+        'kyykcccckyyk',
+        '.kkyyyyyykk.',
+        '..kyy..yyk..',
+        '..ky....yk..',
+        '..kk....kk..'
+      ],
+      enemy_fork: [
+        'r.r..kkkk...',
+        'rrr.krrrrk..',
+        '.r.krkyykrk.',
+        '.r.krrrrrrk.',
+        '.r..kddddk..',
+        '.r.kdrddrk..',
+        '.r.kdddddk..',
+        '.r..krrrk...',
+        '....kr.rk...',
+        '....kk.kk...'
+      ],
+      enemy_supply: [
+        '..kkkkkkkk..',
+        '.kooooooook.',
+        'koorrrrrrook',
+        'korykrrkyrok',
+        'korrrrrrrrok',
+        'kowwkwkwkwok',
+        'krrrrrrrrrrk',
+        '.koorrrrook.',
+        '..kkkkkkkk..'
+      ],
+      enemy_logs: [
+        'k...kkkk...k',
+        '.k.kddddk.k.',
+        '..kddrrddk..',
+        'kkdrryyrrdkk',
+        '.kkddrrddkk.',
+        '..kddddddk..',
+        '.k.kd..dk.k.',
+        'k..k....k..k'
+      ],
+      enemy_artifact: [
+        '...kkkk.....',
+        '..kddddk.kk.',
+        '.kdrrrrdkoyk',
+        '.kddddddkoyk',
+        '..kddddkkoyk',
+        '.kddrrddk..k',
+        '.kddddddk...',
+        '..kd..dk....',
+        '..kk..kk....'
+      ],
+      enemy_toctou: [
+        '...kkkkkk...',
+        '..kppppppk..',
+        '.kpmmmmmmpk.',
+        '.kpmrkkrmpk.',
+        '.kpmyyyyppk.',
+        '.kppmmmmppk.',
+        '.kprpprpprk.',
+        '..kp.kp.kp..',
+        '..k..k..k...'
+      ]
+    };
+
+    // =========================================================================
+    // 2. CARDS / HEROES & MATCHING ATTACK WAVES (100% REAL AMADIS CODE)
+    // =========================================================================
+    const CARDS = [
+      {
+        id: 'dispatch',
+        waveNum: 1,
+        name: 'DISPATCH SENTINEL',
+        shortName: 'DISPATCH',
+        rarity: 'COMÚN',
+        rarityColor: '#94a3b8',
+        foil: false,
+        heroSprite: 'hero_dispatch',
+        enemySprite: 'enemy_fork',
+        enemyName: 'Fork Raiders',
+        questLabel: 'FRENAR FORK PRs',
+        tagline: 'BLOQUEA PRs DE FORKS EXTERNOS',
+        file: '.github/workflows/*.yml',
+        // Two-line crisp combat popups!
+        blockTop: '🛡️ BLOCKED!',
+        blockSub: 'workflow_dispatch',
+        hitTop: '💥 -20 HP',
+        hitSub: 'FORK PR EJECUTADO!',
+        auditBlocked: 'Frenado antes de crear runner: solo workflow_dispatch sobre refs/heads/main.',
+        auditBreached: 'Un PR desde un fork ejecutó código en CI con acceso al entorno (Pwn Request).',
+        projectileColor: '#38bdf8',
+        orbitAngle: -Math.PI * 0.78,
+        spawnAngle: -Math.PI * 0.82,
+        orbitDist: 108,
+        desc: 'Impide que cualquier desconocido dispare tus workflows abriendo un Pull Request desde un fork. Solo corre manualmente sobre main.',
+        without: 'Sin workflow_dispatch, un PR malicioso en tu repo público puede ejecutar código en tu runner e intentar robar secretos.',
+        shortCode: `on:\n  workflow_dispatch:\n# if: github.repository == 'chrispam123/Amadis' && github.ref == 'refs/heads/main'`,
+        fullCode: `on:
+  workflow_dispatch:   # Jamás automático en pull_request de terceros
+
+concurrency:
+  group: amadis-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'chrispam123/Amadis' && github.ref == 'refs/heads/main'`
+      },
+      {
+        id: 'sha',
+        waveNum: 2,
+        name: 'SHA-PIN SMITH',
+        shortName: 'SHA-PIN',
+        rarity: 'RARA',
+        rarityColor: '#38bdf8',
+        foil: false,
+        heroSprite: 'hero_sha',
+        enemySprite: 'enemy_supply',
+        enemyName: 'Tag Mimics (@v4)',
+        questLabel: 'CORTAR SUPPLY-CHAIN',
+        tagline: 'CONGELA ACTIONS Y CORTA POSTINSTALL',
+        file: 'frontend-ci.yml · validate-frontend.mjs',
+        blockTop: '🛡️ SHA PINNED!',
+        blockSub: '--ignore-scripts ✓',
+        hitTop: '💥 -20 HP',
+        hitSub: 'SUPPLY-CHAIN HACK!',
+        auditBlocked: 'Actions pineadas por SHA de 40 chars, pnpm --ignore-scripts y build sin credenciales AWS.',
+        auditBreached: 'Tag @v4 secuestrado o postinstall npm malicioso ejecutado dentro del runner con acceso cloud.',
+        projectileColor: '#facc15',
+        orbitAngle: -Math.PI * 0.25,
+        spawnAngle: -Math.PI * 0.20,
+        orbitDist: 108,
+        desc: 'Actions fijadas por commit SHA de 40 caracteres, pnpm con --ignore-scripts y compilación aislada con cero permisos de AWS.',
+        without: 'Si secuestran un tag @v4 (como tj-actions en 2025) o un paquete npm mete un script postinstall, roba tus credenciales o troyaniza el bundle.',
+        shortCode: `uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803\nrun: pnpm install --frozen-lockfile --ignore-scripts`,
+        fullCode: `- uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+  with:
+    persist-credentials: false
+
+- name: Instalar pnpm aislado
+  run: npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts pnpm@11.25.0
+
+- name: Instalar dependencias bloqueadas
+  run: pnpm install --frozen-lockfile --ignore-scripts
+# Además: validate-frontend.mjs escanea dist/ contra secretos y sourcemaps`
+      },
+      {
+        id: 'logs',
+        waveNum: 3,
+        name: 'ZERO-LOG CENSOR',
+        shortName: 'ZERO-LOG',
+        rarity: 'RARA',
+        rarityColor: '#2dd4bf',
+        foil: false,
+        heroSprite: 'hero_logs',
+        enemySprite: 'enemy_logs',
+        enemyName: 'Log Crawlers',
+        questLabel: 'CEGAR BOTS DE LOGS',
+        tagline: 'ZERO STDOUT EN LOGS PÚBLICOS',
+        file: '.github/scripts/terraform-plan.mjs',
+        blockTop: '🛡️ 0 BYTES LEAKED',
+        blockSub: 'Crear:0 | Mod:0 | Del:0',
+        hitTop: '💥 -20 HP',
+        hitSub: 'ACCOUNT ID + EMAIL!',
+        auditBlocked: 'terraform_wrapper: false + stdout/stderr capturados en memoria; solo salen contadores cerrados.',
+        auditBreached: 'Bots de logs públicos extrajeron AWS Account ID, correo personal (budget_email) y ARNs.',
+        projectileColor: '#2dd4bf',
+        orbitAngle: Math.PI * 0.22,
+        spawnAngle: Math.PI * 0.20,
+        orbitDist: 108,
+        desc: 'Desactiva terraform_wrapper y silencia stdout/stderr de Terraform y AWS CLI en memoria. A los logs públicos solo salen contadores y categorías fijas.',
+        without: 'Bots que raspan logs públicos de GitHub Actions recolectan tu AWS Account ID, correo personal, ARNs y nombres de buckets en segundos.',
+        shortCode: `terraform_wrapper: false\nconsole.log("Crear: %d | Modificar: %d | Eliminar: %d", ...counts);`,
+        fullCode: `// terraform-plan.mjs:
+// Los logs de Actions son públicos. No reenviar stdout, stderr ni excepciones.
+const plan = run("terraform", [
+  "-chdir=infra", "plan", "-input=false", "-lock-timeout=60s", "-json"
+], true);
+
+// Lista cerrada: solo contadores numéricos verificados
+console.log("Crear: %d | Modificar: %d | Eliminar: %d", ...counts);`
+      },
+      {
+        id: 's3vault',
+        waveNum: 4,
+        name: 'PRIVATE S3 VAULT',
+        shortName: 'S3 VAULT',
+        rarity: 'ÉPICA',
+        rarityColor: '#c084fc',
+        foil: false,
+        heroSprite: 'hero_s3',
+        enemySprite: 'enemy_artifact',
+        enemyName: 'Artifact Thieves',
+        questLabel: 'PROTEGER TFPLAN',
+        tagline: 'PROHÍBE TFPLAN EN GITHUB ARTIFACTS',
+        file: 'publish-plan.mjs · infra/plan_storage.tf',
+        blockTop: '🛡️ S3 PRIVADO!',
+        blockSub: '0 GitHub Artifacts',
+        hitTop: '💥 -20 HP',
+        hitSub: 'TFPLAN + WAF ROTO!',
+        auditBlocked: 'Plan y ZIP guardados en S3 privado versionado (--if-none-match "*", AES256, TTL 24h).',
+        auditBreached: 'terraform.tfplan descargado desde GitHub Artifacts públicos → X-Prop004-Edge-Secret expuesto.',
+        projectileColor: '#c084fc',
+        orbitAngle: Math.PI * 0.72,
+        spawnAngle: Math.PI * 0.78,
+        orbitDist: 108,
+        desc: 'Sube terraform.tfplan y prop004_api.zip a un bucket S3 privado versionado con --if-none-match "*", AES256 y borrado automático en 24h.',
+        without: 'Si subes tfplan como GitHub Artifact en un repo público, cualquiera lo descarga y extrae X-Prop004-Edge-Secret para saltarse CloudFront + WAF.',
+        shortCode: `aws s3api put-object --if-none-match "*" --checksum-sha256 <b64>\n# Nunca actions/upload-artifact para terraform.tfplan`,
+        fullCode: `// publish-plan.mjs:
+"s3api", "put-object", "--region", "eu-south-2",
+"--bucket", "amadis-tfstate-" + account + "-eu-south-2",
+"--expected-bucket-owner", account,
+"--key", "plans/" + run + "/" + attempt + "/" + name,
+"--if-none-match", "*", "--checksum-sha256", checksum,
+"--server-side-encryption", "AES256"
+// plan_storage.tf: caduca plans/ en 1 día con precondition protegiendo tfstate`
+      },
+      {
+        id: 'oidc',
+        waveNum: 5,
+        name: 'OIDC GUARDIAN 900s',
+        shortName: 'OIDC 900s',
+        rarity: 'MÍTICA FOIL',
+        rarityColor: '#facc15',
+        foil: true,
+        heroSprite: 'hero_oidc',
+        enemySprite: 'enemy_toctou',
+        enemyName: 'TOCTOU Phantoms',
+        questLabel: 'SELLAR OIDC + SHA-256',
+        tagline: '3 ROLES + ID NUMÉRICO + TRIPLE SHA-256',
+        file: 'verify-plan.mjs · plan-scope.mjs · github_*.tf',
+        blockTop: '🛡️ OIDC + SHA-256!',
+        blockSub: 'ID 1500713846 ✓',
+        hitTop: '💥 -20 HP',
+        hitSub: 'ZIP ALTERADO / IAM!',
+        auditBlocked: '3 roles OIDC por entorno + ID numérico del repo + descarga VersionId + triple check SHA-256 + plan-scope.mjs.',
+        auditBreached: 'Cambiazo del ZIP de Lambda entre Plan y Apply (TOCTOU) o escalada lateral sobre tu cuenta AWS.',
+        projectileColor: '#fde047',
+        orbitAngle: -Math.PI * 0.50,
+        spawnAngle: -Math.PI * 0.50,
+        orbitDist: 116,
+        desc: 'Cero Access Keys permanentes. 3 roles OIDC separados atados al ID numérico del repo (1500713846), aprobación humana, VersionId y triple check SHA-256.',
+        without: 'Claves IAM estáticas filtradas, ataques Repo-Jacking o cambiazo del ZIP de Lambda entre Plan y Apply comprometen tu cuenta AWS y tus GPUs.',
+        shortCode: `"sub": "repo:chrispam123@17833389/Amadis@1500713846:environment:infrastructure-production"\n// VersionId + SHA-256 local == Plan == S3`,
+        fullCode: `// infra/github_apply.tf (inmune a renombres de usuario/repo):
+"token.actions.githubusercontent.com:sub":
+  "repo:chrispam123@17833389/Amadis@1500713846:environment:infrastructure-production",
+"token.actions.githubusercontent.com:ref": "refs/heads/main"
+
+// .github/scripts/verify-plan.mjs:
+if (response.VersionId !== version ||
+    digest.toString("hex") !== hash ||
+    digest.toString("base64") !== response.ChecksumSHA256)
+  throw new Error(); // + re-validación estructural en plan-scope.mjs`
+      }
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const CX = W / 2;
+    const CY = H / 2;
+
+    const state = {
+      mode: 'idle',        // 'idle' | 'running' | 'victory' | 'defeat'
+      sandboxOpen: false,  // true => expands integrated bottom deck drawer
+      packUnlocked: false, // becomes true once player opens pack or clicks BARAJA
+      paused: false,
+      speed: 1.0,
+      time: 0,
+      towerHp: 100,
+      maxTowerHp: 100,
+      towerHitFlash: 0,
+      shakeTime: 0,
+      blockedCount: 0,
+      breachCount: 0,
+      equipped: new Set(),
+      revealIndex: 0,
+      enemies: [],
+      projectiles: [],
+      particles: [],
+      popups: [],
+      shields: [],
+      spawnQueue: [],
+      totalSpawns: 0,
+      spawnedSoFar: 0,
+      currentWave: 0,
+      quests: {},
+      heroes: [],
+      expandedAuditId: null
+    };
+
+    const PROPS = [
+      { x: 42, y: 52, r: 20 }, { x: 766, y: 58, r: 24 },
+      { x: 58, y: 432, r: 22 }, { x: 768, y: 434, r: 24 },
+      { x: 164, y: 92, r: 10 }, { x: 652, y: 108, r: 12 },
+      { x: 184, y: 392, r: 10 }, { x: 632, y: 388, r: 12 }
+    ];
+
+    function initQuests(perWave = 3) {
+      state.quests = {};
+      CARDS.forEach(c => {
+        state.quests[c.id] = { blocked: 0, breached: 0, total: perWave, seen: false };
+      });
+    }
+
+    function syncHeroes() {
+      state.heroes = CARDS.filter(c => state.equipped.has(c.id)).map(c => ({
+        card: c,
+        angle: c.orbitAngle,
+        baseDist: c.orbitDist,
+        x: CX + Math.cos(c.orbitAngle) * c.orbitDist,
+        y: CY + Math.sin(c.orbitAngle) * c.orbitDist,
+        cooldown: 0,
+        recoil: 0
+      }));
+    }
+
+    // =========================================================================
+    // 3B. PROCEDURAL 8-BIT AUDIO ENGINE (Web Audio API · Zero external files)
+    // =========================================================================
+    const SFX = (() => {
+      let ac = null;
+      let master = null;
+      let filter = null;
+      const last = {};
+      const api = { muted: false };
+
+      function ensure() {
+        if (api.muted) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!ac) {
+          ac = new Ctx();
+          filter = ac.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 2500;
+          master = ac.createGain();
+          master.gain.value = 0.14;
+          filter.connect(master);
+          master.connect(ac.destination);
+        }
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
+        return ac;
+      }
+
+      function throttled(key, ms) {
+        const now = performance.now();
+        if (last[key] && now - last[key] < ms) return true;
+        last[key] = now;
+        return false;
+      }
+
+      function tone(freq, dur, type = 'square', vol = 0.5, delay = 0, slideTo = null) {
+        const ctxA = ensure();
+        if (!ctxA) return;
+        const t0 = ctxA.currentTime + delay;
+        const osc = ctxA.createOscillator();
+        const g = ctxA.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.015);
+      }
+
+      function noise(dur, vol = 0.35, delay = 0) {
+        const ctxA = ensure();
+        if (!ctxA) return;
+        const t0 = ctxA.currentTime + delay;
+        const len = Math.max(1, Math.floor(ctxA.sampleRate * dur));
+        const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctxA.createBufferSource();
+        src.buffer = buf;
+        const g = ctxA.createGain();
+        g.gain.setValueAtTime(vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(g);
+        g.connect(filter);
+        src.start(t0);
+      }
+
+      api.shoot = () => {
+        if (throttled('shoot', 70)) return;
+        tone(540, 0.055, 'triangle', 0.28, 0, 310);
+      };
+      api.block = () => {
+        if (throttled('block', 60)) return;
+        tone(587.33, 0.06, 'square', 0.34, 0);
+        tone(880.0, 0.09, 'square', 0.36, 0.055);
+      };
+      api.breach = () => {
+        if (throttled('breach', 70)) return;
+        tone(155, 0.16, 'sawtooth', 0.55, 0, 48);
+        noise(0.09, 0.4, 0);
+      };
+      api.reveal = (isMythic = false) => {
+        const notes = isMythic
+          ? [523.25, 659.25, 783.99, 987.77, 1046.5]
+          : [523.25, 659.25, 783.99];
+        notes.forEach((n, idx) => tone(n, idx === notes.length - 1 ? 0.18 : 0.075, 'square', 0.34, idx * 0.065));
+      };
+      api.toggle = (isOn) => {
+        tone(isOn ? 680 : 340, 0.05, 'triangle', 0.4, 0, isOn ? 820 : 250);
+      };
+      api.victory = () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
+          tone(n, i === 3 ? 0.28 : 0.09, 'square', 0.38, i * 0.09)
+        );
+      };
+      api.defeat = () => {
+        [246.94, 207.65, 146.83].forEach((n, i) =>
+          tone(n, i === 2 ? 0.30 : 0.12, 'sawtooth', 0.42, i * 0.13)
+        );
+      };
+      return api;
+    })();
+
+    // =========================================================================
+    // 4. PIXEL RENDERING HELPERS
+    // =========================================================================
+    function drawSprite(targetCtx, matrix, cx, cy, scale = 3, flashWhite = false) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+      const sx = Math.round(cx - (cols * scale) / 2);
+      const sy = Math.round(cy - (rows * scale) / 2);
+      for (let r = 0; r < rows; r++) {
+        const row = matrix[r];
+        for (let c = 0; c < cols; c++) {
+          const color = PALETTE[row[c]];
+          if (!color) continue;
+          targetCtx.fillStyle = flashWhite ? '#ffffff' : color;
+          targetCtx.fillRect(sx + c * scale, sy + r * scale, scale, scale);
+        }
+      }
+    }
+
+    function drawPixelShield(targetCtx, x, y, alpha) {
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      const mat = [
+        '.yyyyyy.',
+        'yywwwwyy',
+        'ywyyyywy',
+        'ywyyyywy',
+        '.ywwwwy.',
+        '..yyyy..',
+        '...yy...'
+      ];
+      drawSprite(targetCtx, mat, x, y, 3, false);
+      targetCtx.restore();
+    }
+
+    // =========================================================================
+    // 5. POPUPS WITH TWO-LINE PUNCH & ANTI-OVERLAP
+    // =========================================================================
+    function addPopup(x, y, topText, subText, topColor, borderColor, duration = 2.0) {
+      let px = Math.max(118, Math.min(W - 118, x));
+      let py = Math.max(54, Math.min(H - 54, y));
+
+      // Gentle vertical de-confliction so popups never stack on top of each other
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const clash = state.popups.some(p => Math.abs(p.x - px) < 130 && Math.abs(p.y - py) < 42);
+        if (!clash) break;
+        py = py > CY ? py + 40 : py - 40;
+        py = Math.max(48, Math.min(H - 48, py));
+      }
+
+      state.popups.push({
+        x: px, y: py, vy: -18,
+        topText, subText, topColor, borderColor,
+        life: duration, maxLife: duration
+      });
+    }
+
+    function burstParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 36 + Math.random() * 90;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          size: 3 + Math.floor(Math.random() * 3),
+          color,
+          life: 0.32 + Math.random() * 0.28
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. BATTLE FLOW
+    // =========================================================================
+    function startBattle(zeroCardsMode = false) {
+      closeOverlays();
+      if (zeroCardsMode) {
+        state.equipped.clear();
+        state.sandboxOpen = false;
+      } else {
+        state.packUnlocked = true;
+        state.sandboxOpen = false; // Collapse deck into slim combat relic strip during fight
+      }
+
+      syncHeroes();
+      const perWave = zeroCardsMode ? 2 : 3;
+      initQuests(perWave);
+
+      state.mode = 'running';
+      state.paused = false;
+      state.towerHp = state.maxTowerHp;
+      state.towerHitFlash = 0;
+      state.shakeTime = 0;
+      state.blockedCount = 0;
+      state.breachCount = 0;
+      state.enemies = [];
+      state.projectiles = [];
+      state.particles = [];
+      state.popups = [];
+      state.shields = [];
+      state.spawnQueue = [];
+      state.spawnedSoFar = 0;
+      state.currentWave = 1;
+
+      let t = 0.35;
+      CARDS.forEach(card => {
+        for (let i = 0; i < perWave; i++) {
+          const jitter = (i - (perWave - 1) / 2) * 0.22;
+          state.spawnQueue.push({
+            at: t,
+            card,
+            angle: card.spawnAngle + jitter,
+            damage: zeroCardsMode ? 12 : 20,
+            isFirstOfWave: i === 0
+          });
+          t += zeroCardsMode ? 0.42 : 0.78;
+        }
+        t += zeroCardsMode ? 0.32 : 0.92;
+      });
+      state.totalSpawns = state.spawnQueue.length;
+      state.time = 0;
+
+      renderAllUi();
+    }
+
+    function spawnEnemy(item) {
+      state.currentWave = item.card.waveNum;
+      state.quests[item.card.id].seen = true;
+      const dist = 420;
+      const ex = Math.max(-18, Math.min(W + 18, CX + Math.cos(item.angle) * dist));
+      const ey = Math.max(-18, Math.min(H + 18, CY + Math.sin(item.angle) * dist));
+
+      state.enemies.push({
+        card: item.card,
+        x: ex, y: ey,
+        speed: state.equipped.size === 0 ? 116 : 86,
+        damage: item.damage,
+        flash: 0,
+        targeted: false,
+        wobble: Math.random() * Math.PI * 2
+      });
+
+      if (item.isFirstOfWave) {
+        addPopup(
+          ex * 0.72 + CX * 0.28,
+          ey * 0.72 + CY * 0.28,
+          `OLEADA ${item.card.waveNum}/5`,
+          item.card.enemyName.toUpperCase(),
+          '#f8fafc',
+          '#475569',
+          1.45
+        );
+        renderAuditLog();
+      }
+      updateTopHud();
+    }
+
+    // =========================================================================
+    // 7. UPDATE SIMULATION
+    // =========================================================================
+    function update(dt) {
+      if (state.paused) return;
+      const step = dt * state.speed;
+      state.time += step;
+
+      if (state.towerHitFlash > 0) state.towerHitFlash = Math.max(0, state.towerHitFlash - dt * 3);
+      if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+
+      state.heroes.forEach((h, idx) => {
+        h.angle += step * (0.28 + (idx % 2) * 0.08);
+        h.recoil = Math.max(0, h.recoil - step * 3);
+        const r = h.baseDist - h.recoil * 6;
+        h.x = CX + Math.cos(h.angle) * r;
+        h.y = CY + Math.sin(h.angle) * r;
+        h.cooldown = Math.max(0, h.cooldown - step);
+      });
+
+      if (state.mode === 'running') {
+        while (state.spawnQueue.length > 0 && state.spawnQueue[0].at <= state.time) {
+          spawnEnemy(state.spawnQueue.shift());
+          state.spawnedSoFar += 1;
+        }
+
+        // Heroes intercept matching enemy waves
+        for (const hero of state.heroes) {
+          if (hero.cooldown > 0) continue;
+          let best = null;
+          let bestDist = 330;
+          for (const enemy of state.enemies) {
+            if (enemy.targeted || enemy.card.id !== hero.card.id) continue;
+            const d = Math.hypot(enemy.x - CX, enemy.y - CY);
+            if (d < bestDist) {
+              bestDist = d;
+              best = enemy;
+            }
+          }
+          if (best) {
+            best.targeted = true;
+            hero.cooldown = 0.40;
+            hero.recoil = 1;
+            state.shields.push({ x: hero.x, y: hero.y - 26, life: 0.7, maxLife: 0.7 });
+            state.projectiles.push({
+              x: hero.x, y: hero.y,
+              target: best, speed: 480,
+              color: hero.card.projectileColor,
+              card: hero.card
+            });
+            SFX.shoot();
+          }
+        }
+      }
+
+      // Projectiles
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        const enemy = p.target;
+        if (!state.enemies.includes(enemy)) {
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+        const dx = enemy.x - p.x;
+        const dy = enemy.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 16) {
+          state.blockedCount += 1;
+          state.quests[p.card.id].blocked += 1;
+          SFX.block();
+          burstParticles(enemy.x, enemy.y, p.color, 11);
+          burstParticles(enemy.x, enemy.y, '#ffffff', 5);
+          addPopup(enemy.x, enemy.y - 14, p.card.blockTop, p.card.blockSub, '#fde047', p.card.rarityColor, 2.0);
+          state.enemies.splice(state.enemies.indexOf(enemy), 1);
+          state.projectiles.splice(i, 1);
+          updateTopHud();
+          renderAuditLog();
+        } else {
+          p.x += (dx / d) * p.speed * step;
+          p.y += (dy / d) * p.speed * step;
+        }
+      }
+
+      // Enemies marching to AWS Tower
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        const dx = CX - e.x;
+        const dy = CY - e.y;
+        const d = Math.hypot(dx, dy);
+        e.wobble += step * 8;
+        if (d < 36) {
+          state.towerHp = Math.max(0, state.towerHp - e.damage);
+          state.towerHitFlash = 1;
+          state.shakeTime = 0.24;
+          state.breachCount += 1;
+          state.quests[e.card.id].breached += 1;
+          SFX.breach();
+          burstParticles(CX, CY, '#ef4444', 16);
+          addPopup(CX + (Math.random() - 0.5) * 90, CY - 34, e.card.hitTop, e.card.hitSub, '#fca5a5', '#ef4444', 2.2);
+          state.enemies.splice(i, 1);
+          updateTopHud();
+          renderAuditLog();
+        } else {
+          e.x += (dx / d) * e.speed * step;
+          e.y += (dy / d) * e.speed * step;
+        }
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * step;
+        pt.y += pt.vy * step;
+        pt.life -= step;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.shields.length - 1; i >= 0; i--) {
+        state.shields[i].life -= step;
+        state.shields[i].y -= 10 * step;
+        if (state.shields[i].life <= 0) state.shields.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        state.popups[i].y += state.popups[i].vy * step;
+        state.popups[i].life -= step;
+        if (state.popups[i].life <= 0) state.popups.splice(i, 1);
+      }
+
+      // Check victory / defeat
+      if (state.mode === 'running') {
+        if (state.towerHp <= 0) {
+          state.mode = 'defeat';
+          state.spawnQueue = [];
+          state.enemies = [];
+          showOutcomeOverlay(false);
+        } else if (state.spawnQueue.length === 0 && state.enemies.length === 0 && state.projectiles.length === 0) {
+          state.mode = state.breachCount === 0 ? 'victory' : 'defeat';
+          showOutcomeOverlay(state.breachCount === 0);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. DRAW ARENA CANVAS
+    // =========================================================================
+    function draw() {
+      ctx.imageSmoothingEnabled = false;
+      ctx.save();
+      if (state.shakeTime > 0) {
+        ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+      }
+
+      // Low-noise moody pine-teal pixel ground
+      ctx.fillStyle = '#081514';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#0d2220';
+      for (let y = 24; y < H; y += 36) {
+        for (let x = 28; x < W; x += 48) {
+          if ((x + y) % 96 === 0) ctx.fillRect(x, y, 4, 4);
+        }
+      }
+
+      PROPS.forEach(p => {
+        ctx.fillStyle = '#0d1d1c';
+        ctx.fillRect(p.x - p.r, p.y - p.r * 0.6, p.r * 2, p.r * 1.2);
+        ctx.fillStyle = '#152b29';
+        ctx.fillRect(p.x - p.r + 4, p.y - p.r * 0.6 + 3, p.r * 1.4, p.r * 0.6);
+      });
+
+      // Central ground spotlight under AWS Tower
+      const grad = ctx.createRadialGradient(CX, CY, 14, CX, CY, 178);
+      grad.addColorStop(0, state.towerHp > 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(239, 68, 68, 0.24)');
+      grad.addColorStop(1, 'rgba(8, 21, 20, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(CX, CY, 178, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Orbit ring
+      ctx.strokeStyle = state.equipped.size === CARDS.length
+        ? 'rgba(56, 189, 248, 0.24)'
+        : state.equipped.size > 0
+          ? 'rgba(250, 204, 21, 0.22)'
+          : 'rgba(239, 68, 68, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(CX, CY, 110, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Live Sandbox Breach Preview! When Sandbox is open & a card is OFF, highlight open lane
+      if (state.sandboxOpen && state.mode !== 'running') {
+        CARDS.forEach(c => {
+          if (state.equipped.has(c.id)) return;
+          const bx = CX + Math.cos(c.spawnAngle) * 185;
+          const by = CY + Math.sin(c.spawnAngle) * 165;
+          const tx = Math.max(125, Math.min(W - 125, bx));
+          const ty = Math.max(36, Math.min(H - 36, by));
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(CX + Math.cos(c.spawnAngle) * 44, CY + Math.sin(c.spawnAngle) * 44);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const label = `⚠️ BRECHA: ${c.enemyName}`;
+          ctx.font = 'bold 12px Consolas, monospace';
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = 'rgba(38, 12, 16, 0.92)';
+          ctx.fillRect(tx - tw / 2 - 7, ty - 11, tw + 14, 22);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tx - tw / 2 - 7, ty - 11, tw + 14, 22);
+          ctx.fillStyle = '#fca5a5';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, tx, ty + 4);
+          ctx.restore();
+        });
+      }
+
+      // Satellite structures next to tower
+      if (state.equipped.has('s3vault')) {
+        drawSprite(ctx, SPRITES.vaultBuilding, CX - 58, CY + 16, 3, false);
+        ctx.fillStyle = '#c084fc';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('S3 PRIVADO', CX - 58, CY + 45);
+      }
+      if (state.equipped.has('oidc')) {
+        drawSprite(ctx, SPRITES.gateBuilding, CX + 58, CY + 16, 3, false);
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('OIDC GATE', CX + 58, CY + 45);
+      }
+
+      // Central AWS Production Tower
+      drawSprite(ctx, SPRITES.tower, CX, CY - 4, 3.5, state.towerHitFlash > 0.3);
+      if (state.towerHp > 0) {
+        const flick = Math.sin(state.time * 12) > 0 ? 0 : 3;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(CX - 5, CY - 44 - flick, 10, 6);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(CX - 2, CY - 41 - flick, 4, 4);
+      }
+      // Tower HP Bar
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(CX - 54, CY + 34, 108, 9);
+      const hpRatio = state.towerHp / state.maxTowerHp;
+      ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : hpRatio > 0.25 ? '#facc15' : '#ef4444';
+      ctx.fillRect(CX - 52, CY + 36, Math.round(104 * hpRatio), 5);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`TORRE AWS · ${state.towerHp}%`, CX, CY + 57);
+
+      // Orbiting Security Heroes
+      state.heroes.forEach(h => {
+        ctx.fillStyle = h.card.rarityColor + '28';
+        ctx.beginPath();
+        ctx.arc(h.x, h.y + 12, 18, 0, Math.PI * 2);
+        ctx.fill();
+        drawSprite(ctx, SPRITES[h.card.heroSprite], h.x, h.y, 3, false);
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = h.card.rarityColor;
+        ctx.fillText(h.card.shortName, h.x, h.y + 29);
+      });
+
+      // Incoming Enemies
+      state.enemies.forEach(e => {
+        const bob = Math.sin(e.wobble) * 2;
+        drawSprite(ctx, SPRITES[e.card.enemySprite], e.x, e.y + bob, 3, e.flash > 0);
+        ctx.fillStyle = '#060a0d';
+        ctx.fillRect(e.x - 14, e.y - 22, 28, 5);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(e.x - 13, e.y - 21, 26, 3);
+      });
+
+      // Projectiles, Shields, Particles
+      state.projectiles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      });
+      state.shields.forEach(sh => drawPixelShield(ctx, sh.x, sh.y, Math.min(1, sh.life / sh.maxLife)));
+      state.particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      });
+
+      // Two-line crisp combat popups (readable & de-conflicted)
+      state.popups.forEach(pop => {
+        const alpha = Math.min(1, pop.life / 0.45);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = 'bold 12px Consolas, monospace';
+        const w1 = ctx.measureText(pop.topText).width;
+        const w2 = ctx.measureText(pop.subText).width;
+        const bw = Math.round(Math.max(w1, w2) + 18);
+        const bh = 36;
+        const bx = Math.round(pop.x - bw / 2);
+        const by = Math.round(pop.y - bh / 2);
+
+        ctx.fillStyle = 'rgba(7, 11, 18, 0.94)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = pop.borderColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pop.topColor;
+        ctx.fillText(pop.topText, pop.x, by + 15);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(pop.subText, pop.x, by + 30);
+        ctx.restore();
+      });
+
+      // Bottom-left BPH-style Quest Tracker (hidden while Sandbox preview is open to avoid visual clutter)
+      if (!state.sandboxOpen || state.mode === 'running') {
+        const qx = 14;
+        const qy = H - 14 - CARDS.length * 20;
+        ctx.fillStyle = 'rgba(8, 14, 18, 0.80)';
+        ctx.fillRect(qx - 4, qy - 18, 222, CARDS.length * 20 + 24);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(qx - 4, qy - 18, 222, CARDS.length * 20 + 24);
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('MISIONES DEVSECOPS', qx + 4, qy - 4);
+
+        CARDS.forEach((c, idx) => {
+          const y = qy + 14 + idx * 20;
+          const q = state.quests[c.id] || { blocked: 0, breached: 0, total: 3 };
+          const done = q.blocked >= q.total && q.breached === 0;
+          const failed = q.breached > 0;
+          ctx.fillStyle = done ? '#4ade80' : failed ? '#f87171' : '#94a3b8';
+          const icon = done ? '✓' : failed ? '✕' : '•';
+          ctx.fillText(`${icon} ${c.questLabel}`, qx + 4, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${q.blocked}/${q.total}`, qx + 212, y);
+          ctx.textAlign = 'left';
+        });
+      }
+
+      // Pause badge inside arena
+      if (state.paused && state.mode === 'running') {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.96)';
+        ctx.fillRect(W - 116, 12, 102, 24);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('⏸ PAUSADO', W - 65, 29);
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. BOOSTER PACK REVEAL & MODALS
+    // =========================================================================
+    function openBoosterPack() {
+      closeOverlays();
+      state.paused = true;
+      state.packUnlocked = true;
+      state.revealIndex = 0;
+      document.getElementById('packModal').classList.remove('hidden');
+      renderRevealCard();
+    }
+
+    function renderRevealCard() {
+      const card = CARDS[state.revealIndex];
+      SFX.reveal(card.foil);
+      document.getElementById('packStepLabel').textContent = `AMADÍS SEC PACK · CARTA ${state.revealIndex + 1} / ${CARDS.length}`;
+      const rEl = document.getElementById('revealRarity');
+      rEl.textContent = card.rarity;
+      rEl.style.background = card.rarityColor;
+      rEl.style.color = '#0b101b';
+
+      document.getElementById('revealName').textContent = card.name;
+      document.getElementById('revealName').style.color = card.rarityColor;
+      document.getElementById('revealTagline').textContent = card.tagline;
+      document.getElementById('revealDesc').textContent = card.desc;
+      document.getElementById('revealCode').textContent = card.shortCode;
+      document.getElementById('btnRevealNext').textContent =
+        state.revealIndex < CARDS.length - 1 ? 'SIGUIENTE CARTA >' : '⚔️ EQUIPAR Y LANZAR BATTLE >';
+
+      const rc = document.getElementById('revealCanvas');
+      const rctx = rc.getContext('2d');
+      rctx.imageSmoothingEnabled = false;
+      rctx.clearRect(0, 0, rc.width, rc.height);
+
+      const rcx = rc.width / 2;
+      const rcy = rc.height / 2;
+      rctx.save();
+      rctx.translate(rcx, rcy);
+      for (let i = 0; i < 12; i++) {
+        rctx.rotate((Math.PI * 2) / 12);
+        rctx.fillStyle = card.rarityColor + '26';
+        rctx.beginPath();
+        rctx.moveTo(0, 0);
+        rctx.lineTo(-10, -76);
+        rctx.lineTo(10, -76);
+        rctx.closePath();
+        rctx.fill();
+      }
+      rctx.restore();
+
+      rctx.fillStyle = card.rarityColor + '33';
+      for (let y = -42; y <= 42; y += 6) {
+        for (let x = -42; x <= 42; x += 6) {
+          if (x * x + y * y <= 42 * 42) rctx.fillRect(rcx + x, rcy + y, 3, 3);
+        }
+      }
+      drawSprite(rctx, SPRITES[card.heroSprite], rcx, rcy, 6.5, false);
+    }
+
+    function finishPackReveal() {
+      CARDS.forEach(c => state.equipped.add(c.id));
+      state.packUnlocked = true;
+      document.getElementById('packModal').classList.add('hidden');
+      startBattle(false);
+    }
+
+    function closeOverlays() {
+      document.getElementById('arenaOverlay').classList.add('hidden');
+      document.getElementById('packModal').classList.add('hidden');
+      document.getElementById('codeModal').classList.add('hidden');
+    }
+
+    function showOutcomeOverlay(victory) {
+      const ov = document.getElementById('arenaOverlay');
+      const box = document.getElementById('overlayBox');
+      const kicker = document.getElementById('overlayKicker');
+      const title = document.getElementById('overlayTitle');
+      const text = document.getElementById('overlayText');
+      const actions = document.getElementById('overlayActions');
+
+      ov.classList.remove('hidden');
+      if (victory) {
+        SFX.victory();
+        box.style.borderColor = '#22c55e';
+        kicker.style.color = '#4ade80';
+        kicker.textContent = `VICTORIA · ${state.blockedCount} ATAQUES FRENADOS · 0 BRECHAS`;
+        title.style.color = '#4ade80';
+        title.textContent = 'PRODUCCIÓN AWS 100% INTACTA';
+        text.innerHTML = 'Tus 5 defensas contuvieron toda la horda con radio de explosión <strong>0%</strong>. Abre ahora el <strong>Modo Sandbox</strong> integrado para apagar una carta y comprobar qué enemigo se cuela si la quitas.';
+        actions.innerHTML = `
+          <button id="ovOpenSandbox" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold" style="background:#a855f7; color:#ffffff;">🧪 ABRIR SANDBOX (APAGAR CARTAS)</button>
+          <button id="ovReplayWin" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold border" style="border-color:#475569; color:#e2e8f0;">⚔️ REPETIR OLEADA</button>
+        `;
+        document.getElementById('ovOpenSandbox').addEventListener('click', () => {
+          ov.classList.add('hidden');
+          state.packUnlocked = true;
+          state.sandboxOpen = true;
+          renderAllUi();
+        });
+        document.getElementById('ovReplayWin').addEventListener('click', () => startBattle(false));
+      } else {
+        SFX.defeat();
+        box.style.borderColor = '#ef4444';
+        kicker.style.color = '#f87171';
+        kicker.textContent = state.equipped.size === 0
+          ? 'PIPELINE DE TUTORIAL DERROTADO (0 CARTAS)'
+          : `BRECHA DETECTADA (${state.equipped.size}/5 CARTAS ACTIVAS)`;
+        title.style.color = '#f87171';
+        title.textContent = state.towerHp <= 0 ? 'TORRE AWS COMPROMETIDA' : `PRODUCCIÓN DAÑADA (${state.towerHp}% HP)`;
+        const missing = CARDS.filter(c => !state.equipped.has(c.id)).map(c => c.shortName).join(', ');
+        text.innerHTML = state.equipped.size === 0
+          ? 'Sin capas de seguridad, los 5 ataques reales alcanzan tu producción en segundos. <strong>Abre el Booster Pack de Amadís</strong> para desplegar tus cartas.'
+          : `Apagaste: <strong>${missing}</strong>. El Códice CI/CD muestra exactamente qué brecha se abrió. Ajusta tu baraja en el <strong>Sandbox</strong> o vuelve a equipar todas.`;
+        actions.innerHTML = state.equipped.size === 0
+          ? `<button id="ovOpenPackDefeat" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold pack-bob" style="background:#facc15; color:#111827;">🎁 ABRIR BOOSTER PACK DE AMADÍS</button>`
+          : `
+            <button id="ovEditSandbox" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold" style="background:#a855f7; color:#ffffff;">🧪 AJUSTAR EN SANDBOX</button>
+            <button id="ovEquipAndFight" type="button" class="w-full sm:w-auto pixel-font px-4 py-2 rounded-lg text-xs font-bold" style="background:#facc15; color:#111827;">⚔️ EQUIPAR 5/5 Y PELEAR</button>
+          `;
+        const bPack = document.getElementById('ovOpenPackDefeat');
+        if (bPack) bPack.addEventListener('click', openBoosterPack);
+        const bEdit = document.getElementById('ovEditSandbox');
+        if (bEdit) bEdit.addEventListener('click', () => {
+          ov.classList.add('hidden');
+          state.packUnlocked = true;
+          state.sandboxOpen = true;
+          renderAllUi();
+        });
+        const bFight = document.getElementById('ovEquipAndFight');
+        if (bFight) bFight.addEventListener('click', () => {
+          CARDS.forEach(c => state.equipped.add(c.id));
+          startBattle(false);
+        });
+      }
+      renderAllUi();
+    }
+
+    function openCodeModal(card) {
+      if (state.mode === 'running') state.paused = true;
+      updateTopHud();
+      document.getElementById('codeModal').classList.remove('hidden');
+
+      const rEl = document.getElementById('modalRarity');
+      rEl.textContent = card.rarity;
+      rEl.style.background = card.rarityColor;
+      rEl.style.color = '#0b101b';
+
+      document.getElementById('modalFile').textContent = card.file;
+      document.getElementById('modalTitle').textContent = card.name;
+      document.getElementById('modalCounter').textContent = `Frena a: ${card.enemyName} · Popup: "${card.blockTop} ${card.blockSub}"`;
+      document.getElementById('modalDefense').textContent = card.desc;
+      document.getElementById('modalWithout').textContent = card.without;
+      document.getElementById('modalCode').textContent = card.fullCode;
+
+      const mc = document.getElementById('modalSprite');
+      const mctx = mc.getContext('2d');
+      mctx.imageSmoothingEnabled = false;
+      mctx.clearRect(0, 0, mc.width, mc.height);
+      drawSprite(mctx, SPRITES[card.heroSprite], 28, 28, 3.8, false);
+    }
+
+    // =========================================================================
+    // 10. INTEGRATED HUD, SANDBOX DRAWER & GROUPED EXTERNAL AUDIT LOG
+    // =========================================================================
+    function updateTopHud() {
+      const prog = state.totalSpawns > 0
+        ? Math.min(100, Math.round(((state.blockedCount + state.breachCount) / state.totalSpawns) * 100))
+        : 0;
+      document.getElementById('hudWaveFill').style.width = `${prog}%`;
+      document.getElementById('hudWaveText').textContent = `OLEADA ${state.currentWave}/5`;
+      document.getElementById('hudBlocked').textContent = state.blockedCount;
+      document.getElementById('hudBreached').textContent = state.breachCount;
+
+      const hpBadge = document.getElementById('hudHpBadge');
+      hpBadge.textContent = `AWS ${state.towerHp}%`;
+      hpBadge.style.color = state.towerHp > 50 ? '#4ade80' : state.towerHp > 25 ? '#facc15' : '#f87171';
+
+      const running = state.mode === 'running';
+      document.getElementById('btnHudPause').classList.toggle('hidden', !running);
+      document.getElementById('btnHudSpeed').classList.toggle('hidden', !running);
+      document.getElementById('btnHudPause').textContent = state.paused ? '▶ SEGUIR' : '⏸ PAUSA';
+      document.getElementById('btnHudSpeed').textContent = `${state.speed.toFixed(1)}x`;
+
+      const deckBtn = document.getElementById('btnHudDeck');
+      deckBtn.style.background = state.sandboxOpen ? '#a855f7' : '#1c1230';
+      deckBtn.style.color = state.sandboxOpen ? '#ffffff' : '#e9d5ff';
+      deckBtn.textContent = state.sandboxOpen ? '✕ BARAJA' : `🧪 BARAJA (${state.equipped.size}/5)`;
+    }
+
+    function renderBottomDeckAreas() {
+      const combatStrip = document.getElementById('combatStrip');
+      const sandboxDrawer = document.getElementById('sandboxDrawer');
+
+      // Show expanded Sandbox Drawer when sandboxOpen is true
+      sandboxDrawer.classList.toggle('hidden', !state.sandboxOpen);
+      // Show slim relic strip during active battle (when pack is unlocked & sandbox drawer is closed)
+      const showCombatStrip = !state.sandboxOpen && state.mode === 'running' && state.packUnlocked;
+      combatStrip.classList.toggle('hidden', !showCombatStrip);
+
+      // Render slim combat relic icons
+      if (showCombatStrip) {
+        const container = document.getElementById('miniRelics');
+        container.innerHTML = '';
+        CARDS.forEach(card => {
+          const active = state.equipped.has(card.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = `${card.name} (${active ? 'ON' : 'OFF'}) — Clic para ver código`;
+          btn.className = 'flex items-center gap-1.5 px-2 py-1 rounded border pixel-font text-xs font-bold transition-opacity';
+          btn.style.background = active ? '#1b142c' : '#0c0b12';
+          btn.style.borderColor = active ? card.rarityColor : '#2d3340';
+          btn.style.color = active ? card.rarityColor : '#64748b';
+          btn.style.opacity = active ? '1' : '0.5';
+
+          const mini = document.createElement('canvas');
+          mini.width = 24;
+          mini.height = 24;
+          mini.className = 'w-[24px] h-[24px] shrink-0';
+          const mctx = mini.getContext('2d');
+          mctx.imageSmoothingEnabled = false;
+          drawSprite(mctx, SPRITES[card.heroSprite], 12, 12, 1.8, false);
+
+          const lbl = document.createElement('span');
+          lbl.textContent = card.shortName;
+          btn.appendChild(mini);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', () => openCodeModal(card));
+          container.appendChild(btn);
+        });
+      }
+
+      // Render full Sandbox Deck inside dark cabinet
+      if (state.sandboxOpen) {
+        document.getElementById('deckCountBadge').textContent = `${state.equipped.size} / ${CARDS.length} ACTIVAS`;
+        document.getElementById('battleBtnSub').textContent =
+          state.equipped.size === 5 ? '5/5 Blindado' : state.equipped.size === 0 ? '0/5 Sin defensas' : `${state.equipped.size}/5 Con brechas`;
+
+        const grid = document.getElementById('deckGrid');
+        grid.innerHTML = '';
+        CARDS.forEach(card => {
+          const active = state.equipped.has(card.id);
+
+          // Entire card toggles ON/OFF on click!
+          const cardEl = document.createElement('div');
+          cardEl.role = 'button';
+          cardEl.tabIndex = 0;
+          cardEl.className = `relative overflow-hidden rounded-xl border-2 p-2.5 cursor-pointer select-none transition-all flex flex-col justify-between gap-2 ${
+            card.foil && active ? 'foil-sheen' : ''
+          }`;
+          cardEl.style.borderColor = active ? card.rarityColor : '#33294a';
+          cardEl.style.background = active ? '#1c1430' : '#0f0a1a';
+          cardEl.style.opacity = active ? '1' : '0.55';
+
+          // Top row: rarity + discrete </> code icon
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-1';
+          header.innerHTML = `<span class="pixel-font text-xs font-bold" style="color:${active ? card.rarityColor : '#64748b'};">${active ? '● ON' : '○ OFF'}</span>`;
+
+          const codeBtn = document.createElement('button');
+          codeBtn.type = 'button';
+          codeBtn.title = 'Ver código real en Amadís';
+          codeBtn.className = 'pixel-font px-1.5 py-0.5 rounded border text-xs font-bold hover:opacity-90 z-10';
+          codeBtn.style.background = '#0d1524';
+          codeBtn.style.borderColor = '#38bdf8';
+          codeBtn.style.color = '#7dd3fc';
+          codeBtn.textContent = '</>';
+          codeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCodeModal(card);
+          });
+          header.appendChild(codeBtn);
+
+          // Center: pixel sprite + title
+          const body = document.createElement('div');
+          body.className = 'flex items-center gap-2';
+          const iconC = document.createElement('canvas');
+          iconC.width = 36;
+          iconC.height = 36;
+          iconC.className = 'w-[36px] h-[36px] rounded border shrink-0';
+          iconC.style.background = '#081514';
+          iconC.style.borderColor = active ? card.rarityColor : '#2b243c';
+          const ictx = iconC.getContext('2d');
+          ictx.imageSmoothingEnabled = false;
+          drawSprite(ictx, SPRITES[card.heroSprite], 18, 18, 2.5, false);
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+          textWrap.innerHTML = `
+            <div class="pixel-font text-xs font-bold leading-tight" style="color:#f8fafc;">${card.shortName}</div>
+            <div class="text-xs leading-tight mt-0.5" style="color:#94a3b8;">vs ${card.enemyName.split(' ')[0]}</div>
+          `;
+          body.appendChild(iconC);
+          body.appendChild(textWrap);
+
+          const toggle = () => {
+            const turningOn = !state.equipped.has(card.id);
+            if (turningOn) state.equipped.add(card.id);
+            else state.equipped.delete(card.id);
+            SFX.toggle(turningOn);
+            syncHeroes();
+            renderAllUi();
+          };
+          cardEl.addEventListener('click', toggle);
+          cardEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+
+          cardEl.appendChild(header);
+          cardEl.appendChild(body);
+          grid.appendChild(cardEl);
+        });
+      }
+    }
+
+    // Grouped External Audit Log (Matches pixel-art game identity + IN-PLACE code inspection)
+    function renderAuditLog() {
+      const container = document.getElementById('auditLogRows');
+      const badge = document.getElementById('auditSummaryBadge');
+
+      if (state.mode === 'running') {
+        badge.textContent = `EN VIVO · 🛡️ ${state.blockedCount} · 💥 ${state.breachCount}`;
+        badge.style.background = '#0d1b2a';
+        badge.style.borderColor = '#38bdf8';
+        badge.style.color = '#7dd3fc';
+      } else if (state.mode === 'victory') {
+        badge.textContent = `✓ INTACTA (${state.blockedCount}🛡️ · 0💥)`;
+        badge.style.background = '#0a2219';
+        badge.style.borderColor = '#22c55e';
+        badge.style.color = '#4ade80';
+      } else if (state.mode === 'defeat') {
+        badge.textContent = `💥 BRECHA (${state.breachCount}💥 · ${state.towerHp}%)`;
+        badge.style.background = '#2a0f14';
+        badge.style.borderColor = '#ef4444';
+        badge.style.color = '#fca5a5';
+      } else {
+        badge.textContent = 'LISTO';
+        badge.style.background = '#081312';
+        badge.style.borderColor = '#334155';
+        badge.style.color = '#94a3b8';
+      }
+
+      container.innerHTML = '';
+      CARDS.forEach(card => {
+        const q = state.quests[card.id] || { blocked: 0, breached: 0, total: 3, seen: false };
+        const hasBreach = q.breached > 0;
+        const hasBlock = q.blocked > 0;
+        const isIdle = !hasBreach && !hasBlock;
+        const isExpanded = state.expandedAuditId === card.id;
+
+        const borderColor = isExpanded
+          ? card.rarityColor
+          : hasBreach
+            ? '#ef4444'
+            : hasBlock
+              ? '#22c55e'
+              : '#263445';
+
+        const cardWrap = document.createElement('div');
+        cardWrap.className = 'rounded-xl border-2 overflow-hidden transition-all';
+        cardWrap.style.borderColor = borderColor;
+        cardWrap.style.background = isExpanded ? '#121b28' : '#0d171c';
+
+        // Compact 2-line Sidebar Row Header (keeps full Códice + footer above the fold on 14"-15")
+        const rowBtn = document.createElement('button');
+        rowBtn.type = 'button';
+        rowBtn.className = 'w-full text-left px-2.5 py-2 space-y-1 transition-colors hover:brightness-110';
+        rowBtn.style.background = isExpanded ? '#161129' : 'transparent';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-2';
+
+        const leftMeta = document.createElement('div');
+        leftMeta.className = 'flex items-center gap-2 min-w-0';
+
+        // Matching Pixel-Art Hero Mini Sprite
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 28;
+        miniCanvas.height = 28;
+        miniCanvas.className = 'w-[28px] h-[28px] rounded border shrink-0';
+        miniCanvas.style.background = '#081514';
+        miniCanvas.style.borderColor = card.rarityColor;
+        const mctx = miniCanvas.getContext('2d');
+        mctx.imageSmoothingEnabled = false;
+        drawSprite(mctx, SPRITES[card.heroSprite], 14, 14, 1.9, false);
+
+        let pillStyle = 'background:#172230; border:1px solid #334155; color:#94a3b8;';
+        let pillText = `W${card.waveNum}`;
+        let detailText = `vs ${card.enemyName} · ${card.file}`;
+
+        if (hasBreach) {
+          pillStyle = 'background:#ef4444; color:#ffffff;';
+          pillText = `💥 ×${q.breached}`;
+          detailText = card.auditBreached;
+        } else if (hasBlock) {
+          pillStyle = 'background:#16a34a; color:#ffffff;';
+          pillText = `🛡️ ×${q.blocked}`;
+          detailText = card.auditBlocked;
+        }
+
+        const titleStack = document.createElement('div');
+        titleStack.className = 'flex flex-wrap items-center gap-1.5 min-w-0';
+        titleStack.innerHTML = `
+          <span class="pixel-font text-xs font-bold px-1.5 py-0.5 rounded shrink-0" style="${pillStyle}">${pillText}</span>
+          <span class="pixel-font text-xs font-bold truncate" style="color:${card.rarityColor};">${card.shortName}</span>
+        `;
+
+        leftMeta.appendChild(miniCanvas);
+        leftMeta.appendChild(titleStack);
+
+        const actionBadge = document.createElement('span');
+        actionBadge.className = 'pixel-font text-xs font-bold px-1.5 py-0.5 rounded border shrink-0';
+        actionBadge.style.background = isExpanded ? '#38bdf8' : '#0d1524';
+        actionBadge.style.borderColor = '#38bdf8';
+        actionBadge.style.color = isExpanded ? '#081514' : '#7dd3fc';
+        actionBadge.textContent = isExpanded ? '✕' : '</> ▾';
+
+        topBar.appendChild(leftMeta);
+        topBar.appendChild(actionBadge);
+
+        const descP = document.createElement('p');
+        descP.className = 'text-xs leading-snug';
+        descP.style.color = isIdle ? '#94a3b8' : '#e2e8f0';
+        descP.textContent = detailText;
+
+        rowBtn.appendChild(topBar);
+        rowBtn.appendChild(descP);
+        rowBtn.addEventListener('click', () => {
+          state.expandedAuditId = isExpanded ? null : card.id;
+          renderAuditLog();
+        });
+        cardWrap.appendChild(rowBtn);
+
+        // IN-PLACE Local Code & Security Inspector (opens RIGHT HERE in the right panel!)
+        if (isExpanded) {
+          const drawer = document.createElement('div');
+          drawer.className = 'p-3 border-t space-y-2.5';
+          drawer.style.background = '#09101a';
+          drawer.style.borderColor = '#2e2246';
+
+          drawer.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+              <span class="pixel-font px-1.5 py-0.5 rounded font-bold uppercase" style="background:${card.rarityColor}; color:#081018;">${card.rarity}</span>
+              <span class="pixel-font font-bold break-all" style="color:#7dd3fc;">${card.file}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs">
+              <div class="rounded-lg p-2.5 border" style="background:#0a1f1a; border-color:#10b981;">
+                <div class="pixel-font font-bold mb-1" style="color:#34d399;">🛡️ EN AMADÍS</div>
+                <p class="leading-relaxed" style="color:#e2e8f0;">${card.desc}</p>
+              </div>
+              <div class="rounded-lg p-2.5 border" style="background:#261015; border-color:#ef4444;">
+                <div class="pixel-font font-bold mb-1" style="color:#f87171;">💥 SI LA QUITAS</div>
+                <p class="leading-relaxed" style="color:#e2e8f0;">${card.without}</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="pixel-font text-xs font-bold" style="color:#fde047;">CÓDIGO REAL</span>
+                <button type="button" data-copy-code class="pixel-font px-2 py-0.5 rounded border text-xs font-bold hover:opacity-90" style="background:#172230; border-color:#475569; color:#e2e8f0;">
+                  📋 Copiar
+                </button>
+              </div>
+              <pre class="rounded-lg p-2.5 text-xs pixel-font overflow-x-auto leading-relaxed border whitespace-pre-wrap break-words" style="background:#05080f; border-color:#334155; color:#a5f3fc;"></pre>
+            </div>
+          `;
+
+          drawer.querySelector('pre').textContent = card.fullCode;
+          const copyBtn = drawer.querySelector('[data-copy-code]');
+          copyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(card.fullCode).then(() => {
+                copyBtn.textContent = '✓ Copiado';
+                setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 1500);
+              }).catch(() => {});
+            }
+          });
+
+          cardWrap.appendChild(drawer);
+        }
+
+        container.appendChild(cardWrap);
+      });
+    }
+
+    function renderAllUi() {
+      updateTopHud();
+      renderBottomDeckAreas();
+      renderAuditLog();
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & RAF LOOP
+    // =========================================================================
+    document.getElementById('ovBtnTutorial').addEventListener('click', () => startBattle(true));
+    document.getElementById('ovBtnPack').addEventListener('click', openBoosterPack);
+    document.getElementById('btnHudTutorial').addEventListener('click', () => startBattle(true));
+    document.getElementById('btnHudPack').addEventListener('click', openBoosterPack);
+
+    document.getElementById('btnHudDeck').addEventListener('click', () => {
+      document.getElementById('arenaOverlay').classList.add('hidden');
+      state.packUnlocked = true;
+      if (state.mode === 'running' && !state.sandboxOpen) state.paused = true;
+      state.sandboxOpen = !state.sandboxOpen;
+      if (state.mode === 'running' && !state.sandboxOpen) state.paused = false;
+      renderAllUi();
+    });
+
+    document.getElementById('btnSandboxBattle').addEventListener('click', () => startBattle(false));
+
+    document.getElementById('btnHudPause').addEventListener('click', () => {
+      if (state.mode !== 'running') return;
+      state.paused = !state.paused;
+      updateTopHud();
+    });
+
+    document.getElementById('btnHudSpeed').addEventListener('click', () => {
+      state.speed = state.speed === 1.0 ? 0.5 : 1.0;
+      updateTopHud();
+    });
+
+    document.getElementById('btnHudMute').addEventListener('click', () => {
+      SFX.muted = !SFX.muted;
+      const btn = document.getElementById('btnHudMute');
+      btn.textContent = SFX.muted ? '🔇' : '🔊';
+      btn.style.opacity = SFX.muted ? '0.6' : '1';
+      btn.setAttribute('aria-label', SFX.muted ? 'Activar sonido' : 'Silenciar sonido');
+      if (!SFX.muted) SFX.toggle(true);
+    });
+
+    document.getElementById('btnEquipAll').addEventListener('click', () => {
+      CARDS.forEach(c => state.equipped.add(c.id));
+      SFX.toggle(true);
+      syncHeroes();
+      renderAllUi();
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      state.equipped.clear();
+      SFX.toggle(false);
+      syncHeroes();
+      renderAllUi();
+    });
+
+    document.getElementById('btnRevealNext').addEventListener('click', () => {
+      if (state.revealIndex < CARDS.length - 1) {
+        state.revealIndex += 1;
+        renderRevealCard();
+      } else {
+        finishPackReveal();
+      }
+    });
+    document.getElementById('btnSkipPack').addEventListener('click', finishPackReveal);
+    document.getElementById('btnCloseCode').addEventListener('click', () => {
+      document.getElementById('codeModal').classList.add('hidden');
+      if (state.mode === 'running' && !state.sandboxOpen) state.paused = false;
+      updateTopHud();
+    });
+
+    canvas.addEventListener('click', (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (ev.clientX - rect.left) * (W / rect.width);
+      const my = (ev.clientY - rect.top) * (H / rect.height);
+      for (const h of state.heroes) {
+        if (Math.hypot(mx - h.x, my - h.y) < 30) {
+          openCodeModal(h.card);
+          return;
+        }
+      }
+    });
+
+    function openWhyModal() {
+      if (state.mode === 'running') state.paused = true;
+      updateTopHud();
+      const modal = document.getElementById('whyModal');
+      modal.classList.remove('hidden');
+      const wc = document.getElementById('whyTowerSprite');
+      const wctx = wc.getContext('2d');
+      wctx.imageSmoothingEnabled = false;
+      wctx.clearRect(0, 0, wc.width, wc.height);
+      drawSprite(wctx, SPRITES.tower, 22, 27, 2.4, false);
+    }
+
+    function closeWhyModal() {
+      document.getElementById('whyModal').classList.add('hidden');
+      if (state.mode === 'running' && !state.sandboxOpen && document.getElementById('codeModal').classList.contains('hidden')) {
+        state.paused = false;
+      }
+      updateTopHud();
+    }
+
+    document.getElementById('btnWhyOpen').addEventListener('click', openWhyModal);
+    document.getElementById('btnWhyClose').addEventListener('click', closeWhyModal);
+    document.getElementById('whyModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeWhyModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('whyModal').classList.contains('hidden')) closeWhyModal();
+        else if (!document.getElementById('packModal').classList.contains('hidden')) finishPackReveal();
+        else if (!document.getElementById('codeModal').classList.contains('hidden')) {
+          document.getElementById('codeModal').classList.add('hidden');
+          if (state.mode === 'running' && !state.sandboxOpen) state.paused = false;
+          updateTopHud();
+        } else if (state.expandedAuditId) {
+          state.expandedAuditId = null;
+          renderAuditLog();
+        }
+      } else if (
+        e.key === ' ' &&
+        state.mode === 'running' &&
+        document.getElementById('codeModal').classList.contains('hidden') &&
+        document.getElementById('whyModal').classList.contains('hidden')
+      ) {
+        e.preventDefault();
+        state.paused = !state.paused;
+        updateTopHud();
+      }
+    });
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    initQuests(3);
+    renderAllUi();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
