@@ -50,6 +50,12 @@ const publishedProjects = [
     href: 'https://d3l1j0qlbyug52.cloudfront.net/',
     title: 'Amadís — Aplicación web',
   },
+  {
+    name: 'wordARTESANAL',
+    href: 'https://apps.microsoft.com/detail/9NZ0S24WFTBV?hl=neutral&gl=ES&ocid=pdpshare',
+    title: 'wordARTESANAL — Microsoft Store',
+    startRow: true,
+  },
 ] as const
 ---
 
@@ -136,8 +142,18 @@ const publishedProjects = [
                 <div class="site-published-links">
                   {publishedProjects.map((project, index) => (
                     <>
+                      {'startRow' in project && project.startRow && (
+                        <span class="site-published-break" aria-hidden="true" />
+                      )}
                       {index > 0 && (
-                        <span class="site-published-sep" aria-hidden="true">
+                        <span
+                          class={
+                            'startRow' in project && project.startRow
+                              ? 'site-published-sep site-published-sep-row'
+                              : 'site-published-sep'
+                          }
+                          aria-hidden="true"
+                        >
                           ·
                         </span>
                       )}
@@ -436,7 +452,7 @@ const publishedProjects = [
   .site-published {
     margin-top: 1.35rem;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: baseline;
     gap: 0.4rem 0.7rem;
   }
@@ -454,10 +470,34 @@ const publishedProjects = [
   }
 
   .site-published-links {
+    flex: 1 1 0%;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.3rem 0.45rem;
+    gap: 0.35rem 0.45rem;
+  }
+
+  .site-published-break {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    .site-published-break {
+      display: block;
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    .site-published-sep-row {
+      display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .site-published {
+      flex-wrap: wrap;
+    }
   }
 
   .site-published-link {
